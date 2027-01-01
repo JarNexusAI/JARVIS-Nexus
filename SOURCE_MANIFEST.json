@@ -47,7 +47,7 @@
       "sha256": "6e56ef3615942bb943ae9c7feddcfb446f468bb45102dca865c10b90d59e6d0f"
     },
     "docs/index.html": {
-      "publication_version_links": true
+      "publication_changelog_update": true
     },
     "installer/Setup.cs": {
       "kind": "installer_source",
@@ -1088,6 +1088,12 @@
     "new/requirements.txt": {
       "assembly_source": "payload/requirements.txt",
       "sha256": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70"
+    },
+    "docs/style.css": {
+      "publication_changelog_update": true
+    },
+    "docs/updates.html": {
+      "publication_changelog_update": true
     }
   },
   "delta": {
@@ -1108,8 +1114,8 @@
       "after": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803"
     },
     "docs/index.html": {
-      "before": "91c9401933764e84159e502a8288773de9b6c4c2058d0f31847fae0b02a6103c",
-      "after": "baddad0aaea6391b0152be8b90533fa10ccd600ea704b2ff9efa63ada28930fd"
+      "before": "baddad0aaea6391b0152be8b90533fa10ccd600ea704b2ff9efa63ada28930fd",
+      "after": "855893889033fd9013054b593a0bd8fee93c7cb3ac6e1649a118890581615f1b"
     },
     "installer/Setup.cs": {
       "before": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448",
@@ -1234,6 +1240,14 @@
     "new/main.py": {
       "before": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891",
       "after": "ee3d21b27d41f569869e17d29daa1397723b849aa92423e782da09b0b00e39c4"
+    },
+    "docs/style.css": {
+      "before": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517",
+      "after": "132106c56ba7a67f5b6e5d19ffd4c07b8ad0b1bb4cbb6ba8a28ba5012e6b2abf"
+    },
+    "docs/updates.html": {
+      "before": null,
+      "after": "4ac14670d209b05d8ca0bd519ea776aaa6880e23e2ad5a2ca1e013a5d45ce607"
     }
   },
   "files": {
@@ -1251,9 +1265,9 @@
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
-    "docs/index.html": "baddad0aaea6391b0152be8b90533fa10ccd600ea704b2ff9efa63ada28930fd",
+    "docs/index.html": "855893889033fd9013054b593a0bd8fee93c7cb3ac6e1649a118890581615f1b",
     "docs/site.js": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
-    "docs/style.css": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517",
+    "docs/style.css": "132106c56ba7a67f5b6e5d19ffd4c07b8ad0b1bb4cbb6ba8a28ba5012e6b2abf",
     "installer/Setup.cs": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b",
     "installer/Setup.manifest": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f",
     "installer/VerifySetup.cs": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494",
@@ -1522,6 +1536,7 @@
     "new/requirements.txt": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70",
     "requirements-dev.txt": "9a5a3352131e90962cb39f30d13db29f07e7e6b90f1a0bf78d2f9e9ca3a0cfd8",
     "scripts/check_source.py": "ffbd5db65fb06e7e983ce1b5d715cd2cac0ab2be890237ecdee246d4c1d11d1b",
-    "third_party/Freefall-LICENSE.txt": "478c053283805560aff36c87c89b64974a3eec03c20d5f02030a45e08aeacf49"
+    "third_party/Freefall-LICENSE.txt": "478c053283805560aff36c87c89b64974a3eec03c20d5f02030a45e08aeacf49",
+    "docs/updates.html": "4ac14670d209b05d8ca0bd519ea776aaa6880e23e2ad5a2ca1e013a5d45ce607"
   }
 }

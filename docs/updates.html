@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru" data-repository="JarNexusAI/JARVIS-Nexus">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d13">
+  <meta name="description" content="История обновлений JARVIS Nexus: новые возможности, исправления и результаты проверок.">
+  <title>Обновления — JARVIS Nexus</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body class="updates-page">
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <header class="site-header">
+    <nav class="container navigation" aria-label="Основная навигация">
+      <a class="brand" href="index.html" aria-label="JARVIS Nexus — главная"><img src="favicon.svg" alt="" width="38" height="38"><span>JARVIS<span class="brand-nexus">NEXUS</span></span></a>
+      <div class="nav-links"><a href="index.html#features">Возможности</a><a href="index.html#constructor">Конструктор</a><a href="index.html#examples">Примеры</a><a class="nav-updates" href="updates.html" aria-current="page">Обновления</a></div>
+      <a class="button button-small button-secondary" href="https://github.com/JarNexusAI/JARVIS-Nexus/releases" target="_blank" rel="noopener noreferrer">Релизы <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main" class="container updates-main">
+    <section class="updates-intro" aria-labelledby="updates-title">
+      <p class="eyebrow"><span class="signal-dot"></span> JARVIS NEXUS <span class="divider"></span> ИСТОРИЯ ВЕРСИЙ</p>
+      <h1 id="updates-title">История <span class="headline-accent">обновлений.</span></h1>
+      <p>Здесь собраны новые возможности, исправления и результаты проверок. Последний выпуск всегда находится вверху.</p>
+    </section>
+    <ol class="update-list" aria-label="Выпуски по убыванию даты">
+      <li>
+        <article class="update-entry" id="v0-1-14-4" aria-labelledby="release-0144">
+          <header class="update-entry-head">
+            <div>
+              <span class="update-label"><span class="signal-dot"></span> Последнее обновление</span>
+              <h2 id="release-0144">Версия 0.1.14.4</h2>
+              <p>Jar лучше понимает продолжение команд и запоминает, с каким плеером, серией или видео вы работали.</p>
+            </div>
+            <time datetime="2027-01-01">1 января 2027</time>
+          </header>
+          <div class="update-grid">
+            <section class="update-section" aria-labelledby="fixed-title">
+              <h3 id="fixed-title"><span class="update-marker" aria-hidden="true"></span> Что исправили</h3>
+              <ul>
+                <li><strong>Контекст «Сверхъестественного».</strong> Команды «включи видео» и «на весь экран» больше не должны автоматически открывать YouTube при работе с подтверждённым плеером сериала.</li>
+                <li><strong>Переходы между сериями и сезонами.</strong> Jar проверяет новую страницу, понимает продолжение команды, паузу и полноэкранный режим.</li>
+                <li><strong>Список серий.</strong> Открывается отдельно, не заменяя вкладку с текущим эпизодом.</li>
+                <li><strong>Запуск плеера.</strong> Поддержан клик по подтверждённой центральной области видео или кнопке запуска; при потере контекста действие останавливается.</li>
+              </ul>
+            </section>
+            <section class="update-section" aria-labelledby="new-title">
+              <h3 id="new-title"><span class="update-marker green" aria-hidden="true"></span> Что добавили</h3>
+              <ul>
+                <li><strong>Память действий.</strong> Учитывает подтверждённый результат поиска YouTube и сохраняет контекст последующих запросов.</li>
+                <li><strong>Предпочтительная озвучка.</strong> Можно сохранить точное название дорожки после её подтверждённого выбора в поддерживаемом плеере.</li>
+                <li><strong>Мини-режим.</strong> Обычные финальные ответы отображаются в расширяемой плашке под сферой.</li>
+                <li><strong>Расширение 1.0.18.</strong> Улучшены миграция и повторное подключение после первоначального разрешения; добавлена экспериментальная поддержка Opera GX.</li>
+              </ul>
+            </section>
+          </div>
+          <div class="update-proof" aria-label="Результаты проверок финальной сборки">
+            <div><strong>53/53</strong><span>сценариев сериала</span></div>
+            <div><strong>161/161</strong><span>интеграционных проверок</span></div>
+            <div><strong>5000/5000</strong><span>регрессионных сценариев</span></div>
+          </div>
+          <p class="update-note"><strong>Проверено:</strong> установка, повторная установка и чистый запуск EXE. Тесты браузера проводились изолированно. Реальный источник LostFilm возвращал ошибку 404; доступность конкретной озвучки не подтверждена. Opera GX проверена на изолированных сценариях, не в установленном браузере.</p>
+          <div class="update-actions">
+            <a class="button button-primary" href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/download/v0.1.14.4/JARVIS-Nexus-Setup-0.1.14.4.exe">Скачать 0.1.14.4 <span class="arrow" aria-hidden="true">↓</span></a>
+            <a class="button button-secondary" href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/tag/v0.1.14.4" target="_blank" rel="noopener noreferrer">Полное описание и файлы <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </li>
+    </ol>
+  </main>
+  <footer class="site-footer"><div class="container footer-row"><a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span>JARVIS<span class="brand-nexus">NEXUS</span></span></a><p>Персональный помощник для Windows · История версий</p><a href="index.html">На главную ↗</a></div></footer>
+</body>
+</html>
