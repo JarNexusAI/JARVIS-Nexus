@@ -1,30 +1,99 @@
 # JARVIS Nexus 0.1.14.2
 
-Windows desktop assistant: a native Qt/PySide6 interface, Russian voice and text commands, deterministic command routing, optional local Qwen 3.5 2B inference, bounded desktop/browser operations, alarms, reminders and local task context/memory. The browser extension in this snapshot is 1.0.17 (native protocol 1.0.16). This is a **source-only snapshot**, not an installer, portable binary or guarantee of universal screen control. Browser/player functionality depends on explicit permissions, supported interfaces, a verified target and a local native helper. The assistant may refuse or ask for clarification instead of guessing. See `new/JARVIS_commands.txt` for the application command catalog; entries are not evidence of live testing for every platform.
+JARVIS Nexus — персональный помощник для Windows с нативным интерфейсом Qt/PySide6, голосовыми и текстовыми командами на русском языке, быстрым детерминированным маршрутизатором команд и опциональной локальной нейросетью Qwen 3.5 2B. Поддерживаются ограниченные операции с рабочим столом и браузером, будильники, напоминания, локальная память и контекст задач.
 
-## Repository structure
+[Сайт проекта](https://tarakos13112003-ctrl.github.io/JARVIS-Nexus/) · [GitHub Releases](https://github.com/tarakos13112003-ctrl/JARVIS-Nexus/releases)
 
-- `new/main.py`, `new/jarvis/`: application code and Qt UI.
-- `new/assets/browser_extension/`: exact unpacked extension source.
-- `new/assets/desktop_actions/`, `new/assets/desktop_fixture/`: bounded native controls and isolated test fixture source.
-- `native/browser/`: source for native browser helper components; compilation/pinning integration requires additional developer work.
-- `Launcher.cs`, `Payload.cs`, `RestartHandoff.cs`, `build.py`: release build components retained for review.
-- `third_party/`: license provenance and attribution.
+В этой версии исходного кода браузерное расширение имеет версию **1.0.17**, нативный протокол — **1.0.16**.
 
-## Developer prerequisites and checks
+> **Репозиторий содержит только исходный код.** Это не установщик, не готовая portable-сборка и не гарантия универсального управления экраном. Публичная готовая сборка пока не размещена.
 
-1. Use Windows x64, Python 3.12 and a new virtual environment (never a personal app profile). From the repository root: `py -3.12 -m venv .venv` and `.venv\Scripts\python.exe -m pip install -r new\requirements.txt -r requirements-dev.txt`. Dependencies are separately obtained from their official distribution channels; review their licenses before installing or distributing.
-2. For syntax-only verification with no app execution, use `.venv\Scripts\python.exe -I -B scripts\check_source.py`. Node.js can optionally syntax-check JavaScript. This does not start the app, access a browser, use the microphone or perform Windows actions.
-3. `new/config.example.json` is an independently authored generic example. To prepare an isolated development configuration, copy it to `new/config.json` (ignored by Git). Never commit real configuration, API keys, pairing records, or user data.
-4. A runnable package additionally needs separately obtained compatible Qt runtime, TinyASR engine/model, Qwen model/projector and llama.cpp runtime, verified application assets and native helper executables. See source constants/pins in `new/jarvis/{qwen_runtime.py,qwen_runtime.json,tinyasr_engine.py,qt_runtime.py,browser_extension_install.py,native_pairing_service.py}`. Runtime paths and checks deliberately fail closed when required assets or hashes are absent. Do not disable these checks. The pinned helper binaries must be built/reviewed and the integrity manifests updated through a controlled release process; this source snapshot is not a reproducible end-to-end build recipe. `Start.cmd` expects a separately built release executable, not a source checkout. Do not invoke it as a test here.
-5. Installing an unpacked extension is not the same as linking it to the desktop app. Only use a test browser/profile and explicit browser/Windows approvals; do not reuse copied local pairing state. For development, the source directory is `new/assets/browser_extension/`.
+Работа с браузером и видеоплеерами зависит от явно предоставленных разрешений, поддерживаемых интерфейсов, проверки целевого окна или вкладки и локального нативного помощника. Если действие невозможно подтвердить, Jar может отказаться от выполнения или запросить уточнение вместо угадывания.
 
-No speech recordings, media assets, model weights, binary runtimes, application executables, user history, profile databases, credentials, training datasets or private test logs are included. The intentionally omitted assets mean the complete UI and speech cannot be tested by launching this checkout alone.
+Каталог команд находится в [new/JARVIS_commands.txt](new/JARVIS_commands.txt). Наличие команды в каталоге не означает, что она проверена в реальном окружении на всех платформах и сайтах.
 
-## Licensing
+## Структура репозитория
 
-The first-party JARVIS code is published for inspection without a general open-source license. Publication does not grant unrestricted permission to redistribute, modify or commercially use first-party code. Third-party components retain their original licenses; see `THIRD_PARTY_NOTICES.md`. No MIT or Apache license is asserted over this entire project.
+- `new/main.py`, `new/jarvis/` — исходный код приложения и интерфейса Qt.
+- `new/assets/browser_extension/` — исходники распакованного браузерного расширения.
+- `new/assets/desktop_actions/`, `new/assets/desktop_fixture/` — ограниченные средства нативного управления и исходники изолированного тестового окружения.
+- `native/browser/` — исходники компонентов нативного помощника браузера. Для компиляции и интеграции с контролем хешей потребуется дополнительная работа разработчика.
+- `Launcher.cs`, `Payload.cs`, `RestartHandoff.cs`, `build.py` — компоненты подготовки релиза, сохранённые для ознакомления.
+- `third_party/` — сведения о происхождении и лицензиях сторонних компонентов.
 
-## Publication-only privacy changes
+## Требования для разработчика и проверки
 
-This checkout is a sanitized derivative of the verified release. Private named routines, fixed employer service/deep links, personal assistant conversation links, personal name normalization/biography and matching legacy voice rules were removed. Generic bundle phrases remain, with empty optional `routines` in the config example. To opt in locally, select existing keys from `sites` and `apps` under `routines.work_apps`, `routines.work_sites` or `routines.wake`; empty or invalid bundles refuse. No automatic private destinations are included. Existing generic work-mode commands are unchanged. See `SOURCE_MANIFEST.json` for exact publication-only changes; the installed release is not modified.
+### 1. Подготовьте отдельное окружение
+
+Используйте Windows x64, Python 3.12 и новое виртуальное окружение. Не используйте личный профиль приложения для разработки и тестирования.
+
+Из корня репозитория:
+
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r new\requirements.txt -r requirements-dev.txt
+```
+
+Зависимости получают отдельно из их официальных каналов распространения. Перед установкой или распространением ознакомьтесь с соответствующими лицензиями.
+
+### 2. Выполните проверку исходного кода
+
+Для проверки синтаксиса без запуска приложения:
+
+```powershell
+.venv\Scripts\python.exe -I -B scripts\check_source.py
+```
+
+При наличии Node.js дополнительно можно проверить синтаксис JavaScript. Такая проверка не запускает приложение, не обращается к браузеру и микрофону и не выполняет действия в Windows.
+
+### 3. Подготовьте изолированную конфигурацию
+
+В файле [new/config.example.json](new/config.example.json) находится отдельный универсальный пример настроек. Для разработки скопируйте его в `new/config.json`, который исключён из Git.
+
+Не добавляйте в Git реальные настройки, API-ключи, записи привязки расширения, пользовательские данные или другие секреты.
+
+### 4. Подготовьте необходимые компоненты сборки
+
+Для запуска полноценной сборки дополнительно потребуются совместимые компоненты, полученные отдельно:
+
+- Qt runtime;
+- движок и модель TinyASR;
+- модель Qwen, её визуальный проектор и runtime llama.cpp;
+- проверенные ресурсы приложения;
+- скомпилированные нативные вспомогательные программы.
+
+Константы версий, пути и контрольные хеши указаны в исходниках:
+
+- `new/jarvis/qwen_runtime.py`, `new/jarvis/qwen_runtime.json`;
+- `new/jarvis/tinyasr_engine.py`, `new/jarvis/qt_runtime.py`;
+- `new/jarvis/browser_extension_install.py`, `new/jarvis/native_pairing_service.py`.
+
+При отсутствии необходимых файлов или несовпадении хешей предусмотрен безопасный отказ. Не отключайте эти проверки. Нативные программы с закреплёнными хешами должны быть скомпилированы, проверены и учтены в манифестах целостности в рамках контролируемого процесса сборки.
+
+Этот репозиторий не является полной воспроизводимой инструкцией сборки. `Start.cmd` предназначен для отдельно собранного исполняемого файла релиза; не запускайте его для тестирования исходного репозитория.
+
+### 5. Подключение браузера в тестовом окружении
+
+Установка распакованного расширения не равнозначна привязке к настольному приложению. Используйте только отдельный тестовый браузер или профиль и явные разрешения браузера и Windows. Не переносите чужие или личные записи привязки.
+
+Папка расширения для разработки: `new/assets/browser_extension/`.
+
+## Что не входит в публичную копию
+
+В репозитории нет голосовых записей, медиаресурсов, весов моделей, готовых бинарных runtime, исполняемых файлов приложения, истории пользователя, баз данных профиля, учётных данных, обучающих наборов и приватных журналов тестирования.
+
+Из-за намеренно исключённых компонентов полноценный интерфейс и озвучку нельзя проверить простым запуском этого репозитория. Отдельные проверки исходного кода не заменяют реальные тесты браузера, плееров, микрофона, распознавания экрана и сторонних приложений.
+
+## Лицензирование
+
+Исходный код JARVIS опубликован для ознакомления **без общей лицензии с открытым исходным кодом**. Сам факт публикации не предоставляет неограниченного права на распространение, изменение или коммерческое использование собственного кода проекта.
+
+Сторонние компоненты сохраняют исходные условия лицензирования. Подробности указаны в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Для всего проекта не заявляется лицензия MIT или Apache. Перед распространением сборки необходимо отдельно проверить права использования всех включаемых компонентов.
+
+## Приватность публичной копии
+
+Этот репозиторий представляет собой очищенную публичную копию проверенного релиза. Из неё удалены частные сценарии, персональные ссылки, индивидуальные правила идентификации и соответствующие устаревшие голосовые правила. Общие варианты команд сохранены, а необязательный раздел `routines` в примере конфигурации оставлен пустым.
+
+Чтобы настроить сценарии локально, выберите существующие ключи разделов `sites` и `apps` в `routines.work_apps`, `routines.work_sites` или `routines.wake`. Пустые и некорректные наборы действий не выполняются. Автоматические приватные адреса отсутствуют; общие команды рабочего режима сохранены.
+
+Точный перечень изменений, внесённых только для публикации, находится в [SOURCE_MANIFEST.json](SOURCE_MANIFEST.json). Эти изменения не затрагивают установленный релиз.
