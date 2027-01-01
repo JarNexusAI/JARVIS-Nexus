@@ -2,10 +2,10 @@
   "release": "0.1.14.8",
   "extension": "1.0.22",
   "scope": "public source-only snapshot, sanitized; no general first-party license; no user profile/binaries/models/media/QA logs",
-  "base_public_commit": "5dbc2fc7ce996e9696b275a7e9d6a63f7a2e9558",
-  "base_source_manifest_sha256": "5ebad598bf9981551b8c388bef2787e5178b6e46e5aca29ba48cf8fa739686d1",
+  "base_public_commit": "8b1db2eac2977b8765a24899da73ef7c36e5fe58",
+  "base_source_manifest_sha256": "68a808a75c2a072f12ea4a575c5f1389839f89a5e366dbe1f6ca6aef76e70206",
   "assembled_candidate_manifest_sha256": "7d6cecba789b2c1a8ec806c49ebae96eb12992097e21c68b76b45d871a4d8083",
-  "candidate_status": "verified local build, live Edge playback and automatic reconnect after app restart; exact source-only snapshot; responsive release selector checked at four widths",
+  "candidate_status": "unchanged verified 0.1.14.8 binary release; website mascot carousel tested in isolated Edge on four viewports, pointer and touch swipes, blink/wink, pause and reduced-motion fallback",
   "origin": {
     "BootstrapForm.cs": {
       "assembly_source": "build/BootstrapForm.cs",
@@ -48,7 +48,7 @@
     },
     "docs/index.html": {
       "publication_documentation_added": true,
-      "verified_site_patch_sha256": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee"
+      "verified_site_mascot_patch_sha256": "08292265f24de33719087fcf5084239afa462cabdb168de6fe1b7c772c6f031f"
     },
     "installer/Setup.cs": {
       "kind": "installer_source",
@@ -1092,7 +1092,7 @@
     },
     "docs/style.css": {
       "publication_documentation_added": true,
-      "verified_site_patch_sha256": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c"
+      "verified_site_mascot_patch_sha256": "6084d8ae14f8bd07d4b9a1ef2f0fdcf9861efeefcf4d15683f0680b55dc1d5ac"
     },
     "docs/updates.html": {
       "publication_documentation_added": true,
@@ -1104,141 +1104,21 @@
     },
     "docs/site.js": {
       "publication_documentation_added": true,
-      "verified_site_patch_sha256": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c"
+      "verified_site_mascot_patch_sha256": "d9924fac29297d538d2144a8499217c518e4ec5ee2e67598fc47171cb24d9445"
     }
   },
   "delta": {
-    "Launcher.cs": {
-      "before": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b",
-      "after": "d4f99c177fd8f1b564c41ef08af952ce58c3f3777383e4e5030f815aa4a52445"
-    },
-    "PublicCacheReuse.cs": {
-      "before": null,
-      "after": "ad73e390b62858d319783ef48773083737fb2e427be3719b7adc5da43664c148"
-    },
-    "PublicModelBootstrap.cs": {
-      "before": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62",
-      "after": "b0dfee1d8112e1ebb117aae89ca406a32746f9b2bb430c23183207510f1cc8e1"
-    },
-    "README.md": {
-      "before": "39d4792cb8c465cd10e9c41669fb0d2b1b936bb677d4cacf26ff9af17186063e",
-      "after": "09f672ffc4a21e9d9131502a9e5f52e855b6fa402db1bfac0c43e96d62ee86cb"
-    },
-    "Start.cmd": {
-      "before": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee",
-      "after": "54283e73d97800eac5e186ebffbff2360ba996dd26e952fd661ca989688026aa"
-    },
-    "THIRD_PARTY_NOTICES.md": {
-      "before": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803",
-      "after": "cce0e86f6b13f7467afbda6c419eba1dfe03b5567ce9b7675f38b417324cf5f1"
-    },
     "docs/index.html": {
-      "before": "855893889033fd9013054b593a0bd8fee93c7cb3ac6e1649a118890581615f1b",
-      "after": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee"
-    },
-    "docs/site.js": {
-      "before": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
-      "after": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c"
+      "before": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee",
+      "after": "08292265f24de33719087fcf5084239afa462cabdb168de6fe1b7c772c6f031f"
     },
     "docs/style.css": {
-      "before": "83c885a0fc98f585ac91a180f7d7c4ef73b50eec7fbd468eebcb902bfe318941",
-      "after": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c"
+      "before": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c",
+      "after": "6084d8ae14f8bd07d4b9a1ef2f0fdcf9861efeefcf4d15683f0680b55dc1d5ac"
     },
-    "docs/updates.html": {
-      "before": "4ac14670d209b05d8ca0bd519ea776aaa6880e23e2ad5a2ca1e013a5d45ce607",
-      "after": "6e30bddba26325b16508cdcb6054b2f81c7bf3f5e9c4007dc925a65082eb5ba6"
-    },
-    "installer/Setup.cs": {
-      "before": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b",
-      "after": "1dd601a1a3ba76d9bc5f7757b4d2a662a8d9e675a7a72d8d07078b23d3f43fa8"
-    },
-    "installer/Setup.manifest": {
-      "before": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f",
-      "after": "aceea45b932722fafe2d26f12bd0317e72b67cb9b3bd451af201bafe07c6d1b8"
-    },
-    "installer/build_setup.py": {
-      "before": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682",
-      "after": "5cd694ee36d576ec6cc87a436284cd2dc8fd1d807b25d1fdd167926eb1c6025e"
-    },
-    "new/ExtensionSetup.cs": {
-      "before": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802",
-      "after": "f37df874f1bc4bef53e6a197a4b193809c6b0bf3cf9223ec66e093b6fabe8427"
-    },
-    "new/JARVIS_VERSION.txt": {
-      "before": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356",
-      "after": "b29d9e9fd0f6669d79450c76c7c9d101437df1129981aa6e770773d4fb24f512"
-    },
-    "new/assets/browser_extension/manifest.json": {
-      "before": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57",
-      "after": "1cb2b4f3138f4970881b3d13f7e380c7d438d9d75cc90404135df2f9cf855071"
-    },
-    "new/assets/browser_extension/native_association.js": {
-      "before": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2",
-      "after": "f3056e83ef823807296758f32379327936dcbf30cded08b87e10a40d25688bbc"
-    },
-    "new/assets/browser_extension/player.js": {
-      "before": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184",
-      "after": "4f5d6f8f4b15b51930f7f863b41be7b9086855009dd4137a15be2056d38fbb69"
-    },
-    "new/assets/browser_extension/popup.js": {
-      "before": "71dfab307c4ad617c51da4fc3f34f2f9a29c406ca96758bbcd4dd686a565b84c",
-      "after": "ec7a2fce00f17db6ec4c76f6f4b60a988352ee8f8812e7e3487ce255e555e545"
-    },
-    "new/assets/browser_extension/worker.js": {
-      "before": "9781b2bf8c507558364656d377cb8e101d2644a28a000688be50f9245171956c",
-      "after": "feb2e59896cb2b0c3ad8c7c2f2772bc818ce3c42fb5d1580837e09a727c81eb5"
-    },
-    "new/assets/browser_extension/worker_core.js": {
-      "before": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620",
-      "after": "5f9d547594cc00e01422b88f49e6f81ca8ac235d49e6175949399bdc2ecce3d3"
-    },
-    "new/jarvis/action_links.py": {
-      "before": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75",
-      "after": "f10aaf4868b28be5fa34388f9644c752be3edaaddbd4b60404b75f586284f994"
-    },
-    "new/jarvis/browser_bridge.py": {
-      "before": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52",
-      "after": "28a7546f38fd763625b212c4942996d4f993da4560b8aa4a84433b240707e7e1"
-    },
-    "new/jarvis/browser_extension_adapter.py": {
-      "before": "6414110b33b5d5b712b6d8401dec572c6f02bceb4ab528f12b1d0a0aad38059d",
-      "after": "676bb0593bf65a659a93f5b879078be326a8d7be35a55257dd8bfc91cffaa27e"
-    },
-    "new/jarvis/browser_extension_install.py": {
-      "before": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf",
-      "after": "e33320005eff351d4cbf5d955bd235f76ae2270dee6b20975b2d2dd8e1b4e94a"
-    },
-    "new/jarvis/browser_extension_media.py": {
-      "before": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a",
-      "after": "fd6ff3bf42437a9186014ec049d3b45e0ebf3037a8b23ea5e754fb1a4610d758"
-    },
-    "new/jarvis/commands.py": {
-      "before": "4ca4567cd12636a440f16b3ceca49ef8608d3620e41f83a57c78e38cafcc8cc9",
-      "after": "fd476a22412bb9a7187fef5e8b854228bb23adcfac05174cbb5df6b65bffbf82"
-    },
-    "new/jarvis/native_authority.py": {
-      "before": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389",
-      "after": "1abefe6edfcc8ec266a2c3c55263bbc005ba7eda7970f06903aefbafcece1489"
-    },
-    "new/jarvis/public_qt_setup.py": {
-      "before": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551",
-      "after": "41412851cb734bd4a92b89bd8a8587bfeb92edcbe05f796faee774141f81224b"
-    },
-    "new/jarvis/spn.py": {
-      "before": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8",
-      "after": "6c643016dad929070b406c7988c421036d2901f4573658d97e7433efc8051ff9"
-    },
-    "new/jarvis/spn_direct_episode.py": {
-      "before": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd",
-      "after": "da9f46ac6fc8d55e4268722bf6be9e6bba811653673a19ed3d206d5248d4ff1f"
-    },
-    "new/jarvis/youtube.py": {
-      "before": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157",
-      "after": "66dd308cbbd8891177d13ef4aba82ebd62f3c8750ef90140f18b4849c5dd1ad9"
-    },
-    "new/jarvis/youtube_result_intent.py": {
-      "before": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8",
-      "after": "92f6d6fc882b5b2c55a33c7ec21d3fe4651e47d607b6649e4a33c31dd2ea8f08"
+    "docs/site.js": {
+      "before": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c",
+      "after": "d9924fac29297d538d2144a8499217c518e4ec5ee2e67598fc47171cb24d9445"
     }
   },
   "files": {
@@ -1257,9 +1137,9 @@
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
-    "docs/index.html": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee",
-    "docs/site.js": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c",
-    "docs/style.css": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c",
+    "docs/index.html": "08292265f24de33719087fcf5084239afa462cabdb168de6fe1b7c772c6f031f",
+    "docs/site.js": "d9924fac29297d538d2144a8499217c518e4ec5ee2e67598fc47171cb24d9445",
+    "docs/style.css": "6084d8ae14f8bd07d4b9a1ef2f0fdcf9861efeefcf4d15683f0680b55dc1d5ac",
     "docs/updates.html": "6e30bddba26325b16508cdcb6054b2f81c7bf3f5e9c4007dc925a65082eb5ba6",
     "installer/Setup.cs": "1dd601a1a3ba76d9bc5f7757b4d2a662a8d9e675a7a72d8d07078b23d3f43fa8",
     "installer/Setup.manifest": "aceea45b932722fafe2d26f12bd0317e72b67cb9b3bd451af201bafe07c6d1b8",
@@ -1531,5 +1411,6 @@
     "scripts/check_source.py": "ffbd5db65fb06e7e983ce1b5d715cd2cac0ab2be890237ecdee246d4c1d11d1b",
     "third_party/Freefall-LICENSE.txt": "478c053283805560aff36c87c89b64974a3eec03c20d5f02030a45e08aeacf49"
   },
-  "site_patch_manifest_sha256": "3c60b60e452092a00bdcac8aaca232819ea7e368a4005d6c3ca1d3be95f4c462"
+  "site_patch_manifest_sha256": "3c60b60e452092a00bdcac8aaca232819ea7e368a4005d6c3ca1d3be95f4c462",
+  "site_mascot_patch_manifest_sha256": "268c481bae389a549101725d6532f4faeb343aa50d2804bdb43343feb3e4bf93"
 }

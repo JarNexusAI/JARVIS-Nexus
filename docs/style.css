@@ -248,3 +248,38 @@ h2{font-size:clamp(35px,4.1vw,56px);font-weight:710;letter-spacing:-.052em;line-
  .updates-page .update-selector-field{flex:0 0 auto;width:100%}
  .updates-page .update-selector select{font-size:16px}
 }
+
+/* Live, lightweight mascot carousel: the original 183 × 185 px hero slot. */
+.mascot-carousel{isolation:isolate;flex:0 0 auto}
+.mascot-viewport{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;border-radius:18px;cursor:grab}
+.mascot-viewport:active{cursor:grabbing}
+.mascot-viewport:focus-visible{outline:2px solid #b6c4f4;outline-offset:-2px}
+.mascot-slide{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;will-change:transform,opacity}
+.mascot-slide[hidden],.mascot-controls[hidden]{display:none}
+.mascot-art{width:167px;height:167px;overflow:visible;animation:mascot-bob 5.8s ease-in-out infinite}
+.mascot-gaze{transform-box:fill-box;transform-origin:center;animation:mascot-look 5.8s ease-in-out infinite}
+.mascot-eye{transform-box:fill-box;transform-origin:center}
+.mascot-slide .eye-left,.mascot-eye-left{animation:mascot-wink 5.8s ease-in-out infinite}
+.mascot-slide .eye-right,.mascot-eye-right{animation:mascot-blink 5.8s ease-in-out infinite}
+.mascot-slide[data-motion="in-next"]{animation:mascot-in-next .42s cubic-bezier(.22,.75,.25,1) both}
+.mascot-slide[data-motion="out-next"]{animation:mascot-out-next .42s cubic-bezier(.22,.75,.25,1) both}
+.mascot-slide[data-motion="in-prev"]{animation:mascot-in-prev .42s cubic-bezier(.22,.75,.25,1) both}
+.mascot-slide[data-motion="out-prev"]{animation:mascot-out-prev .42s cubic-bezier(.22,.75,.25,1) both}
+@keyframes mascot-in-next{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes mascot-out-next{from{transform:translateX(0);opacity:1}to{transform:translateX(-100%);opacity:0}}
+@keyframes mascot-in-prev{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes mascot-out-prev{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+@keyframes mascot-bob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-4px) rotate(-1deg)}63%{transform:translateY(-3px) rotate(1deg)}}
+@keyframes mascot-look{0%,14%,43%,100%{transform:translate(0,0)}31%{transform:translate(.05px,-.02px)}64%,75%{transform:translate(-.065px,0)}}
+@keyframes mascot-blink{0%,16%,20%,80%,84%,100%{transform:scaleY(1)}18%,82%{transform:scaleY(.12)}}
+@keyframes mascot-wink{0%,16%,20%,36%,42%,80%,84%,100%{transform:scaleY(1)}18%,39%,82%{transform:scaleY(.12)}}
+.mascot-controls{position:absolute;height:19px;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;z-index:2;padding:0 4px;border-radius:11px;background:rgba(17,21,34,.8)}
+.mascot-dot,.mascot-pause{display:grid;place-items:center;width:19px;height:19px;border:0;background:none;color:#b8c5e9;cursor:pointer;border-radius:7px;padding:0;font:600 11px/1 system-ui}
+.mascot-dot span{display:block;width:5px;height:5px;border-radius:99px;background:#7783a4;transition:width .22s ease,background .22s ease}
+.mascot-dot[aria-current="true"] span{width:11px;background:#d3c7ff}
+.mascot-dot:hover span{background:#e4e5ff}
+.mascot-pause{width:22px;font-size:11px}
+.mascot-dot:focus-visible,.mascot-pause:focus-visible{outline:1px solid #d3c7ff;outline-offset:-1px}
+.mascot-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mascot-carousel.is-paused .mascot-art,.mascot-carousel.is-paused .mascot-gaze,.mascot-carousel.is-paused .orb,.mascot-carousel.is-paused .orb-eye,.mascot-carousel.is-paused .mascot-eye{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.mascot-carousel .mascot-slide,.mascot-carousel .mascot-art,.mascot-carousel .mascot-gaze,.mascot-carousel .orb,.mascot-carousel .orb-eye,.mascot-carousel .mascot-eye{animation:none!important;transform:none!important}.mascot-carousel .mascot-pause{display:none}}
