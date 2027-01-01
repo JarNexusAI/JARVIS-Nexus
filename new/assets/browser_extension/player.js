@@ -2,7 +2,7 @@
  * downloads, media bytes or challenge automation. */
 (function(root){
 'use strict';
-const ACTIONS=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu']);
+const ACTIONS=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu','playCenter']);
 const COUNTS=[22,22,16,22,22,22,23,23,23,23,23,23,23,20,20];
 function safeURL(raw){
  if(typeof raw!=='string'||!/^https:\/\/[^/?#@]+(?:[/?#]|$)/i.test(raw))return null;
@@ -204,6 +204,59 @@ function createPlayer(env){
  // Merely reading its source evidence does not fetch media or change state.
  // Only the existing explicitly requested play operation may ask the web
  // player to load it; browser autoplay restrictions remain in force.
+
+ // Exact provider wrapper + paused visible video + read-only center hit.
+ // The hit must resolve to the observed Watch button or the video itself.
+ function sameWrapper(video,wrapper){
+  try{
+   if(!wrapper||!doc.contains(wrapper)||!wrapper.contains(video)||!mediaVisible(wrapper))return false;
+   const all=Array.from(doc.querySelectorAll(".player-wrapper")).filter(mediaVisible);
+   return all.length===1&&all[0]===wrapper;
+  }catch(_){return false;}
+ }
+ function centerCandidate(video){
+  try{
+   if(!video||video.tagName!=="VIDEO"||video.paused!==true||video.ended||!voiceSafety())return null;
+   const wrapper=video.closest(".player-wrapper");
+   if(!sameWrapper(video,wrapper)||searchVisible(wrapper)!==true)return null;
+   const rect=wrapper.getBoundingClientRect();
+   if(![rect.left,rect.right,rect.top,rect.bottom].every(Number.isFinite)||rect.right-rect.left<2||rect.bottom-rect.top<2)return null;
+   const hit=doc.elementFromPoint((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);
+   if(!hit)return null;
+   const watch=embeddedStart().node;
+   if(watch&&wrapper.contains(watch)&&(hit===watch||watch.contains(hit)))return {mode:"center-watch",target:watch,wrapper};
+   if(hit!==video||searchVisible(video)!==true||typeof video.click!=="function"||
+      style(video).pointerEvents==="none"||video.closest('a,form,[role="link"],[data-ad-active="true"],.ad-showing,.ad-interrupting'))return null;
+   return {mode:"center-video",target:video,wrapper};
+  }catch(_){return null;}
+ }
+ function sameCenter(a,b){return !!a&&!!b&&a.mode===b.mode&&a.target.deref()===b.target&&a.wrapper.deref()===b.wrapper;}
+ function startPhase(video,phase){return {status:"ok",state:{...state(video),startPhase:phase}};}
+ function followupStart(video,kind){
+  // Fresh video receipt only; not authority to click again.
+  seriesProbe={node:new WeakRef(video),kind,until:now()+8000};
+  return startPhase(video,"clicked-paused");
+ }
+ async function clickCenter(req,v,prior,same,fresh){
+  const candidate=centerCandidate(v);
+  if(!Number.isFinite(req.deadlineMs)||req.providerParentVerified!==true||!sameCenter(prior.center,candidate)||!same()||!fresh()||!voiceSafety())return result("stale");
+  if(!sameCenter(prior.center,centerCandidate(v))||!fresh()||!same())return result("stale");
+  try{candidate.target.click();}catch(_){return result("unknown",null,"embedded_start_unconfirmed");}
+  const until=Math.min(now()+3000,req.deadlineMs);let previous=null;
+  for(let i=0;i<=20;i++){
+   if(!fresh()||identity(req)!=="series-frame"||!voiceSafety()||!doc.contains(candidate.wrapper))return result("unknown",null,"embedded_start_unconfirmed");
+   const after=selection("series-frame"),video=after.video;
+   if(after.reason==="ad_active"||after.reason==="player_ambiguous")return result("unknown",null,"embedded_start_unconfirmed");
+   if(video&&video.readyState>=1&&transportReady(video,"series-frame")&&!video.ended&&sameWrapper(video,candidate.wrapper)){
+    if(video.paused===false)return startPhase(video,"clicked-playing");
+    if(video.paused===true&&previous===video)return followupStart(video,"series-frame");
+    previous=video.paused===true?video:null;
+   }else previous=null;
+   if(now()>=until||i===20)break;
+   await delay(150);
+  }
+  return result("unknown",null,"embedded_start_unconfirmed");
+ }
  function transportReady(v,kind){
   if(!v||!Number.isInteger(v.readyState)||v.readyState<0)return false;
   if(v.readyState>=1)return true;
@@ -422,7 +475,9 @@ function createPlayer(env){
     return result('stale');
    const sameStart=()=>fresh()&&identity(req)===kind&&challenge()===false&&selection(kind).reason==='player_missing'&&embeddedStart().node===node;
    if(!sameStart())return result('stale');
-   // One click only; no automatic retry, no second play, no challenge action.
+   // One click. Ordinary play is allowed only after a fresh paused receipt
+   // and independent host STOP check.
+   const wrapper=node.closest(".player-wrapper");let pausedVideo=null;
    try{node.click();}catch(_){return result('unknown',null,'embedded_start_unconfirmed');}
    const until=Math.min(now()+3000,req.deadlineMs);
    for(let i=0;i<=20;i++){
@@ -431,6 +486,10 @@ function createPlayer(env){
     if(after.reason==='ad_active'||after.reason==='player_ambiguous'||barrier==='ad_active'||barrier==='challenge_unverified')return result('unknown',null,'embedded_start_unconfirmed');
     if(video&&video.readyState>=1&&transportReady(video,kind)&&!video.paused&&!video.ended)
      return result('ok',video);
+    if(video&&video.readyState>=1&&transportReady(video,kind)&&video.paused===true&&!video.ended&&sameWrapper(video,wrapper)&&voiceSafety()){
+     if(pausedVideo===video)return followupStart(video,kind);
+     pausedVideo=video;
+    }else pausedVideo=null;
     if(now()>=until||i===20)break;
     await delay(150);
    }
@@ -438,9 +497,10 @@ function createPlayer(env){
   }
   if(!v)return result('unavailable',null,selected.reason);if(!transportReady(v,kind))return result('unavailable',null,'player_not_ready');
   if(req.action==='probe'){
-   const audio=kind==="series-frame"&&safeURL(loc.href)?.hostname===CDN?audioSnapshot(v):null;
-   if(bound)seriesProbe={node:new WeakRef(v),kind,until:now()+8000,audio};
-   if(audio?.mode==="chip")return {status:"ok",state:{...state(v),audioControl:"chip"}};
+   const provider=kind==="series-frame"&&safeURL(loc.href)?.hostname===CDN;
+   const audio=provider?audioSnapshot(v):null,center=provider?centerCandidate(v):null;
+   if(bound)seriesProbe={node:new WeakRef(v),kind,until:now()+8000,audio,center:center?{mode:center.mode,target:new WeakRef(center.target),wrapper:new WeakRef(center.wrapper)}:null};
+   if(audio?.mode==="chip"||center)return {status:"ok",state:{...state(v),...(audio?.mode==="chip"?{audioControl:"chip"}:{}),...(center?{startPhase:center.mode}:{})}};
    return result('ok',v);
   }
   if(bound&&(!prior||prior.kind!==kind||now()>=prior.until||prior.node.deref()!==v))return result('stale');
@@ -453,6 +513,10 @@ function createPlayer(env){
   if(!['seek','volume','speed','subtitles','audioTrack'].includes(action)&&value!==undefined&&value!==null&&value!=='')return result('unsupported');
   const same=()=>identity(req)===kind&&challenge()===false&&select(kind)===v&&transportReady(v,kind);
   if(!same())return result('stale');
+  if(action==='playCenter'){
+   if(kind!=="series-frame"||safeURL(loc.href)?.hostname!==CDN||!prior?.center)return result("stale");
+   return clickCenter(req,v,prior,same,fresh);
+  }
   if(action==='audioTrack'||action==='audioMenu'){if(kind!=='series-frame'||safeURL(loc.href)?.hostname!==CDN)return result('unsupported',null,'audio_unavailable');return action==='audioMenu'?openVoiceMenu(req,v,prior,same,fresh):changeAudio(req,v,prior,same,fresh);}
   let operation;
   switch(action){

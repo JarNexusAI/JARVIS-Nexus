@@ -30,6 +30,20 @@ def owned(expected):
     return type(expected) is int and type(owner) is int and owner==expected and current(expected)
 
 
+def commit_owned(expected, action):
+    """Linearize a short local atomic rename against STOP. Internal only.
+
+    Prepare I/O and validate external guards before calling. The action must
+    not call cancellation APIs, block on external work, or acquire this lock.
+    """
+    if type(expected) is not int or not callable(action):return False
+    owner=_scope.get()
+    with _lock:
+        if type(owner) is not int or owner!=expected or expected!=_generation:return False
+        action()
+        return True
+
+
 @contextmanager
 def bind(event, expected=None):
     """Register only a fresh event owned by the caller. Never clear cancellation."""

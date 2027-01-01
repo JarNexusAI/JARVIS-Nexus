@@ -215,7 +215,7 @@ def validate_command(op, args):
             if action in numeric:
                 if keys != common | {"value"} or not _number(args["value"], *numeric[action]):
                     raise ValueError("Invalid media value")
-            elif action=="audioMenu":
+            elif action in ("audioMenu","playCenter"):
                 pos=spn_page_identity(args.get("expectedUrl"))
                 if keys!=common or not pos or not pos[0]:
                     raise ValueError("Invalid series audio menu")
@@ -286,7 +286,7 @@ def validate_command(op, args):
 
 
 PAIR_PROTOCOL="jarvis-browser-v2"
-_NATIVE_EXTENSION_VERSION="1.0.17"
+_NATIVE_EXTENSION_VERSION="1.0.18"
 _NATIVE_ORIGIN="chrome-extension://jhmoloknafpfdnkfiolbaoclhglogmnk"
 _NATIVE_TICKET_SECONDS=20
 _NATIVE_EPOCH_RE=re.compile(r"[0-9a-f]{64}\Z")

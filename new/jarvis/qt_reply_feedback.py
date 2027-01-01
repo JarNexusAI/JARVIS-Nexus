@@ -6,6 +6,7 @@ The host owns reply eligibility and exact cancellation/response-generation guard
 from __future__ import annotations
 
 import time
+import re
 import unicodedata
 import sys
 from PySide6.QtCore import QObject, QPoint, QRect, QRectF, Qt, QTimer
@@ -23,6 +24,7 @@ MARGIN = 8
 MAX_PREVIEW = 240
 MAX_EXTERNAL_PREVIEW = 800
 VISIBLE_MS = 8500
+MAX_EXTERNAL_MS = 30000
 _FLAGS = (Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint |
           Qt.WindowDoesNotAcceptFocus | Qt.NoDropShadowWindowHint)
 _STATES = {
@@ -44,6 +46,33 @@ def eligible(value, external=False):
     if external and (type(value) is not _ApprovedResponse or not _safe_shape(value)):
         return False
     return True
+
+
+# No raw desktop disclosure merely because an output is str-compatible.
+# The host must first attest an exact ordinary final reply; this secondary
+# content filter conservatively hides credential/PII-like strings, paths,
+# links, private metadata and accidentally returned reasoning delimiters.
+_EXTERNAL_SENSITIVE = re.compile(
+    r"(?:https?://|www\.|[A-Za-z]:[\\/]|\\\\[^\s]|"
+    r"(?<!\d)(?:\d{1,3}\.){3}\d{1,3}(?!\d)|"
+    r"\b(?:sk-|ghp_|github_pat_|xox[baprs]-)[A-Za-z0-9_-]{8,}|"
+    r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|"
+    r"<\s*/?\s*(?:think|analysis|reasoning)\b)", re.I)
+
+
+def ordinary_external_eligible(value):
+    if not eligible(value) or _EXTERNAL_SENSITIVE.search(value):
+        return False
+    try:
+        from .action_center import history_command_text
+        from .privacy_metadata import private_response_command, PRIVATE_RESULT_METADATA
+        if value == PRIVATE_RESULT_METADATA:
+            return False
+        # Reuse the app's existing sensitive-input classifier as a secondary
+        # restrictive output gate; failure is never permission to disclose.
+        return not history_command_text(value)[1] and not private_response_command(value)
+    except Exception:
+        return False
 
 
 def preview_text(value, limit=MAX_PREVIEW):
@@ -451,18 +480,25 @@ class ReplyFeedback(QObject):
         return bool(rows and rows[-1][0]=="jarvis" and isinstance(rows[-1][1],str)
                     and not is_private_response(rows[-1][1]) and rows[-1][1]==text)
 
-    def show_reply(self,text,*,guard,generation,external=False,external_notice=False):
+    def show_reply(self,text,*,guard,generation,external=False,external_notice=False,
+                   ordinary_external=False,background_only=False):
         """GUI-thread only. Caller must provide final ordinary reply and live guard."""
         if self._closed or not self._current(guard,generation) or not eligible(text):
             return False
         if not self._last_reply(text):
             return False
         hidden=not self.ui.window.isVisible() or self.ui.window.isMinimized()
+        if background_only is True and not hidden:
+            return False
         if hidden:
-            # Raw desktop text requires an existing approved exact shape.
-            # A genuine ordinary reply may instead emit one fixed notice,
-            # with no original reply text sent to the desktop widget.
-            exact_external=external is True and eligible(text,True)
+            # Exact ordinary final replies are admitted only by existing host
+            # privacy/provenance gates. Uncertain or protected content stays
+            # in chat (a fixed notice carries no original answer).
+            if getattr(self.ui,"_private_text_dialog",None) is not None:
+                return False
+            exact_external=(external is True and eligible(text,True)) or (
+                ordinary_external is True and external_notice is True
+                and ordinary_external_eligible(text))
             # Geometry/visibility preflight only: the producing native
             # scope may already have ended before the queued answer arrives.
             # Do not hide a still-visible status plaque before growing it.
@@ -526,7 +562,10 @@ class ReplyFeedback(QObject):
         if not self._current(guard,generation) or not self._last_reply(text):
             self.clear()
             return False
-        self.timer.start(VISIBLE_MS)
+        # Longer admitted text remains readable instead of vanishing at 8.5 s.
+        # The complete answer is still in chat; layout remains screen-bounded.
+        duration=VISIBLE_MS if not hidden else min(MAX_EXTERNAL_MS,max(VISIBLE_MS,len(short)*45))
+        self.timer.start(duration)
         return True
 
     def clear_reply_for_delivery(self):
@@ -583,7 +622,8 @@ class ReplyFeedback(QObject):
         if self._shown is not None:
             label,text,guard,generation,hidden,anchor=self._shown
             if (not self._current(guard,generation) or not self._last_reply(text)
-                    or (hidden and (not background or self._area() is None or not self._area().contains(label.geometry())))
+                    or (hidden and (not background or getattr(self.ui,"_private_text_dialog",None) is not None
+                                    or self._area() is None or not self._area().contains(label.geometry())))
                     or (not hidden and not self._main_allowed())):
                 self.clear()
             elif not hidden:

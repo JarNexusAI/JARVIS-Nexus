@@ -1131,6 +1131,41 @@ def dispatch_admitted(cmd, started, source, ticket, watch_request=None, *, raw=N
         set_follow(0)
         execute(raw,started,source,_busy_held=True,_yt_pair=(pair,ticket,task_cancel.generation()))
         return
+    from jarvis import action_links, task_context
+    link_epoch,link_identity=command_admission_epoch,identity.current
+    def link_closed():
+        return (ui.off or getattr(ui,"_shutting_down",False) or getattr(ui,"_private_text_dialog",None) is not None
+                or command_admission_epoch!=link_epoch or identity.current is not link_identity
+                or active_workflow_stop is not None)
+    def linked_episode(alias):
+        from jarvis import spn_direct_episode
+        if link_closed() or commands.pending is not None:return
+        parsed=spn_direct_episode.parse(alias)
+        if not isinstance(parsed,spn_direct_episode.EpisodeAlias) or not parsed.active_only:return
+        execute(alias,started,source,_busy_held=True,_spn_episode=parsed,
+                _spn_ticket=ticket,_spn_epoch=task_cancel.generation())
+    def linked_final(text,delivery_current):
+        # Only the direct action_links exact successful projection arrives here.
+        # Its original chat answer is already queued; no speech/plan retry.
+        from jarvis.privacy_metadata import is_private_response,private_response_command
+        try:
+            generation=task_cancel.generation()
+            if (link_closed() or commands.pending is not None or source not in ("chat","voice")
+                    or not task_cancel.owned(generation) or not delivery_current()
+                    or is_private_response(text) or type(text) is not str
+                    or any(action_center.history_command_text(s)[1] or private_response_command(s)
+                           for s in (raw,cmd) if isinstance(s,str))):return
+            request=native_speech.scoped_request()
+            if request is None:return
+            _native_reply_bubble(text,request,generation,link_epoch,False,
+                                 background_only=True,delivery_guard=delivery_current)
+        except Exception:pass
+    if action_links.dispatch(raw,cmd,source,ticket,session=task_context.session,
+            collision=_native_recovery_collision,pending=lambda:commands.pending is not None,
+            closed=link_closed,step=linked_episode,
+            answer=answer,final_feedback=linked_final):
+        set_follow(0)
+        return
     from jarvis import spn_direct_episode
     episode_alias=spn_direct_episode.parse(original)
     if episode_alias is not None or spn_direct_episode.parse(cmd) is not None:
@@ -1189,6 +1224,20 @@ def dispatch_admitted(cmd, started, source, ticket, watch_request=None, *, raw=N
         return
     from jarvis import automatic_memory as auto
     stamp=auto.ticket()
+    audio_request=auto.audio_request(original)
+    if (audio_request or auto.audio_request(cmd)) and not (_native_recovery_collision(cmd) or _native_recovery_collision(original)):
+        from jarvis.privacy_metadata import private_response
+        def audio_stopped():
+            return (link_closed() or not task_cancel.owned(stamp[1]) or stamp!=auto.ticket() or ui.off
+                    or getattr(ui,"_shutting_down",False) or (ticket is not None and ticket.is_set()))
+        if source not in ("voice","chat") or audio_stopped():return
+        set_follow(0)
+        if commands.pending is not None or not audio_request or audio_request!=auto.audio_request(cmd):
+            answer(private_response("Уточните предпочтение отдельной фразой после завершения текущей команды. Память не изменена."))
+            return
+        response=auto.audio_answer(audio_request,stamp,lambda:audio_stopped() or commands.pending is not None)
+        if response and not audio_stopped() and commands.pending is None:answer(private_response(response))
+        return
     from jarvis import browser_preference_correction as browser_correction
     correction=browser_correction.parse(original)
     canonical_correction=browser_correction.parse(cmd) if correction is None else correction
@@ -1848,13 +1897,17 @@ def _native_reply_current(request,generation,epoch):
             and getattr(ui,"_private_text_dialog",None) is None)
 
 
-def _native_reply_bubble(text,request,generation,epoch,external):
+def _native_reply_bubble(text,request,generation,epoch,external,*,background_only=False,delivery_guard=None):
     # Qt owns visibility and delivery; no widget access on this worker.
-    guard=lambda:_native_reply_current(request,generation,epoch)
+    def guard():
+        try:return (_native_reply_current(request,generation,epoch)
+                    and (delivery_guard is None or delivery_guard() is True))
+        except Exception:return False
     if not guard():return
     show_bubble=getattr(ui,"show_reply_bubble",None)
     if callable(show_bubble):
-        try:show_bubble(text,guard=guard,generation=generation,external=external,external_notice=True)
+        try:show_bubble(text,guard=guard,generation=generation,external=external,
+                        external_notice=True,ordinary_external=True,background_only=background_only)
         except Exception:pass
 
 
@@ -1881,6 +1934,9 @@ def _present_native_reply(text, *, private=False, external=False, reaction=None,
     if plan is None:
         _native_reply_bubble(text,request,generation,epoch,external)
         return
+    # A ready recording must not suppress the brief desktop transcript.
+    # Main-window behavior remains unchanged; Qt owns visibility.
+    _native_reply_bubble(text,request,generation,epoch,external,background_only=True)
     native_speech.stage("recorded",(plan,text,generation,epoch,external))
 
 
@@ -2123,17 +2179,21 @@ def execute(cmd, started, source="voice", *, _busy_held=False, _schedule_batch=N
     from jarvis.core.mixed_plan_intent import classify as mixed_classify
     if mixed_classify(cmd).status!="not_ours" and not _native_recovery_collision(cmd):
         return 0
+    media_epoch,media_owner=command_admission_epoch,identity.current
+    def media_current():
+        return (not ui.off and active_workflow_stop is None and command_admission_epoch==media_epoch
+                and media_owner is identity.current)
     def valid_yt_pair():
         from jarvis import youtube_search_intent
         pair,ticket,epoch=_yt_pair
-        return (source in ("chat","voice") and commands.pending is None and task_cancel.admitted()
+        return (media_current() and source in ("chat","voice") and commands.pending is None and task_cancel.admitted()
                 and task_cancel.current(epoch) and (ticket is None or not ticket.is_set())
                 and not ui.off and not getattr(ui,"_shutting_down",False)
                 and getattr(ui,"_private_text_dialog",None) is None
                 and youtube_search_intent.host_pair(cmd)==pair and not _native_recovery_collision(cmd))
     if _yt_pair is not None and not valid_yt_pair():return 0
     def valid_spn_boundary():
-        return (_spn_episode is not None and source in ("voice","chat")
+        return (media_current() and _spn_episode is not None and source in ("voice","chat")
                 and commands.pending is None and type(_spn_epoch) is int
                 and task_cancel.admitted() and task_cancel.current(_spn_epoch)
                 and (_spn_ticket is None or not _spn_ticket.is_set())
@@ -2284,8 +2344,11 @@ def execute(cmd, started, source="voice", *, _busy_held=False, _schedule_batch=N
                 else:
                     from jarvis import spn
                     activity.set("series")
-                    result=spn.handle(cmd,commands.near,episode_authorized=True,
-                                      episode_cancel=lambda:not valid_spn_boundary())
+                    from jarvis import action_links,task_context
+                    with action_links.capture(task_context.session,lambda:not valid_spn_boundary()) as publish:
+                        result=spn.handle(cmd,commands.near,episode_authorized=True,
+                                          episode_cancel=lambda:not valid_spn_boundary())
+                        if result and not isinstance(result,apps.Problem) and valid_spn_boundary():publish()
                     if result is None:result=apps.Problem(spn_direct_episode.REFUSED)
             elif _recovered_native is not None:
                 # Same Core/journal path, but never interpret canonical text

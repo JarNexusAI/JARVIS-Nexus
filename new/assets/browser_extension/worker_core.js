@@ -4,7 +4,7 @@
 'use strict';
 const BASE='http://127.0.0.1:47822',KEY='jarvis.paired-window.v1',ALARM='jarvis.opt-in.poll.v1';
 const ID=/^[A-Za-z0-9_-]{1,96}$/,TOKEN=/^[A-Za-z0-9_-]{16,96}$/,CODE=/^[A-Za-z0-9_-]{32}$/;
-const MEDIA=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu']);
+const MEDIA=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu','playCenter']);
 const STATUS=new Set(['ok','unsupported','manual_required','unavailable','unknown','stale']);
 const YT=new Set(['youtube.com','www.youtube.com','m.youtube.com']);
 const SPN=new Set(['supernatural-spn.com','www.supernatural-spn.com']);
@@ -114,7 +114,7 @@ function validArgs(op,a){
    else if(a.action==='volume')valid=typeof a.value==='number'&&Number.isFinite(a.value)&&a.value>=0&&a.value<=1;
    else if(a.action==='speed')valid=typeof a.value==='number'&&Number.isFinite(a.value)&&a.value>=.5&&a.value<=2;
    else if(a.action==='subtitles')valid=typeof a.value==='boolean';
-   else if(a.action==='audioMenu')valid=!!seriesIdentity(a.expectedUrl)&&!has(a,'value');
+   else if(a.action==='audioMenu'||a.action==='playCenter')valid=!!seriesIdentity(a.expectedUrl)&&!has(a,'value');
    else if(a.action==='audioTrack')valid=!!seriesIdentity(a.expectedUrl)&&typeof a.value==='string'&&(a.value==='next'||/^name:[a-zа-я0-9][a-zа-я0-9 -]{0,63}$/u.test(a.value));
    else valid=!has(a,'value');break;
   default:return false;
@@ -124,7 +124,7 @@ function validArgs(op,a){
 const LABEL_RE=/^[a-zа-я0-9][a-zа-я0-9 -]{0,63}$/u;
 const MEDIA_REASON_STATUS={embedded_start_unconfirmed:'unknown',embedded_start_available:'unavailable',embedded_start_required:'unavailable',player_missing:'unavailable',player_ambiguous:'unavailable',player_not_ready:'unavailable',ad_active:'unavailable',challenge_unverified:'unavailable',provider_missing:'unavailable',provider_ambiguous:'unavailable',provider_unavailable:'unavailable',provider_permission:'provider_required',autoplay_blocked:'unsupported',fullscreen_blocked:'unsupported',fullscreen_unavailable:'unsupported',audio_unavailable:'unsupported',audio_not_found:'unsupported'};
 function mediaResult(reply){if(!exact(reply,['status'],['state','reason'])||!STATUS.has(reply.status))FAIL('INVALID_MEDIA_REPLY');const out={status:reply.status};if(has(reply,'reason')){if(typeof reply.reason!=='string'||!Object.prototype.hasOwnProperty.call(MEDIA_REASON_STATUS,reply.reason)||MEDIA_REASON_STATUS[reply.reason]!==reply.status)FAIL('INVALID_MEDIA_REPLY');out.reason=reply.reason;}
- if(has(reply,'state')){const s=reply.state;const bools=['paused','ended','muted','captions','fullscreen'];const nums=['currentTime','duration','volume','rate'];if(!exact(s,[...bools,...nums,'captionTracks'],['audioSelection','audioControl'])||!bools.every(k=>typeof s[k]==='boolean')||!nums.every(k=>s[k]===null||(typeof s[k]==='number'&&Number.isFinite(s[k])&&s[k]>=0))||!isInt(s.captionTracks)||s.captionTracks>1000||(s.volume!==null&&s.volume>1))FAIL('INVALID_MEDIA_REPLY');out.state=Object.assign({},s);if(has(s,'audioControl')&&(reply.status!=='ok'||!['chip','chip-ready'].includes(s.audioControl)))FAIL('INVALID_MEDIA_REPLY');if(has(s,'audioSelection')){const a=s.audioSelection;if(reply.status!=='ok'||!exact(a,['mode','before','after','count','label'])||!['tracks','menu'].includes(a.mode)||!isInt(a.count)||a.count<2||a.count>32||!isInt(a.before)||a.before>=a.count||!isInt(a.after)||a.after>=a.count||typeof a.label!=='string'||!LABEL_RE.test(a.label))FAIL('INVALID_MEDIA_REPLY');out.state.audioSelection={...a};}}
+ if(has(reply,'state')){const s=reply.state;const bools=['paused','ended','muted','captions','fullscreen'];const nums=['currentTime','duration','volume','rate'];if(!exact(s,[...bools,...nums,'captionTracks'],['audioSelection','audioControl','startPhase'])||!bools.every(k=>typeof s[k]==='boolean')||!nums.every(k=>s[k]===null||(typeof s[k]==='number'&&Number.isFinite(s[k])&&s[k]>=0))||!isInt(s.captionTracks)||s.captionTracks>1000||(s.volume!==null&&s.volume>1))FAIL('INVALID_MEDIA_REPLY');out.state=Object.assign({},s);if(has(s,'startPhase')&&(reply.status!=='ok'||!['center-watch','center-video','clicked-paused','clicked-playing'].includes(s.startPhase)||s.ended||s.paused!==(s.startPhase!=='clicked-playing')))FAIL('INVALID_MEDIA_REPLY');if(has(s,'audioControl')&&(reply.status!=='ok'||!['chip','chip-ready'].includes(s.audioControl)))FAIL('INVALID_MEDIA_REPLY');if(has(s,'audioSelection')){const a=s.audioSelection;if(reply.status!=='ok'||!exact(a,['mode','before','after','count','label'])||!['tracks','menu'].includes(a.mode)||!isInt(a.count)||a.count<2||a.count>32||!isInt(a.before)||a.before>=a.count||!isInt(a.after)||a.after>=a.count||typeof a.label!=='string'||!LABEL_RE.test(a.label))FAIL('INVALID_MEDIA_REPLY');out.state.audioSelection={...a};}}
  if(reply.status==='ok'&&!out.state)FAIL('INVALID_MEDIA_REPLY');return out;}
 function createController(api,options={}){
  const PROTOCOL='jarvis-browser-v2',VERSION=/^(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){1,3}$/;
@@ -230,7 +230,7 @@ function createController(api,options={}){
    return {status:'found',...publicTab(verified)};
   }finally{if(hiddenAnchor===proof)hiddenAnchor=null;}
  }
- const docs=new Map(),grants=new Map(),startOnly=new WeakSet();let providerDiscovery=null,providerPin=null,approvedPlayer=null;
+ const docs=new Map(),grants=new Map(),startOnly=new WeakSet(),centerOnly=new WeakSet(),playFollowup=new WeakSet();let providerDiscovery=null,providerPin=null,approvedPlayer=null;
  const sessionStore=api.storage.session;
  function validPair(p){return (exact(p,['clientId','session','windowId','expiresAt','seen','version','protocol'])||exact(p,['clientId','session','windowId','expiresAt','seen','version','protocol','native'])&&p.native===true)&&p.version===extensionVersion()&&p.protocol===PROTOCOL&&VERSION.test(p.version)&&TOKEN.test(p.clientId)&&TOKEN.test(p.session)&&isInt(p.windowId)&&Number.isFinite(p.expiresAt)&&p.expiresAt>now()&&Array.isArray(p.seen)&&p.seen.length<=2048&&p.seen.every(i=>typeof i==='string'&&ID.test(i))&&new Set(p.seen).size===p.seen.length;}
  async function request(route,body,timeout=3000){
@@ -276,7 +276,7 @@ function createController(api,options={}){
  }
  async function pair(code,windowId,tabId,nativeClient=null){await load();if(connection&&now()>=connection.expiresAt)await drop('Срок подключения истёк',true);if(pairing||dropping||connection)FAIL('ALREADY_CONNECTED');if(typeof code!=='string'||!CODE.test(code)||!isInt(windowId)||!isInt(tabId))FAIL('INVALID_PAIRING');pairing=true;const epoch=++pairEpoch;
   try{const w=await api.windows.get(windowId),t=await api.tabs.get(tabId);if(!w||w.id!==windowId||w.type!=='normal'||w.incognito||!t||t.id!==tabId||t.windowId!==windowId||t.incognito||!t.active)FAIL('WRONG_WINDOW');
-   if(epoch!==pairEpoch)FAIL('PAIRING_CANCELLED');const clientId=nativeClient===null?random():nativeClient;if(typeof clientId!=='string'||!TOKEN.test(clientId))FAIL('INVALID_CLIENT');const version=extensionVersion();if(!version||nativeClient!==null&&version!=='1.0.17')FAIL('PAIR_VERSION_UNAVAILABLE');const payload={code,clientId,version,protocol:PROTOCOL};if(nativeClient!==null){payload.windowId=windowId;payload.tabId=tabId;}const r=await request('/pair',payload);if(exact(r,['error','expectedVersion','protocol'])&&r.error==='VERSION_MISMATCH')FAIL('PAIR_VERSION_MISMATCH');if(!exact(r,['session','expiresIn','version','protocol'])||r.version!==version||r.protocol!==PROTOCOL||typeof r.session!=='string'||!TOKEN.test(r.session)||!Number.isInteger(r.expiresIn)||r.expiresIn<1||r.expiresIn>28800)FAIL('INVALID_PAIR_RESPONSE');
+   if(epoch!==pairEpoch)FAIL('PAIRING_CANCELLED');const clientId=nativeClient===null?random():nativeClient;if(typeof clientId!=='string'||!TOKEN.test(clientId))FAIL('INVALID_CLIENT');const version=extensionVersion();if(!version||nativeClient!==null&&version!=='1.0.18')FAIL('PAIR_VERSION_UNAVAILABLE');const payload={code,clientId,version,protocol:PROTOCOL};if(nativeClient!==null){payload.windowId=windowId;payload.tabId=tabId;}const r=await request('/pair',payload);if(exact(r,['error','expectedVersion','protocol'])&&r.error==='VERSION_MISMATCH')FAIL('PAIR_VERSION_MISMATCH');if(!exact(r,['session','expiresIn','version','protocol'])||r.version!==version||r.protocol!==PROTOCOL||typeof r.session!=='string'||!TOKEN.test(r.session)||!Number.isInteger(r.expiresIn)||r.expiresIn<1||r.expiresIn>28800)FAIL('INVALID_PAIR_RESPONSE');
    const fresh={clientId,session:r.session,windowId,expiresAt:now()+r.expiresIn*1000,seen:[],version,protocol:PROTOCOL};if(nativeClient!==null)fresh.native=true;
    // Recheck the exact pairing anchor after the remote exchange before enabling.
    try{const t2=await api.tabs.get(tabId),w2=await api.windows.get(windowId);if(epoch!==pairEpoch||!t2||t2.id!==tabId||t2.windowId!==windowId||!t2.active||t2.incognito||!w2||w2.id!==windowId||w2.incognito||w2.type!=='normal')FAIL('WRONG_WINDOW');await sessionStore.set({[KEY]:fresh});if(epoch!==pairEpoch){await sessionStore.remove(KEY);FAIL('PAIRING_CANCELLED');}}
@@ -375,7 +375,12 @@ function createController(api,options={}){
   if(doc.provider){msg.providerPermitted=true;msg.providerParentVerified=true;msg.topEpisodeUrl=a.expectedUrl;}if(has(a,'value'))msg.value=a.action==='subtitles'?(a.value?'on':'off'):a.value;
   guard(c,deadline);let response;try{response=await api.tabs.sendMessage(a.tabId,msg,{documentId:doc.documentId});}catch(_){FAIL('UNKNOWN_MEDIA_RESULT');}
   guard(c,deadline);await mediaDocGuard(c,a,doc,deadline);const result=mediaResult(response);
-   const proof=result.state?.audioSelection,control=result.state?.audioControl;
+   const proof=result.state?.audioSelection,control=result.state?.audioControl,phase=result.state?.startPhase;
+   if(phase&&(!doc.provider||parsed(doc.url)?.hostname!==CDN||
+       (a.action==="probe"?!["center-watch","center-video"].includes(phase):
+        a.action==="playCenter"?!["clicked-paused","clicked-playing"].includes(phase):
+        a.action==="play"?phase!=="clicked-paused":true)))FAIL("INVALID_MEDIA_REPLY");
+   if(a.action==="playCenter"&&result.status==="ok"&&!phase)FAIL("INVALID_MEDIA_REPLY");
    if(control&&(!doc.provider||parsed(doc.url)?.hostname!==CDN||
        (a.action==="probe"?control!=="chip":a.action==="audioMenu"?control!=="chip-ready":true)))FAIL("INVALID_MEDIA_REPLY");
    if(a.action==="audioMenu"&&result.status==="ok"&&control!=="chip-ready")FAIL("INVALID_MEDIA_REPLY");
@@ -634,16 +639,34 @@ function createController(api,options={}){
      }
     }else if(result.status==='unavailable'&&!(episode&&result.reason==='ad_active')&&!['player_ambiguous','challenge_unverified'].includes(result.reason))result=await waitForVideo(c,a,top,deadline,3300);
     if(a.documentId&&a.documentId!==doc.documentId)FAIL('STALE_DOCUMENT');
-    if(result.status==='ok'){startOnly.delete(doc);grants.set(a.tabId,doc);}
+    if(result.status==='ok'){
+     startOnly.delete(doc);playFollowup.delete(doc);centerOnly.delete(doc);
+     if(["center-watch","center-video"].includes(result.state?.startPhase))centerOnly.add(doc);
+     grants.set(a.tabId,doc);
+    }
     else if(result.status==='unavailable'&&result.reason==='embedded_start_available'&&!result.state
        &&episode&&doc.provider&&providerPin&&providerPin.doc===doc&&providerPin.hostname===CDN){
       // Receipt from exact already-approved CDN child; play only, one use.
-      startOnly.add(doc);grants.set(a.tabId,doc);
+      centerOnly.delete(doc);playFollowup.delete(doc);startOnly.add(doc);grants.set(a.tabId,doc);
     }
    }else{doc=grants.get(a.tabId);if(!doc||doc.documentId!==a.documentId||doc.windowId!==a.windowId||(!doc.provider&&doc.url!==a.expectedUrl)||(doc.provider&&doc.topUrl!==a.expectedUrl))FAIL('STALE_DOCUMENT');
-    if(startOnly.has(doc)){startOnly.delete(doc);grants.delete(a.tabId);if(a.action!=='play')FAIL('STALE_DOCUMENT');}
-    result=await askMedia(c,a,doc,deadline);}
+    const initial=startOnly.has(doc),follow=playFollowup.has(doc),center=centerOnly.has(doc);
+    centerOnly.delete(doc);
+    if(initial||follow){startOnly.delete(doc);playFollowup.delete(doc);grants.delete(a.tabId);if(a.action!=='play')FAIL('STALE_DOCUMENT');}
+    if(a.action==='playCenter'&&(!center||initial||follow))FAIL('STALE_DOCUMENT');
+    if(a.action==='playCenter')grants.delete(a.tabId);
+    result=await askMedia(c,a,doc,deadline);
+    if(result.state?.startPhase==="clicked-paused"){
+     if(!(initial&&a.action==="play"||center&&a.action==="playCenter")||follow)FAIL("INVALID_MEDIA_REPLY");
+     playFollowup.add(doc);grants.set(a.tabId,doc);
+    }
+   }
    if(result.status==='stale'||result.status==='unknown')grants.delete(a.tabId);
+   // Worker-only typed attestation. Content reply cannot supply providerKind
+   // (mediaResult exact schema rejects it). mediaDocGuard just reverified
+   // this approved CDN child and its exact parent document.
+   if(result.status==='ok'&&result.state&&doc.provider&&providerPin&&providerPin.doc===doc&&providerPin.hostname===CDN)
+    result={...result,state:{...result.state,providerKind:"cdnvideohub"}};
    return {windowId:a.windowId,tabId:a.tabId,url:a.expectedUrl,documentId:doc.documentId,...result};
   }
   FAIL('INVALID_REQUEST');

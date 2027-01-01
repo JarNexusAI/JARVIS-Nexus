@@ -52,7 +52,9 @@ class Sequence:
         # existing contextual read/player reference may retain evidence.
         from .youtube_result_intent import parse
         from . import youtube_search_intent
-        if (SEARCH.fullmatch(text) or (youtube_search_intent.is_short_search(text)
+        if (SEARCH.fullmatch(text) or youtube_search_intent.ordinal_request(text)
+                or youtube_search_intent.host_search_action(text)
+                or (youtube_search_intent.is_short_search(text)
                                     and youtube_search_intent.query(text) is not None)):
             if self.state=="await_search":self.clear()
             self.state="await_search"
@@ -60,7 +62,7 @@ class Sequence:
             if self.state!="selected":self.clear()
         else:
             r=parse(text)
-            if self.state!="search" or r is None or r.kind not in ("ordinal","title"):
+            if self.state!="search" or r is None or r.kind not in ("ordinal","title","deictic_ordinal"):
                 self.clear()
         if self.generation is None and self.state!="empty":
             self.generation=generation;self.deadline=self.clock()+TTL

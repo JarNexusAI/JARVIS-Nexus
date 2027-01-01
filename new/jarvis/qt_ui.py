@@ -1415,13 +1415,16 @@ class QtUI:
             QTimer.singleShot(0, self._show_recent_reply)
             self.chat.scroll_to_bottom()
         self.post(do)
-    def show_reply_bubble(self,text,*,guard,generation,external=False,external_notice=False):
+    def show_reply_bubble(self,text,*,guard,generation,external=False,external_notice=False,
+                          ordinary_external=False,background_only=False):
         # Acknowledged ordinary final replies only; no automatic bubble from
         # arbitrary say() text, startup/partial/private answers or TTS worker.
         def do():
             feedback=getattr(self,"_reply_feedback",None)
             if feedback is not None:
-                feedback.show_reply(text,guard=guard,generation=generation,external=external,external_notice=external_notice)
+                feedback.show_reply(text,guard=guard,generation=generation,external=external,
+                                    external_notice=external_notice,ordinary_external=ordinary_external,
+                                    background_only=background_only)
         self.post(do)
     def reply_feedback_tick(self):
         feedback=getattr(self,"_reply_feedback",None)

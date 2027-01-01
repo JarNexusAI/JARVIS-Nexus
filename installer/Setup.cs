@@ -61,9 +61,9 @@ internal static class PublicInstall {
         return path;
     }
     static void ValidateSpec(Spec s){
-        if(s==null||s.Version!="0.1.14.3"||!HashPattern.IsMatch(s.ArchiveSha??"")||!HashPattern.IsMatch(s.ManifestSha??"")
+        if(s==null||s.Version!="0.1.14.4"||!HashPattern.IsMatch(s.ArchiveSha??"")||!HashPattern.IsMatch(s.ManifestSha??"")
             ||s.ArchiveBytes<=0||s.ArchiveBytes>MaxArchive||s.UnpackedBytes<=0||s.UnpackedBytes>MaxUnpacked||s.Entries<1||s.Entries>MaxFiles
-            ||s.Launcher!="JARVIS_0.1.14.3.exe")throw new InvalidDataException("Invalid installer pins.");
+            ||s.Launcher!="JARVIS_0.1.14.4.exe")throw new InvalidDataException("Invalid installer pins.");
     }
     internal static Dictionary<string,Row> Manifest(Stream manifest,Spec s,CancellationToken cancel){
         ValidateSpec(s);
@@ -168,7 +168,7 @@ internal static class PublicInstall {
     }
     internal static string CreateShortcut(string desktop,string launcher,string working,ShortcutBackend backend){
         desktop=Path.GetFullPath(desktop).TrimEnd(Path.DirectorySeparatorChar);DirectoryChain(desktop,false);Ordinary(launcher,false);DirectoryChain(working,false);
-        foreach(string name in new[]{"JARVIS Nexus.lnk","JARVIS Nexus Public.lnk","JARVIS Nexus Public 0.1.14.3.lnk"}){
+        foreach(string name in new[]{"JARVIS Nexus.lnk","JARVIS Nexus Public.lnk","JARVIS Nexus Public 0.1.14.4.lnk"}){
             string dest=Under(desktop,name);
             if(Exists(dest)){
                 try{Ordinary(dest,false);if(backend.Matches(dest,launcher,working,LauncherArgs))return dest;}catch{}

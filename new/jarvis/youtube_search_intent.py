@@ -17,13 +17,13 @@ def _text(raw):
 
 def is_request(raw):
     s=_text(raw)
-    return new_tab_reserved(raw) or bool(s and (_HEAD.match(s) or _SHORT.fullmatch(s)))
+    return new_tab_reserved(raw) or bool(s and (_HEAD.match(s) or _SHORT.fullmatch(s) or _FIND_ONE.fullmatch(s) and query(s) is not None))
 
 def is_short_search(raw):
     s=_text(raw)
     return bool(s and not new_tab_reserved(raw) and _SHORT.fullmatch(s) and not _FULL.fullmatch(s))
 
-_BY = re.compile(_START+r"\s+по\s+запросу\s+(.+)",re.I)
+_BY = re.compile(_START+r"\s+(?:по\s+запросу|с\s+запросом)\s+(.+)",re.I)
 _PAIR = re.compile(r"(.+?)\s*,?\s+и\s+открой\s+(?:там\s+)?(первое|второе|третье|первый|второй|третий|(?:[1-9]|10)-(?:е|й)|[1-9]|10|один|одно|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять)\s+(видео|ролик(?:а|ов)?)",re.I)
 
 def _ordinal_parts(raw):
@@ -32,9 +32,11 @@ def _ordinal_parts(raw):
     pair=_PAIR.fullmatch(text)
     if not pair:return None
     first,number,noun=pair.groups()
-    m=_BY.fullmatch(first) or _FULL.fullmatch(first)
+    m=_BY.fullmatch(first) or _FULL.fullmatch(first) or _FIND_ONE.fullmatch(first)
     if not m:return None
     value=m[1].strip()
+    if len(value)>2 and (value[0],value[-1]) in (('"','"'),("'","'"),("«","»"),("“","”")):
+        value=value[1:-1].strip()
     if not re.fullmatch(r"[\w -]{1,140}",value) or re.search(r"\b(?:и|а|открой|запусти|найди|покажи)\b",value,re.I):return None
     if query(first)!=value:return None
     return value,number.casefold(),noun.casefold()
@@ -70,6 +72,7 @@ def _query_value(body):
 _NEW=r"\bв\s+новой\s+вкладке"
 _TAB=r"\b(?:в|на)\s+(?:(?:новой|текущей|этой|той\s+же|другой)\s+вкладке|новом\s+окне)\b"
 _FIND=r"(?:найди|поищи)\s+(?:на|в)\s+(?:youtube|ютубе?|ютюбе?)"
+_FIND_ONE=re.compile(_FIND+r"\s+(.+)",re.I)
 _NT_HEAD=re.compile(r"^(?:(?:не\s+)?(?:"+_START+r"|"+_FIND+r")|не\s+(?:открывай|открывать|запускай|запускать)\s+(?:мне\s+)?(?:youtube|ютуб|ютюб))\b",re.I)
 _NT_WRAPPER=re.compile(r"^(?:(?:/ai|/ии|ии|qwen|спроси нейросеть)(?=$|[ ,:])[, :]*|(?:план qwen|составь план (?:через )?qwen)\s*:\s*)",re.I)
 _NT_HOME=re.compile(_START+r"\s+"+_NEW,re.I)
@@ -118,6 +121,12 @@ def new_tab_request(raw):
 def query(raw):
     if new_tab_reserved(raw):return None
     s=_text(raw)
+    direct=_FIND_ONE.fullmatch(s)
+    if direct:
+        operand=direct[1]
+        if not re.fullmatch(r"[\w \-«»]{1,140}",operand) or re.search(r"\b(?:и|а|открой|запусти|найди|покажи|следующее|там|его|второе|первое|третье)\b",operand,re.I):return None
+        if ("«" in operand or "»" in operand) and not re.fullmatch(r"«[\w \-]+»",operand):return None
+        return _query_value(operand)
     m=_BY.fullmatch(s) or _FULL.fullmatch(s) or _SHORT.fullmatch(s)
     return _query_value(m[1]) if m else None
 
@@ -134,7 +143,7 @@ def perform_new_tab(raw,browser_module,youtube_module,problem,*,owner):
 def host_search_action(raw):
     """Only the explicitly scoped raw user search, not a short generic title."""
     s=_text(raw)
-    return query(raw) if s and _BY.fullmatch(s) else None
+    return query(raw) if s and (_BY.fullmatch(s) or _FULL.fullmatch(s) or _FIND_ONE.fullmatch(s)) else None
 
 def host_pair(raw):
     pair=ordinal_request(raw)

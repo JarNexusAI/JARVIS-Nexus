@@ -14,6 +14,7 @@ NAME = re.compile(r"\b(?:сверх[ъь ]?естественн\w*|supernatural)
 _window = None
 _volatile_position = None
 _DIRECT_GUARD=ContextVar("jarvis_spn_direct_guard",default=None)
+_PREFERENCE_START=ContextVar("jarvis_spn_preferred_start",default=False)
 
 class _DirectScopeStopped(RuntimeError):pass
 
@@ -215,6 +216,8 @@ def navigate(tab,url,*,current_only=False,foreground_only=False):
     if _direct_mode():
         from . import browser_extension_adapter as ext
         actual=_direct_current(tab) if tab is not None else _direct_current()
+        from . import action_links
+        guard=action_links.episode_guard(actual,_check_direct)
         prior=episode(actual.get("url",""))
         if current_only and not prior:
             raise ext.ExtensionUnavailable("No series in the selected direct browser tab.")
@@ -227,10 +230,14 @@ def navigate(tab,url,*,current_only=False,foreground_only=False):
             # Explicit navigation only; current-only media actions reject
             # above. A redacted page can never be navigated or closed.
             result=ext.open_spn_from_hidden(url,actual)
+        elif guard is not None:
+            if not current_only or not prior:raise _DirectScopeStopped()
+            result=ext.open_url(url,new_tab=False,anchor=actual,before_send=guard)
         else:result=ext.open_url(url,new_tab=not bool(prior),anchor=actual)
         _check_direct()
         if episode(result.get("url",""))!=requested:
             raise ext.ExtensionUnavailable("Direct series navigation unconfirmed.")
+        if guard is not None:action_links.arrived(result)
         return result
     if (current_only or foreground_only) and not tab:
         raise browser.BrowserUnavailable("Не удалось подтвердить текущую вкладку.")
@@ -297,6 +304,53 @@ def fullscreen(tab,expected,*,current_only=False,desired=True):
     return False
 
 
+def _confirmed_audio_receipt(media,receipt,*,label,tab,generation,peer):
+    """Require the typed, exact CDN receipt, not a localized success string."""
+    from . import browser_extension_adapter as ext
+    pin=ext.pin(tab)
+    return (type(receipt) is media.MediaReceipt and receipt.operation=="audioTrack"
+            and receipt.provider=="cdnvideohub" and receipt.audio_label==label
+            and receipt.generation==generation and receipt.peer==peer
+            and type(receipt.issued_at) in (int,float) and 0<=time.monotonic()-receipt.issued_at<=8
+            and type(receipt.document_id) is str and bool(receipt.document_id)
+            and receipt.identity==(pin["windowId"],pin["tabId"],pin["expectedUrl"]))
+
+
+def _preferred_start(media,tab,stopped,generation,peer):
+    from . import spn_audio_preference as pref,task_cancel
+    label=pref.load()
+    if not label or not task_cancel.owned(generation):
+        return media.control(_direct_current(tab),"start",cancel_check=stopped)
+    if not callable(getattr(media,"control_with_receipt",None)):
+        # Unmerged/stale adapter must not grant authority to preferred audio.
+        result=media.control(_direct_current(tab),"start",cancel_check=stopped)
+        if stopped():raise _DirectScopeStopped("Direct preferred start stopped")
+        return "\u0412\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u043e. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0438\u0442\u0430\u0435\u043c\u0430\u044f \u043e\u0437\u0432\u0443\u0447\u043a\u0430 \u043d\u0435 \u043f\u0440\u0438\u043c\u0435\u043d\u0435\u043d\u0430; \u043e\u0431\u043d\u043e\u0432\u0438\u0442\u0435 \u0430\u0434\u0430\u043f\u0442\u0435\u0440." if result else result
+    # The actual playback action must succeed first. A failed start is not
+    # retried and never selects audio. Second mutation needs the one-use proof.
+    result,start=media.control_with_receipt(_direct_current(tab),"start",cancel_check=stopped)
+    if stopped():raise _DirectScopeStopped("Direct preferred start stopped")
+    unavailable="\u0412\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u043e. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0438\u0442\u0430\u0435\u043c\u0430\u044f \u043e\u0437\u0432\u0443\u0447\u043a\u0430 \u043d\u0435 \u043f\u0440\u0438\u043c\u0435\u043d\u0435\u043d\u0430: \u043f\u043b\u0435\u0435\u0440 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d."
+    if (type(start) is not media.MediaReceipt or start.operation!="play" or start.playing is not True
+            or start.generation!=generation or start.peer!=peer):
+        return apps.Problem("\u0417\u0430\u043f\u0443\u0441\u043a \u043f\u043b\u0435\u0435\u0440\u0430 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d. \u041e\u0437\u0432\u0443\u0447\u043a\u0443 \u043d\u0435 \u043c\u0435\u043d\u044f\u043b.")
+    if start.provider!="cdnvideohub":return unavailable
+    try:
+        if stopped():raise _DirectScopeStopped("Direct preferred start stopped")
+        # Fresh active-tab check + adapter's exact single-use player receipt.
+        current=_direct_current(tab)
+        _,after=media.control_with_receipt(current,("audio-track","name:"+label),required=start,cancel_check=stopped)
+        if stopped():raise _DirectScopeStopped("Direct preferred start stopped")
+        if _confirmed_audio_receipt(media,after,label=label,tab=current,generation=generation,peer=peer):
+            return "\u0412\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u0438 \u043f\u0440\u0435\u0434\u043f\u043e\u0447\u0438\u0442\u0430\u0435\u043c\u0430\u044f \u043e\u0437\u0432\u0443\u0447\u043a\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u044b."
+    except _DirectScopeStopped:raise
+    except (media.MediaUnavailable,RuntimeError,OSError,ValueError):
+        if stopped():raise _DirectScopeStopped("Direct preferred start stopped")
+    # The play already succeeded. No retry, fallback, stop, or claim that an
+    # uncertain audio selection did not occur; the current stream stays alone.
+    return "\u0412\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u043e. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0438\u0442\u0430\u0435\u043c\u0430\u044f \u043e\u0437\u0432\u0443\u0447\u043a\u0430 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0442\u0435\u043a\u0443\u0449\u0438\u0439 \u0432\u044b\u0431\u043e\u0440; \u043f\u043e\u0432\u0442\u043e\u0440\u043d\u043e \u043d\u0435 \u043f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0430\u043b."
+
+
 def control(tab,action,path,*,current_only=False,start_if_needed=False):
     if _direct_mode():
         from . import browser_extension_media as media
@@ -323,6 +377,8 @@ def control(tab,action,path,*,current_only=False,start_if_needed=False):
                     if state is None:
                         media.control(_direct_current(tab),"start",cancel_check=stopped)
                         if stopped():raise _DirectScopeStopped("Direct player admission changed")
+                if action=="start" and _PREFERENCE_START.get() is True and task_cancel.owned(generation):
+                    return _preferred_start(media,tab,stopped,generation,peer)
                 return media.control(_direct_current(tab),action,cancel_check=stopped)
         except _DirectScopeStopped:raise
         except media.MediaUnavailable as exc:
@@ -425,6 +481,141 @@ def _execute_audio(alias,cancel):
     except (RuntimeError,OSError,ValueError):
         return apps.Problem("Активная серия не подтверждена; проверьте вкладку и расширение. Повторно не отправлял.")
 
+
+def _execute_audio_preference(alias,cancel):
+    from . import task_cancel,spn_audio_preference as pref
+    generation=task_cancel.generation()
+    if not task_cancel.owned(generation) or cancel():
+        return apps.Problem("\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e.")
+    if alias.operation=="invalid":
+        return apps.Problem("\u041d\u0430\u0437\u043e\u0432\u0438\u0442\u0435 \u043e\u0434\u043d\u0443 \u0442\u043e\u0447\u043d\u0443\u044e \u043e\u0437\u0432\u0443\u0447\u043a\u0443 \u0431\u0435\u0437 \u0434\u0440\u0443\u0433\u0438\u0445 \u043a\u043e\u043c\u0430\u043d\u0434. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e.")
+    if alias.operation=="reset":
+        status=pref.write(None,generation=generation,stopped=lambda:cancel() or not task_cancel.owned(generation))
+        if status=="stored" and (cancel() or not task_cancel.owned(generation)):
+            return "\u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u0441\u0431\u0440\u043e\u0448\u0435\u043d\u043e \u0434\u043e \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438."
+        if status=="stored":return "\u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0438\u0442\u0430\u0435\u043c\u0430\u044f \u043e\u0437\u0432\u0443\u0447\u043a\u0430 \u0441\u0431\u0440\u043e\u0448\u0435\u043d\u0430. \u0422\u0435\u043a\u0443\u0449\u0438\u0439 \u043f\u043b\u0435\u0435\u0440 \u043d\u0435 \u043c\u0435\u043d\u044f\u043b."
+        return apps.Problem("\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0441\u0431\u0440\u043e\u0441\u0438\u0442\u044c \u043f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435. \u0422\u0435\u043a\u0443\u0449\u0438\u0439 \u043f\u043b\u0435\u0435\u0440 \u043d\u0435 \u043c\u0435\u043d\u044f\u043b.")
+    if alias.operation!="save" or not pref.valid_label(alias.label):
+        return apps.Problem("\u041d\u0435\u043a\u043e\u0440\u0440\u0435\u043a\u0442\u043d\u0430\u044f \u043e\u0437\u0432\u0443\u0447\u043a\u0430. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e.")
+    from . import browser_bridge,browser_extension_media as media
+    if not _actual_direct_mode() or not callable(getattr(media,"control_with_receipt",None)):
+        return apps.Problem("\u0414\u043b\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f \u043e\u0437\u0432\u0443\u0447\u043a\u0438 \u043d\u0443\u0436\u0435\u043d \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u044b\u0439 \u043f\u043b\u0435\u0435\u0440 \u0438 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043d\u0438\u0435 JARVIS.")
+    try:
+        with browser_bridge.bound_peer():
+            peer=browser_bridge.observation_epoch()
+            def stopped():
+                return (not task_cancel.owned(generation) or peer is None or not _actual_direct_mode()
+                        or browser_bridge.observation_epoch()!=peer or cancel())
+            marker=_DIRECT_GUARD.set(stopped)
+            try:
+                _check_direct();tab=_direct_current();pos=episode(tab.get("url","")) if tab else None
+                if (not tab or tab.get("extension") is not True or tab.get("active") is not True
+                        or not pos or not pos[0] or browser_bridge.spn_page_identity(tab.get("url"))!=pos):
+                    return apps.Problem("\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0430\u043a\u0442\u0438\u0432\u043d\u0443\u044e \u0432\u043a\u043b\u0430\u0434\u043a\u0443 \u0441 \u0441\u0435\u0440\u0438\u0435\u0439. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e.")
+                _,receipt=media.control_with_receipt(tab,("audio-track","name:"+alias.label),cancel_check=stopped)
+                _check_direct();current=_direct_current(tab);_check_direct()
+                if not _confirmed_audio_receipt(media,receipt,label=alias.label,tab=current,generation=generation,peer=peer):
+                    return apps.Problem("\u0412\u044b\u0431\u043e\u0440 \u043e\u0437\u0432\u0443\u0447\u043a\u0438 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e.")
+                status=pref.write(receipt.audio_label,generation=generation,stopped=stopped)
+                if status=="stored" and stopped():
+                    return "\u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e \u0434\u043e \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0438."
+                if status=="stored":
+                    return "\u041e\u0437\u0432\u0443\u0447\u043a\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430 \u0438 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0430 \u043a\u0430\u043a \u043f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0438\u0442\u0435\u043b\u044c\u043d\u0430\u044f."
+                return apps.Problem("\u041e\u0437\u0432\u0443\u0447\u043a\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430, \u043d\u043e \u043f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e.")
+            finally:_DIRECT_GUARD.reset(marker)
+    except _DirectScopeStopped:
+        return apps.Problem("\u041a\u043e\u043c\u0430\u043d\u0434\u0430 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0430. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e; \u043f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043b\u0435\u0435\u0440.")
+    except (media.MediaUnavailable,RuntimeError,OSError,ValueError):
+        return apps.Problem("\u041e\u0437\u0432\u0443\u0447\u043a\u0430 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0430. \u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0435\u043d\u0438\u0435 \u043d\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u043e; \u043f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0442\u0435\u043a\u0443\u0449\u0438\u0439 \u043f\u043b\u0435\u0435\u0440.")
+
+
+def _execute_episode_index(cancel):
+    """Open the exact series index in a separate tab, never navigate playback."""
+    from . import browser_bridge,task_cancel
+    from . import browser_extension_adapter as ext
+    if not _actual_direct_mode():
+        return apps.Problem("Для списка серий нужно подключенное расширение JARVIS.")
+    generation=task_cancel.generation()
+    try:
+        with browser_bridge.bound_peer():
+            peer=browser_bridge.observation_epoch()
+            def stopped():
+                return (not task_cancel.owned(generation) or peer is None or not _actual_direct_mode()
+                        or browser_bridge.observation_epoch()!=peer or cancel())
+            marker=_DIRECT_GUARD.set(stopped)
+            try:
+                _check_direct()
+                tab=_direct_current()
+                pos=browser_bridge.spn_page_identity(tab.get("url")) if isinstance(tab,dict) else None
+                if (not isinstance(tab,dict) or tab.get("extension") is not True
+                        or tab.get("active") is not True or pos is None):
+                    return apps.Problem("Выбери активную вкладку «Сверхъестественного». Ничего не открываю.")
+                if pos==(0,0):
+                    return "Список серий уже открыт."
+                result=ext.open_url(BASE,new_tab=True,anchor=tab,before_send=_check_direct)
+                _check_direct()
+                if (not isinstance(result,dict) or result.get("extension") is not True
+                        or result.get("active") is not True
+                        or result.get("windowId")!=tab.get("windowId")
+                        or result.get("tabId")==tab.get("tabId")
+                        or browser_bridge.spn_page_identity(result.get("url"))!=(0,0)):
+                    return apps.Problem("Не удалось подтвердить новую вкладку со списком серий. Проверь браузер.")
+                return "Открыл список серий на сайте в новой вкладке; текущую серию не переключал."
+            finally:_DIRECT_GUARD.reset(marker)
+    except _DirectScopeStopped:
+        return apps.Problem("Команда остановлена. Проверь вкладки, повтор автоматически не выполняю.")
+    except (RuntimeError,OSError,ValueError):
+        return apps.Problem("Не удалось подтвердить список серий. Проверь браузер; повтор автоматически не выполняю.")
+
+
+
+def _execute_context_media(alias,cancel):
+    """Route exact generic media commands to the verified ACTIVE video only."""
+    from . import browser_bridge,task_cancel,browser_extension_media as media,youtube
+    if not _actual_direct_mode():
+        return apps.Problem("Для управления текущим видео подключи расширение JARVIS. YouTube автоматически не открываю.")
+    generation=task_cancel.generation()
+    try:
+        with browser_bridge.bound_peer():
+            peer=browser_bridge.observation_epoch()
+            def stopped():
+                return (not task_cancel.owned(generation) or peer is None or not _actual_direct_mode()
+                        or browser_bridge.observation_epoch()!=peer or cancel())
+            marker=_DIRECT_GUARD.set(stopped)
+            try:
+                _check_direct()
+                tab=_direct_current()
+                if (not isinstance(tab,dict) or tab.get("extension") is not True
+                        or tab.get("active") is not True or not isinstance(tab.get("url"),str)):
+                    return apps.Problem("Не подтверждён текущий видеоплеер. Выбери нужную вкладку; другой сайт не открываю.")
+                pos=browser_bridge.spn_page_identity(tab["url"])
+                if pos is not None and pos[0]:
+                    # Existing embedded start includes a confirmed Watch button.
+                    # Fullscreen may start only on the explicit open-and-full request.
+                    pref_marker=_PREFERENCE_START.set(alias.action=="play" and bool(re.match(r"^(?:\u0432\u043a\u043b\u044e\u0447\u0438|\u0432\u043a\u043b\u044e\u0447\u0438\u0442\u044c|\u0437\u0430\u043f\u0443\u0441\u0442\u0438|\u0437\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c|\u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0438|\u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0441\u0442\u0438) ",alias.normalized)))
+                    try:
+                        result=control(tab,"start" if alias.action=="play" else "fullscreen",
+                            urlsplit(tab["url"]).path,current_only=True,start_if_needed=alias.action=="start_fullscreen")
+                    finally:_PREFERENCE_START.reset(pref_marker)
+                    _check_direct()
+                    return result
+                if pos is not None: # SPN index, not a video
+                    return apps.Problem("Сначала выбери конкретную серию «Сверхъестественного». YouTube не открываю.")
+                # A verified watch URL, not a YouTube homepage/search or another site.
+                if youtube._video_id(tab["url"]) is not None:
+                    result=media.control(_direct_current(tab),"play" if alias.action=="play" else "fullscreen",cancel_check=stopped)
+                    _check_direct()
+                    return result
+                return apps.Problem("Выбери вкладку с конкретным видео или серией. Другой сайт не открываю.")
+            finally:_DIRECT_GUARD.reset(marker)
+    except _DirectScopeStopped:
+        return apps.Problem("Команда остановлена. Проверь плеер; повтор автоматически не выполняю.")
+    except media.MediaUnavailable as exc:
+        return apps.Problem(str(exc))
+    except (RuntimeError,OSError,ValueError):
+        return apps.Problem("Не удалось подтвердить текущий плеер. Проверь расширение и вкладку. Другой сайт не открываю.")
+
+
 def handle(t, near, *, episode_authorized=False, episode_cancel=None):
     from . import spn_direct_episode
     alias=spn_direct_episode.parse(t)
@@ -434,7 +625,10 @@ def handle(t, near, *, episode_authorized=False, episode_cancel=None):
         if episode_authorized is not True or not callable(episode_cancel):
             return apps.Problem(spn_direct_episode.REFUSED)
         if episode_cancel():return apps.Problem(spn_direct_episode.REFUSED)
+        if isinstance(alias,spn_direct_episode.AudioPreferenceAlias):return _execute_audio_preference(alias,episode_cancel)
         if isinstance(alias,spn_direct_episode.AudioAlias):return _execute_audio(alias,episode_cancel)
+        if isinstance(alias,spn_direct_episode.EpisodeIndexAlias):return _execute_episode_index(episode_cancel)
+        if isinstance(alias,spn_direct_episode.ContextMediaAlias):return _execute_context_media(alias,episode_cancel)
         if not _actual_direct_mode():return apps.Problem(spn_direct_episode.DIRECT_REQUIRED)
         t=alias.canonical
     scope=re.search(r" (?:в (?:уже )?открытом браузере|в текущем браузере|(?:в|на) (?:уже )?открытой вкладке|(?:в|на) текущей вкладке)$",t)
@@ -536,8 +730,12 @@ def handle(t, near, *, episode_authorized=False, episode_cancel=None):
             marker=_DIRECT_GUARD.set(stopped)
             try:
                 _check_direct()
-                result=(_execute_series(words,scope,named,delta,action,s,e,existing_browser_only,existing_tab_only,episode_alias=alias)
-                        if alias is not None else _execute_series(words,scope,named,delta,action,s,e,existing_browser_only,existing_tab_only))
+                pref_marker=_PREFERENCE_START.set(isinstance(alias,spn_direct_episode.EpisodeAlias) and task_cancel.owned(generation)
+                    and bool(re.match(r"^(?:\u0432\u043a\u043b\u044e\u0447\u0438|\u0437\u0430\u043f\u0443\u0441\u0442\u0438) ",alias.normalized)))
+                try:
+                    result=(_execute_series(words,scope,named,delta,action,s,e,existing_browser_only,existing_tab_only,episode_alias=alias)
+                            if alias is not None else _execute_series(words,scope,named,delta,action,s,e,existing_browser_only,existing_tab_only))
+                finally:_PREFERENCE_START.reset(pref_marker)
                 _check_direct()
                 return result
             finally:_DIRECT_GUARD.reset(marker)

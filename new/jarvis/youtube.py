@@ -20,6 +20,16 @@ from . import apps
 RESULTS: list[dict[str, str]] = []
 RESULTS_TAB: str | None = None
 # Volatile, explicit-search context. No profile/history or page data is stored.
+from collections import namedtuple
+_SearchProof=namedtuple("_SearchProof","tab query key until peer generation")
+def _same_search(ctx):
+    from . import browser_bridge,task_cancel
+    if not isinstance(ctx,_SearchProof):
+        # Legacy callers may only use their existing adapter and cannot mint a new receipt.
+        return not task_cancel.owned(task_cancel.generation())
+    return (ctx.peer is not None and ctx.peer==browser_bridge.observation_epoch()
+            and task_cancel.current(ctx.generation) and task_cancel.admitted())
+
 _DIRECT_SEARCH_CONTEXT = None
 _DEICTIC_SEARCH = None  # host-owned one-shot adjacent search receipt
 _PENDING_SEARCH_CONTEXT = None
@@ -484,12 +494,13 @@ def remember_search_context(tab,query,browser_module,*,stopped=lambda:False,expe
         if stopped():return False
         key=remember(tab,query)
         def revoked():return stopped() or epoch!=_CONTEXT_EPOCH
-        if revoked() or not session.confirmed("search",expected=task_ticket,stopped=revoked):return False
-        if browser_bridge.observation_epoch()==peer:
+        if peer is None or browser_bridge.observation_epoch()!=peer or revoked() or not session.confirmed("search",expected=task_ticket,stopped=revoked):return False
+        if peer is None or browser_bridge.observation_epoch()!=peer:return False
+        if session.valid(task_ticket):
             session.record_search_evidence(tab,query,peer,task_ticket,revoked)
         with _SELECTION_LOCK:
             if revoked() or not session.valid(task_ticket):return False
-            _DIRECT_SEARCH_CONTEXT=(dict(tab),query,key,time.monotonic()+_DIRECT_SEARCH_TTL)
+            _DIRECT_SEARCH_CONTEXT=_SearchProof(dict(tab),query,key,time.monotonic()+_DIRECT_SEARCH_TTL,peer,task_ticket[1])
         return True
     except (RuntimeError,OSError,ValueError):
         # No document proof yet. Retain only an exact, source-owned opening
@@ -517,6 +528,8 @@ def _pending_matches(tab,query,active):
                     for k in ("windowId","tabId")))
 
 def _recover_pending_search(browser_module):
+    from . import task_cancel
+    generation=task_cancel.generation()
     global _DIRECT_SEARCH_CONTEXT,_PENDING_SEARCH_CONTEXT
     if not _direct_mode(browser_module):return None
     with _SELECTION_LOCK:
@@ -546,7 +559,7 @@ def _recover_pending_search(browser_module):
             if browser_bridge.observation_epoch()!=pending[2]:revoke();return None
             with _SELECTION_LOCK:
                 if not valid():return None
-                ctx=(pending[0],pending[1],key,time.monotonic()+_DIRECT_SEARCH_TTL)
+                ctx=_SearchProof(pending[0],pending[1],key,time.monotonic()+_DIRECT_SEARCH_TTL,pending[2],generation)
                 _DIRECT_SEARCH_CONTEXT=ctx
                 _PENDING_SEARCH_CONTEXT=None
                 return ctx
@@ -632,7 +645,9 @@ def _list_context_impl(ctx,partial,event):
             _DIRECT_LIST_CONTEXT=(ctx,None,(),(),False,time.monotonic()+_DIRECT_LIST_TTL)
     from . import browser_extension_adapter as adapter
     try:
+        if not _same_search(ctx):raise RuntimeError("expired")
         status,key,items,limited,confirmable=adapter.list_youtube_context(ctx[0],ctx[1],ctx[2])
+        if not _same_search(ctx):raise RuntimeError("expired")
     except (AttributeError,RuntimeError,OSError,ValueError):
         return apps.Problem("Список видимых результатов не подтверждён. Уточните точное название или повторите поиск.")
     if event.is_set():
@@ -699,7 +714,10 @@ def _confirm_list(browser_module,kind,selector,*,start_playback=False):
             # Consume before the single potentially submitted mutation.
             _DIRECT_LIST_CONTEXT=None
         from . import browser_extension_adapter as adapter
-        try:status,selected=adapter.select_youtube_listed(ctx[0],ctx[1],ctx[2],pending[1],index)
+        try:
+            if not _same_search(ctx):raise RuntimeError("expired")
+            status,selected=adapter.select_youtube_listed(ctx[0],ctx[1],ctx[2],pending[1],index)
+            if not _same_search(ctx):raise RuntimeError("expired")
         except (AttributeError,RuntimeError,OSError,ValueError):
             with _SELECTION_LOCK:
                 if not event.is_set() and _DIRECT_SEARCH_CONTEXT is ctx:
@@ -741,7 +759,7 @@ def _context_select(kind,selector,browser_module,*,start_playback=False):
     if kind=="ordinal" and (type(selector) is not int or not 1<=selector<=10):
         return apps.Problem("Назовите номер видео от 1 до 10.")
     ctx=_DIRECT_SEARCH_CONTEXT or _recover_pending_search(browser_module)
-    if not _direct_mode(browser_module) or not ctx or time.monotonic()>=ctx[3]:
+    if not _direct_mode(browser_module) or not ctx or time.monotonic()>=ctx[3] or not _same_search(ctx):
         _DIRECT_SEARCH_CONTEXT=None
         return apps.Problem("Сначала выполните поиск YouTube через JARVIS. Контекст поиска отсутствует или истёк.")
     event=_begin_selection(ctx)
@@ -755,14 +773,47 @@ def _context_select(kind,selector,browser_module,*,start_playback=False):
 def _context_select_impl(ctx,kind,selector,start_playback,event):
     global _DIRECT_SEARCH_CONTEXT
     if event.is_set():return apps.Problem("Выбор видео отменён до отправки команды.")
-    from . import browser_extension_adapter as adapter
+    from . import browser_extension_adapter as adapter, browser_bridge as bridge, task_cancel
+    from .task_context import session
+    token=session.ticket()
+    def check():
+        if (event.is_set() or not session.valid(token) or _DIRECT_SEARCH_CONTEXT is not ctx
+                or time.monotonic()>=ctx[3] or bridge.observation_epoch()!=peer):
+            raise RuntimeError("stale")
+    def drop():
+        global _DIRECT_SEARCH_CONTEXT
+        with _SELECTION_LOCK:
+            if _DIRECT_SEARCH_CONTEXT is ctx:_DIRECT_SEARCH_CONTEXT=None
     try:
-        status,selected=adapter.select_youtube_context(ctx[0],ctx[1],ctx[2],kind,selector)
-    except (RuntimeError,OSError,ValueError):
-        _DIRECT_SEARCH_CONTEXT=None
-        return apps.Problem("Контекст поиска не подтверждён. Повторите поиск YouTube, прежде чем выбирать видео.")
+        import contextlib
+        scoped=isinstance(ctx,_SearchProof)
+        with (bridge.bound_peer() if scoped else contextlib.nullcontext()):
+            peer=bridge.observation_epoch() if scoped else None
+            if not _same_search(ctx):raise RuntimeError("unpaired")
+            if scoped:check()
+            if (scoped and kind=="ordinal" and not start_playback and bridge.supports("youtubeSelectOrdinal")
+                    and task_cancel.owned(token[1])):
+                status,selected=adapter._select_youtube(ctx[0],ctx[1],"youtubeSelectOrdinal",
+                    contextKey=ctx[2],selectorKind="ordinal",selector=selector,before_send=check,cancelled=event)
+                check()
+                if status=="opened":
+                    if (not selected or type(selected) is not dict or selected.get("active") is not True
+                            or selected.get("extension") is not True
+                            or any(type(selected.get(k)) is not int or selected[k]!=ctx[0][k] for k in ("windowId","tabId"))
+                            or not re.fullmatch(r"https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}",selected.get("url",""))):
+                        raise RuntimeError("unconfirmed")
+                    if not _retain_watch(selected,token,peer,check,selector):raise RuntimeError("unconfirmed")
+                    check()
+                    drop()
+                    return "Видео из результатов поиска открыто."
+            else:
+                status,selected=adapter.select_youtube_context(ctx[0],ctx[1],ctx[2],kind,selector)
+                if scoped:check()
+    except (RuntimeError,OSError,ValueError,TypeError,KeyError):
+        drop()
+        return apps.Problem("Выбор не подтверждён. Проверьте текущую вкладку. Повторную команду не отправлял.")
     if event.is_set():
-        _DIRECT_SEARCH_CONTEXT=None
+        drop()
         return apps.Problem("Видео открыто, дальнейшая команда воспроизведения отменена. Сайт мог начать воспроизведение самостоятельно." if status=="opened" else "Выбор видео остановлен; результат уже отправленной команды не подтверждён.")
     if status!="opened":
         if kind=="title" and status in ("not_found","ambiguous"):
@@ -770,13 +821,13 @@ def _context_select_impl(ctx,kind,selector,start_playback,event):
             # A partial title may only produce verified choices, never a click.
             return _list_context_impl(ctx,selector,event)
         if status not in ("not_found","ambiguous","manual_required"):
-            _DIRECT_SEARCH_CONTEXT=None
+            drop()
         return apps.Problem({
             "not_found":"В показанных результатах нет этого видео. Уточните точное название или номер.",
             "ambiguous":"В результатах несколько совпадений или повторов. Уточните выбор.",
             "manual_required":"YouTube требует ручного действия. Выполните его в браузере.",
         }.get(status,"Результаты или вкладка изменились. Повторите поиск YouTube."))
-    _DIRECT_SEARCH_CONTEXT=None
+    drop()
     return _finish_context_open(selected,start_playback,event)
 
 
@@ -806,14 +857,14 @@ def search_explicit_only(query,browser_module,*,deictic_owner=None,new_tab=False
     from . import browser_extension_adapter as adapter,browser_bridge,task_cancel
     from .task_context import session
     admission=task_cancel.generation()
-    search_ticket=session.ticket() if deictic_owner is not None else None
+    search_ticket=session.ticket()
     if type(new_tab) is not bool or new_tab and (not callable(deictic_owner) or not task_cancel.owned(admission)):
         return apps.Problem("Новая вкладка требует прямого запроса.")
     if not task_cancel.admitted() or (deictic_owner is not None and not deictic_owner()):return apps.Problem("Поиск отменён.")
     if not valid_argument("search",query) or not _direct_mode(browser_module):
         return apps.Problem("Уточните запрос и подключите расширение браузера.")
     with _SELECTION_LOCK:
-        if new_tab and (_SELECTION_EVENT is not None or _SEARCH_IN_PROGRESS):
+        if _SELECTION_EVENT is not None or _SEARCH_IN_PROGRESS:
             return apps.Problem("Другой поиск YouTube уже выполняется.")
         _CONTEXT_EPOCH+=1
         epoch=_CONTEXT_EPOCH
@@ -825,7 +876,7 @@ def search_explicit_only(query,browser_module,*,deictic_owner=None,new_tab=False
         _SEARCH_IN_PROGRESS+=1
     def stopped():
         # Called while remember_search_context holds the same non-reentrant lock.
-        return (epoch!=_CONTEXT_EPOCH or not task_cancel.current(admission) or not task_cancel.admitted()
+        return (epoch!=_CONTEXT_EPOCH or not session.valid(search_ticket) or not task_cancel.current(admission) or not task_cancel.admitted()
                 or (deictic_owner is not None and not deictic_owner()))
     try:
         url="https://www.youtube.com/results?search_query="+urllib.parse.quote(query)
@@ -834,7 +885,7 @@ def search_explicit_only(query,browser_module,*,deictic_owner=None,new_tab=False
             peer=browser_bridge.observation_epoch()
             if deictic_owner is not None:
                 def check():
-                    if stopped() or new_tab and (peer is None or browser_bridge.observation_epoch()!=peer):raise RuntimeError("cancelled")
+                    if stopped() or peer is None or browser_bridge.observation_epoch()!=peer:raise RuntimeError("cancelled")
                 if new_tab:
                     check()
                     opened=adapter.open_url(url,new_tab=True,before_send=check)
@@ -848,7 +899,7 @@ def search_explicit_only(query,browser_module,*,deictic_owner=None,new_tab=False
                     or opened.get("active") is not True or active.get("active") is not True
                     or any(type(opened.get(k)) is not int or active.get(k)!=opened[k] for k in ("windowId","tabId"))
                     or opened.get("url")!=url or active.get("url") not in (None,url)
-                    or new_tab and (active.get("url")!=url or browser_bridge.observation_epoch()!=peer)):
+                    or peer is None or browser_bridge.observation_epoch()!=peer or new_tab and active.get("url")!=url):
                 return apps.Problem("Открытие поиска не подтверждено. Автоматически не повторяю.")
             remembered=remember_search_context(opened,query,browser_module,stopped=stopped,expected_epoch=epoch)
             if stopped():return apps.Problem("Поиск остановлен; страница могла уже открыться.")
@@ -1535,6 +1586,23 @@ def handle(text: str, browser_module, *, raw_text=None, resolve_implicit=None) -
                 return play_query(query, browser_module)
     return None
 
+def _retain_watch(tab,ticket,peer,check,index):
+    """Keep worker attest/revalidate adjacent. A page need not have a ready player."""
+    from . import browser_extension_adapter as adapter,task_cancel
+    from .task_context import session
+    check()
+    live=None
+    if task_cancel.owned(ticket[1]):
+        live=session.probe_selection(tab,ticket,peer,check)
+    check()
+    proof=adapter.attest_youtube_watch(tab)
+    check()
+    if not proof or adapter.revalidate_youtube_watch(tab,proof) is not True:return False
+    check()
+    if live is not None and not session.publish_selection(live,ticket,peer,check,index):return False
+    return True
+
+
 def search_then_ordinal(query,index,owner):
     """Only from direct host admission. No shared list or deferred replay."""
     global _CONTEXT_EPOCH,_DIRECT_SEARCH_CONTEXT,_DIRECT_LIST_CONTEXT,_PENDING_SEARCH_CONTEXT,RESULTS,RESULTS_TAB
@@ -1544,6 +1612,8 @@ def search_then_ordinal(query,index,owner):
         return apps.Problem("Поиск отменён.")
     with _SELECTION_LOCK:
         if _SELECTION_EVENT is not None or _SEARCH_IN_PROGRESS:return apps.Problem("Другой выбор YouTube ещё выполняется.")
+    from .task_context import session
+    current_ticket=session.ticket()
     event=_begin_selection()
     if event is None:return apps.Problem("Выбор YouTube занят.")
     try:
@@ -1561,7 +1631,7 @@ def search_then_ordinal(query,index,owner):
         with bridge.bound_peer():
             peer=bridge.observation_epoch()
             def check():
-                if (not peer or event.is_set() or not owner() or epoch!=_CONTEXT_EPOCH
+                if (not peer or event.is_set() or not owner() or not session.valid(current_ticket) or epoch!=_CONTEXT_EPOCH
                         or time.monotonic()>=until or bridge.observation_epoch()!=peer
                         or not bridge.supports("youtubeSelectOrdinal") or event.is_set()):
                     raise RuntimeError("stale")
@@ -1577,6 +1647,9 @@ def search_then_ordinal(query,index,owner):
             key=adapter.remember_youtube_search(opened,query)
             check()
             failure="Шаг 1. Поиск открыт. Шаг 2. Выбор отменён до отправки."
+            if not session.confirmed("search",expected=current_ticket,stopped=event.is_set):return apps.Problem(failure)
+            session.record_search_evidence(opened,query,peer,current_ticket,event.is_set)
+            check()
             current=adapter.current()
             if current.get("url") not in (None,url) or not exact(current,current.get("url")):return apps.Problem(failure)
             check()
@@ -1590,9 +1663,7 @@ def search_then_ordinal(query,index,owner):
                 return apps.Problem(failure)
             if not exact(tab,tab["url"]) or not re.fullmatch(r"https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}",tab["url"]):
                 return apps.Problem(failure)
-            proof=adapter.attest_youtube_watch(tab)
-            check()
-            if not proof or not adapter.revalidate_youtube_watch(tab,proof):return apps.Problem(failure)
+            if not _retain_watch(tab,current_ticket,peer,check,index):return apps.Problem(failure)
             check()
             return f"Шаг 1. Поиск YouTube открыт. Шаг 2. Открыто видео №{index} из обычных результатов поиска."
     except (RuntimeError,OSError,ValueError,TypeError,KeyError):
@@ -1642,7 +1713,7 @@ def select_deictic_ordinal(index,owner):
         if not adapter.enabled():return apps.Problem(missing)
         with bridge.bound_peer():
             check()
-            tab,query,key,_=ctx
+            tab,query,key,_=ctx[:4]
             active=adapter.current()
             if (type(active) is not dict or active.get("extension") is not True or active.get("active") is not True
                     or any(type(active.get(k)) is not int or active[k]!=tab[k] for k in ("windowId","tabId"))
@@ -1656,9 +1727,7 @@ def select_deictic_ordinal(index,owner):
                     or any(type(selected.get(k)) is not int or selected[k]!=tab[k] for k in ("windowId","tabId"))
                     or not re.fullmatch(r"https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}",selected.get("url",""))):
                 return apps.Problem(failure)
-            proof=adapter.attest_youtube_watch(selected)
-            check()
-            if not proof or not adapter.revalidate_youtube_watch(selected,proof):return apps.Problem(failure)
+            if not _retain_watch(selected,current_ticket,peer,check,index):return apps.Problem(failure)
             check()
             return f"Открыто видео №{index} из текущих результатов поиска YouTube."
     except (RuntimeError,OSError,ValueError,TypeError,KeyError):

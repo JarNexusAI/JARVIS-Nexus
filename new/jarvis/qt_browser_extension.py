@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 
 MODE_KEY="browser_extension_mode"
 PAIR_SECONDS=180
-_BROWSER_HELP={"edge":("Microsoft Edge","edge://extensions"),"chrome":("Google Chrome","chrome://extensions")}
+_BROWSER_HELP={"edge":("Microsoft Edge","edge://extensions"),"chrome":("Google Chrome","chrome://extensions"),"opera_gx":("Opera GX","opera://extensions")}
 _PREPARED_STATES=("prepared","existing","updated","alternate_prepared","alternate_existing")
 _CODE_CHARS=frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
 
@@ -75,7 +75,7 @@ class BrowserExtensionPanel(QWidget):
         self.setObjectName("profileField");self.setMinimumWidth(0)
         box=QVBoxLayout(self);box.setContentsMargins(0,8,0,0);box.setSpacing(7)
         box.addWidget(_caption("Расширение браузера","sectionTitle"))
-        box.addWidget(_caption("Для Chrome и Edge используйте расширение из комплекта JARVIS. Подключите его к нужному окну браузера."))
+        box.addWidget(_caption("Для Chrome, Edge и Opera GX используйте расширение из комплекта JARVIS. Подключите его к нужному окну браузера."))
         self.status=_caption("");self.status.setAccessibleName("Состояние расширения браузера")
         box.addWidget(self.status)
         self.prepared_status=_caption("");self.prepared_status.setAccessibleName("Последняя подготовка файлов расширения")
@@ -83,13 +83,15 @@ class BrowserExtensionPanel(QWidget):
         self.prepared_status.hide();box.addWidget(self.prepared_status)
         self.notice=_caption("");self.notice.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse);self.notice.hide();box.addWidget(self.notice)
         self.browser_choice=QComboBox();self.browser_choice.setAccessibleName("Браузер для установки")
-        self.browser_choice.addItem("Microsoft Edge","edge");self.browser_choice.addItem("Google Chrome","chrome")
+        self.browser_choice.addItem("Microsoft Edge","edge");self.browser_choice.addItem("Google Chrome","chrome");self.browser_choice.addItem("Opera GX","opera_gx")
         try:
             preferred=self.read_option("browser",None)
             if preferred in ("Google Chrome","Chrome") or (not preferred and self.read_option("browser_extension_last_browser",None)=="chrome"):
                 self.browser_choice.setCurrentIndex(1)
+            elif preferred=="Opera GX" or (not preferred and self.read_option("browser_extension_last_browser",None)=="opera_gx"):
+                self.browser_choice.setCurrentIndex(2)
         except Exception:pass
-        self.install_consent=_caption('Нажимая «Установить / обновить», вы разрешаете JARVIS открыть страницу расширений, включить режим разработчика и загрузить проверенную папку. Перед обновлением закройте Edge и Chrome; старые файлы сохраняются в резервной копии. Если браузер открыт, готовится отдельная папка. Существующую карточку JARVIS не удаляет, не отключает и не загружает повторно. Разрешения и подключение в расширении подтверждаете лично.')
+        self.install_consent=_caption('Нажимая «Установить / обновить», вы разрешаете JARVIS открыть страницу расширений, включить режим разработчика и загрузить проверенную папку. Перед обновлением закройте Edge, Chrome и Opera GX; старые файлы сохраняются в резервной копии. Если браузер открыт, готовится отдельная папка. Существующую карточку JARVIS не удаляет, не отключает и не загружает повторно. Разрешения и подключение в расширении подтверждаете лично.')
         box.addWidget(self.install_consent)
         self.install_button=_button("\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c / \u043e\u0431\u043d\u043e\u0432\u0438\u0442\u044c",self.install_extension,"accent")
         install_row=QHBoxLayout();install_row.addWidget(self.browser_choice,1);install_row.addWidget(self.install_button,1)
@@ -151,9 +153,9 @@ class BrowserExtensionPanel(QWidget):
         elif state in ("alternate_prepared","alternate_existing") or result.get("stable_preserved") is True:
             text+=" Отдельная папка, старая не изменена."
             if result.get("assist_stage")=="duplicate":
-                text+=" Карточка уже есть: закройте Edge и Chrome обычным способом, повторите «Установить / обновить», затем обновите существующую карточку через интерфейс браузера. Не загружайте дубликат."
+                text+=" Карточка уже есть: закройте Edge, Chrome и Opera GX обычным способом, повторите «Установить / обновить», затем обновите существующую карточку через интерфейс браузера. Не загружайте дубликат."
             else:
-                text+=" Если карточка уже есть, закройте Edge и Chrome обычным способом и повторите обновление; не загружайте дубликат. Если карточки нет, используйте указанную папку."
+                text+=" Если карточка уже есть, закройте Edge, Chrome и Opera GX обычным способом и повторите обновление; не загружайте дубликат. Если карточки нет, используйте указанную папку."
         elif result.get("assist_stage")=="duplicate" or state=="updated":
             text+=" Обновите существующую карточку в браузере, не загружая дубликат."
         else:
@@ -229,7 +231,7 @@ class BrowserExtensionPanel(QWidget):
         self._install_generation=task_cancel.generation()
         self._installing=True;self._install_pairing_allowed=True;self.install_button.setEnabled(False);self.browser_choice.setEnabled(False);self.connect_button.setEnabled(False)
         kind=self.browser_choice.currentData()
-        self._selected_install_browser=kind if kind in ("edge","chrome") else None
+        self._selected_install_browser=kind if kind in _BROWSER_HELP else None
         self._message("Проверяю браузер и файлы расширения…")
         def job():
             try:
@@ -255,11 +257,11 @@ class BrowserExtensionPanel(QWidget):
         if not isinstance(result,dict) or not result.get("folder"):
             stage=result.get("error") if isinstance(result,dict) else "unknown"
             errors={
-                "browser_running_update":"Обновление ожидает закрытия Edge и Chrome, включая фоновые окна. Старые файлы не заменены. Закройте браузеры обычным способом, затем снова нажмите «Установить / обновить». Ничего принудительно не закрываю.",
+                "browser_running_update":"Обновление ожидает закрытия Edge, Chrome и Opera GX, включая фоновые окна. Старые файлы не заменены. Закройте браузеры обычным способом, затем снова нажмите «Установить / обновить». Ничего принудительно не закрываю.",
                 "update_recovery_needed":"\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0435 \u043d\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u043e. \u0420\u0435\u0437\u0435\u0440\u0432\u043d\u0430\u044f \u043a\u043e\u043f\u0438\u044f \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0430; \u043d\u0435 \u0443\u0434\u0430\u043b\u044f\u0439\u0442\u0435 \u0438 \u043d\u0435 \u0437\u0430\u043c\u0435\u043d\u044f\u0439\u0442\u0435 \u043f\u0430\u043f\u043a\u0438 \u0434\u043e \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438.",
-                "unsupported_browser":"Выберите Microsoft Edge или Google Chrome.",
+                "unsupported_browser":"Выберите Microsoft Edge, Google Chrome или Opera GX.",
                 "browser_discovery":"Не удалось получить список установленных браузеров.",
-                "browser_missing":"Выбранный браузер не найден. Выберите установленный Edge или Chrome.",
+                "browser_missing":"Выбранный браузер не найден. Выберите установленный Edge, Chrome или Opera GX.",
                 "browser_path":"Не найден корректный исполняемый файл выбранного браузера.",
                 "browser_signature":"Windows не подтвердила цифровую подпись издателя браузера. Запуск остановлен.",
                 "package_integrity":"Файлы расширения в поставке JARVIS отсутствуют или не прошли проверку.",

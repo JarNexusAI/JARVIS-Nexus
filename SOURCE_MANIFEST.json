@@ -1,221 +1,1282 @@
 {
-  "release": "0.1.14.3",
-  "extension": "1.0.17",
+  "release": "0.1.14.4",
+  "extension": "1.0.18",
   "scope": "public source-only snapshot, sanitized; no general first-party license; no user profile/binaries/models/media/QA logs",
-  "base_public_commit": "3f384b91e3787af0d99829cfb51981dd6f499b04",
-  "base_source_manifest_sha256": "0054a703784bb36ac038e64110dafa2994888ff033965f4e63bf793950b87170",
-  "assembled_candidate_manifest_sha256": "db5ea6741b58f1b3504387d85155b567da508dc2ec8d2ddbabee65859443ecaa",
-  "candidate_status": "public release verified: exact Setup extraction/repeat, cached clean EXE Qt and typed clock/workflow smoke passed; no full Qwen inference/mic/browser/SAPI validation",
+  "base_public_commit": "abe80fc8ecc493ad312250c2ae777683921770f0",
+  "base_source_manifest_sha256": "b049444db8800160dea0a1dbd9c388dcf58dfaa906a4562d1d62831d5253db1a",
+  "assembled_candidate_manifest_sha256": "16d7da88e71b818805867dd276921cf72cdacda4439a1cfe37020d25cdfdc3e5",
+  "candidate_status": "verified source-only snapshot; release gated on integrated binary, installer, and regression tests",
   "origin": {
-    "Launcher.cs": {
-      "assembly_source": "build/Launcher.cs",
-      "sha256": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c"
-    },
-    "PublicModelBootstrap.cs": {
-      "assembly_source": "build/PublicModelBootstrap.cs",
-      "sha256": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62"
-    },
     "BootstrapForm.cs": {
       "assembly_source": "build/BootstrapForm.cs",
       "sha256": "e44b25ead8e8d1be5bafab5f64a1c6dd867296819d6042beffe718d7f606aeda"
     },
-    "new/jarvis/public_eugene_cache.py": {
-      "assembly_source": "payload/jarvis/public_eugene_cache.py",
-      "sha256": "e9c33761e6b5d13f728f96d6e841f0018229141787db8f1bee747336ebf6bc30"
-    },
-    "new/jarvis/silero_tts.py": {
-      "assembly_source": "payload/jarvis/silero_tts.py",
-      "sha256": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708"
-    },
-    "new/jarvis/voice.py": {
-      "assembly_source": "payload/jarvis/voice.py",
-      "sha256": "bfad454c366e00da44b7d17f90652aac340854912ff286cab3c1de9be3e0bd97"
-    },
-    "new/jarvis/qt_silero.py": {
-      "assembly_source": "payload/jarvis/qt_silero.py",
-      "sha256": "2bf35fbeb3306961b0cff5f52c4a0b72515549c8d6287534e3eac663e06478be"
-    },
-    "new/jarvis/public_qt_setup.py": {
-      "assembly_source": "payload/jarvis/public_qt_setup.py",
-      "sha256": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551"
-    },
-    "new/main.py": {
-      "assembly_source": "payload/main.py",
-      "sha256": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891"
-    },
-    "new/JARVIS_VERSION.txt": {
-      "assembly_source": "payload/JARVIS_VERSION.txt",
-      "sha256": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501"
-    },
-    "new/config.example.json": {
-      "assembly_source": "payload/config.json",
-      "sha256": "0801fbbcfe2489be277a24d45e4e72bf168c71ce242ad52730ceeed50f793fd0"
-    },
-    "README.md": {
-      "assembly_source": "outer/README.md",
-      "sha256": "5ac5a507ee5f52fd0f7a71f0799e3e2952d051f8690fa1731e7e55e89218b277",
-      "publication_documentation_added": true,
-      "publication_link_transfer": true
-    },
-    "THIRD_PARTY_NOTICES.md": {
-      "assembly_source": "outer/THIRD_PARTY_NOTICES.md",
-      "sha256": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93"
+    "Launcher.cs": {
+      "assembly_source": "build/Launcher.cs",
+      "sha256": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b"
     },
     "PUBLIC-VOICE-ASSETS.md": {
       "assembly_source": "outer/PUBLIC-VOICE-ASSETS.md",
       "sha256": "a630bcbe9e83292c9a23e83e43256e0f1b244dc0b9415bfac63724f10f0e4b15"
     },
+    "Payload.cs": {
+      "assembly_source": "build/Payload.cs",
+      "sha256": "43439f6b379c93a1de1f62053d7b7687feb43c59266c2e8c5ed34fd277747f2a"
+    },
+    "PublicModelBootstrap.cs": {
+      "assembly_source": "build/PublicModelBootstrap.cs",
+      "sha256": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62"
+    },
+    "README.md": {
+      "publication_documentation_added": true
+    },
+    "RestartHandoff.cs": {
+      "assembly_source": "build/RestartHandoff.cs",
+      "sha256": "54a3fa2da1b908b42ae9c479b152033be6b25924d9dd2a793ce2651036817d3d"
+    },
     "Start.cmd": {
       "assembly_source": "outer/Start.cmd",
-      "sha256": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213"
+      "sha256": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "assembly_source": "outer/THIRD_PARTY_NOTICES.md",
+      "sha256": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803"
+    },
+    "build.py": {
+      "assembly_source": "build/build.py",
+      "sha256": "6e56ef3615942bb943ae9c7feddcfb446f468bb45102dca865c10b90d59e6d0f"
+    },
+    "docs/index.html": {
+      "publication_version_links": true
     },
     "installer/Setup.cs": {
       "kind": "installer_source",
-      "sha256": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448"
+      "sha256": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b"
     },
     "installer/Setup.manifest": {
       "kind": "installer_source",
-      "sha256": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1"
-    },
-    "installer/build_setup.py": {
-      "kind": "installer_source",
-      "sha256": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5"
+      "sha256": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f"
     },
     "installer/VerifySetup.cs": {
       "kind": "installer_source",
       "sha256": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494"
     },
-    "docs/index.html": {
-      "publication_link_transfer": true
+    "installer/build_setup.py": {
+      "kind": "installer_source",
+      "sha256": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682"
+    },
+    "new/BrowserAccess.cs": {
+      "assembly_source": "payload/BrowserAccess.cs",
+      "sha256": "8f1152a2e75c271eddc98ba0c42aa59faf3513cbc9db54d41414eb20e03dfc54"
+    },
+    "new/ExtensionSetup.cs": {
+      "assembly_source": "payload/ExtensionSetup.cs",
+      "sha256": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802"
+    },
+    "new/JARVIS_VERSION.txt": {
+      "assembly_source": "payload/JARVIS_VERSION.txt",
+      "sha256": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356"
+    },
+    "new/JARVIS_commands.txt": {
+      "assembly_source": "payload/JARVIS_commands.txt",
+      "sha256": "8943819d62644b6e1670b4921a312a89685229b228519ea2660c236b3009ad8c"
+    },
+    "new/SileroSpeech.cs": {
+      "assembly_source": "payload/SileroSpeech.cs",
+      "sha256": "39650c2ef11e17098b5476857900c1ca32b437e61a352aa23dde5e3e0a6e5e4a"
+    },
+    "new/SpeechSynth.cs": {
+      "assembly_source": "payload/SpeechSynth.cs",
+      "sha256": "ba3f508a8e8ce931709268276e72761c822d183f37ae26f8a6170bac0384e14f"
+    },
+    "new/assets/browser_extension/manifest.json": {
+      "assembly_source": "payload/assets/browser_extension/manifest.json",
+      "sha256": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57"
+    },
+    "new/assets/browser_extension/native_association.js": {
+      "assembly_source": "payload/assets/browser_extension/native_association.js",
+      "sha256": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2"
+    },
+    "new/assets/browser_extension/player.js": {
+      "assembly_source": "payload/assets/browser_extension/player.js",
+      "sha256": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184"
+    },
+    "new/assets/browser_extension/popup.css": {
+      "assembly_source": "payload/assets/browser_extension/popup.css",
+      "sha256": "5397894cc18db630641330d3be02a160d315a332ca8e31c379f332f18c3156ef"
+    },
+    "new/assets/browser_extension/popup.html": {
+      "assembly_source": "payload/assets/browser_extension/popup.html",
+      "sha256": "f9d01e6c486a4c8bace227c5b53d6aec45ff200254717590337d1f6b8d86ba31"
+    },
+    "new/assets/browser_extension/popup.js": {
+      "assembly_source": "payload/assets/browser_extension/popup.js",
+      "sha256": "71dfab307c4ad617c51da4fc3f34f2f9a29c406ca96758bbcd4dd686a565b84c"
+    },
+    "new/assets/browser_extension/worker.js": {
+      "assembly_source": "payload/assets/browser_extension/worker.js",
+      "sha256": "9781b2bf8c507558364656d377cb8e101d2644a28a000688be50f9245171956c"
+    },
+    "new/assets/browser_extension/worker_core.js": {
+      "assembly_source": "payload/assets/browser_extension/worker_core.js",
+      "sha256": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620"
+    },
+    "new/assets/connect_browser.ps1": {
+      "assembly_source": "payload/assets/connect_browser.ps1",
+      "sha256": "5fa42e5f6753dae24c404d0cd9fb004d53f5901351bb89b696e5af5b6c8e6522"
+    },
+    "new/assets/desktop_actions/JarvisOwnedActions.cs": {
+      "assembly_source": "payload/assets/desktop_actions/JarvisOwnedActions.cs",
+      "sha256": "37ee719b89b3d96efc6169f2553549c2d0ab9a44f71fc38095dcbf86ef519735"
+    },
+    "new/assets/desktop_actions/JarvisOwnedActions.manifest": {
+      "assembly_source": "payload/assets/desktop_actions/JarvisOwnedActions.manifest",
+      "sha256": "c7f200ac0ca8ef812d98a9c8f9d2d35cf20461c79242de64bc4674b5adc01adb"
+    },
+    "new/assets/desktop_fixture/JarvisDesktopFixture.cs": {
+      "assembly_source": "payload/assets/desktop_fixture/JarvisDesktopFixture.cs",
+      "sha256": "fad0399bf34423c0615458f7b08687ced41d556a19349096c178f895119c50b3"
+    },
+    "new/assets/desktop_fixture/JarvisDesktopFixture.manifest": {
+      "assembly_source": "payload/assets/desktop_fixture/JarvisDesktopFixture.manifest",
+      "sha256": "05c9e47d811554e45200dfce741fdb0c86d775233e4518200f38fd3dc6c8d848"
+    },
+    "new/assets/desktop_fixture/fixture_runner.py": {
+      "assembly_source": "payload/assets/desktop_fixture/fixture_runner.py",
+      "sha256": "58ae330f87ca5be370d550b6b30cca811f4bed79019971efb30eb4f4be82fceb"
+    },
+    "new/assets/desktop_fixture/new/jarvis/desktop_fixture_handoff.py": {
+      "assembly_source": "payload/assets/desktop_fixture/new/jarvis/desktop_fixture_handoff.py",
+      "sha256": "dc30381f6b4f7459be73b58b884bdf438c0bdf52df57ab9e5906b0a798dbc80e"
+    },
+    "new/assets/desktop_fixture/new/jarvis/desktop_native.py": {
+      "assembly_source": "payload/assets/desktop_fixture/new/jarvis/desktop_native.py",
+      "sha256": "a7eb363844622a24142a076d9897da66d597db89ac4ea75d0936c4d9b59e02e2"
+    },
+    "new/assets/desktop_fixture/new/jarvis/desktop_session.py": {
+      "assembly_source": "payload/assets/desktop_fixture/new/jarvis/desktop_session.py",
+      "sha256": "74cdcff186127caccb77347eb78d6fbe4984fbf91d437d84a6de9fe245609626"
+    },
+    "new/assets/desktop_fixture/new/jarvis/desktop_win32.py": {
+      "assembly_source": "payload/assets/desktop_fixture/new/jarvis/desktop_win32.py",
+      "sha256": "de76135736f6ca7d6541a0956687c52f7cd06efe963ece30738fcd0ce513bbd2"
+    },
+    "new/assets/desktop_fixture/new/jarvis/freefall_uia.py": {
+      "assembly_source": "payload/assets/desktop_fixture/new/jarvis/freefall_uia.py",
+      "sha256": "05c66fe9e0ee3c810167f6f7aa64b8102f80a190932afe704ae7836030473964"
+    },
+    "new/compile-access.ps1": {
+      "assembly_source": "payload/compile-access.ps1",
+      "sha256": "3a263a0ff03b2d4cec61a849ed616c7bdfd21b59bcda8e1dde6d0a0cf0a03889"
+    },
+    "new/jarvis/Inter-OFL.txt": {
+      "assembly_source": "payload/jarvis/Inter-OFL.txt",
+      "sha256": "d81cddcf7b3028bef254a2a026c9021495b7526d592558eefb7f8cbf8ea8b60e"
+    },
+    "new/jarvis/__init__.py": {
+      "assembly_source": "payload/jarvis/__init__.py",
+      "sha256": "28cd95b0044dc5abef4eace2cd05d79379c7421e3af7c6eaedf7579bcfc7e330"
+    },
+    "new/jarvis/action_center.py": {
+      "assembly_source": "payload/jarvis/action_center.py",
+      "sha256": "7c8c1e206395cfe258eb2107bd40ccec9dd5990c9f071e443c0f94f0638b101a"
+    },
+    "new/jarvis/action_links.py": {
+      "assembly_source": "payload/jarvis/action_links.py",
+      "sha256": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75"
+    },
+    "new/jarvis/activity_stats.py": {
+      "assembly_source": "payload/jarvis/activity_stats.py",
+      "sha256": "e240f134a86272b270a0296789ee7a85a5ec94b9a1a8710afcd5f0d0af04e7a4"
+    },
+    "new/jarvis/alarm.py": {
+      "assembly_source": "payload/jarvis/alarm.py",
+      "sha256": "724e108ca1b09877ee102992be74a89c9d00121f65965f2500c14bf4597fa705"
+    },
+    "new/jarvis/api_ai.py": {
+      "assembly_source": "payload/jarvis/api_ai.py",
+      "sha256": "50f1f86138793c74b170ab7bcf9fa18005b5e8505934cabd7fa2c13ec42f002d"
+    },
+    "new/jarvis/app_lifecycle.py": {
+      "assembly_source": "payload/jarvis/app_lifecycle.py",
+      "sha256": "5dda917ff979298b2fe9a9fe6156fc62d324347c3f32e1e66039633163f3b608"
+    },
+    "new/jarvis/appearance_choices.py": {
+      "assembly_source": "payload/jarvis/appearance_choices.py",
+      "sha256": "1835a931f1b82bacb2339d24b5f17ed217397a35372027018a4a18d2c0f55181"
+    },
+    "new/jarvis/apps.py": {
+      "assembly_source": "payload/jarvis/apps.py",
+      "sha256": "40c299b3df31a689789fc1761e8e38832f8c137f3c67618fa623d5d1ca4c9152"
+    },
+    "new/jarvis/assistant_knowledge.py": {
+      "assembly_source": "payload/jarvis/assistant_knowledge.py",
+      "sha256": "6d3b6ce04eadfe0f5d403a432f98457abb9b334b2ae27c857e2d2b2e7656bc4f"
+    },
+    "new/jarvis/assistant_learning.py": {
+      "assembly_source": "payload/jarvis/assistant_learning.py",
+      "sha256": "c630c28704d4e2c2c799b7f50a61d8ca835652ee91c2dafaec5d5151b418953f"
+    },
+    "new/jarvis/assistant_name.py": {
+      "assembly_source": "payload/jarvis/assistant_name.py",
+      "sha256": "51a06903020a4e065b63885e617d6e8e8d2ce706597695bbad653de922bfeade"
+    },
+    "new/jarvis/assistant_policy.py": {
+      "assembly_source": "payload/jarvis/assistant_policy.py",
+      "sha256": "4fc26737b254466d5369a8517ddc9728c065b4c9aa88cc8bcb2370f405328126"
+    },
+    "new/jarvis/assistant_preferences.py": {
+      "assembly_source": "payload/jarvis/assistant_preferences.py",
+      "sha256": "c9bd207f150313d8c5ef0fbdd2745c0414aaa77cd46d3e79524e330b8e600713"
+    },
+    "new/jarvis/assistant_router.py": {
+      "assembly_source": "payload/jarvis/assistant_router.py",
+      "sha256": "ec68f6b2c878c991900b1fb7bd2d092cf0d8b4625d63d8bfc372747bbf3c55b4"
+    },
+    "new/jarvis/audio.py": {
+      "assembly_source": "payload/jarvis/audio.py",
+      "sha256": "ada278acc49b060315f6fe848657637436e666081521df07154981287a223dea"
+    },
+    "new/jarvis/audio_sessions.py": {
+      "assembly_source": "payload/jarvis/audio_sessions.py",
+      "sha256": "1ccc546858258ea5d2c70a47330e1474299f638417757dfb19a2c47da5e73c09"
+    },
+    "new/jarvis/automatic_memory.py": {
+      "assembly_source": "payload/jarvis/automatic_memory.py",
+      "sha256": "4e52e50f4dd45e3f184b0f8e76b3ab694fb3d170dea82ec968e0fc9366972b72"
+    },
+    "new/jarvis/background_activity.py": {
+      "assembly_source": "payload/jarvis/background_activity.py",
+      "sha256": "f07dca36b8445bf485053c79956ac69b91f3300648978ca5a9e2b55694c41b25"
+    },
+    "new/jarvis/beta.py": {
+      "assembly_source": "payload/jarvis/beta.py",
+      "sha256": "e76cce8214358ddb4aa95687735360aa9aca51e69ab9ecf65819b67fcb06fc9e"
+    },
+    "new/jarvis/bootstrap.py": {
+      "assembly_source": "payload/jarvis/bootstrap.py",
+      "sha256": "bdf12794751ce3a64ff3e93d5c0bc1eea4e63da2d02b2ff6142587262a0731b0"
+    },
+    "new/jarvis/browser.py": {
+      "assembly_source": "payload/jarvis/browser.py",
+      "sha256": "bfa1f5b58e4e22314dd8977d9596d1df17503499dd16e28954dbe5a205be47ad"
+    },
+    "new/jarvis/browser_assistant.py": {
+      "assembly_source": "payload/jarvis/browser_assistant.py",
+      "sha256": "d9be3407a9d7e68bf655bbb413f88676eb4235e5a96e200c1a34e737f3640fb9"
+    },
+    "new/jarvis/browser_bridge.py": {
+      "assembly_source": "payload/jarvis/browser_bridge.py",
+      "sha256": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52"
+    },
+    "new/jarvis/browser_extension_adapter.py": {
+      "assembly_source": "payload/jarvis/browser_extension_adapter.py",
+      "sha256": "6414110b33b5d5b712b6d8401dec572c6f02bceb4ab528f12b1d0a0aad38059d"
+    },
+    "new/jarvis/browser_extension_install.py": {
+      "assembly_source": "payload/jarvis/browser_extension_install.py",
+      "sha256": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf"
+    },
+    "new/jarvis/browser_extension_media.py": {
+      "assembly_source": "payload/jarvis/browser_extension_media.py",
+      "sha256": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a"
+    },
+    "new/jarvis/browser_preference_correction.py": {
+      "assembly_source": "payload/jarvis/browser_preference_correction.py",
+      "sha256": "00ef500605575257d5bef40d779ab6ec10197d969e81ef1d693b3274367ded99"
+    },
+    "new/jarvis/browser_sessions.py": {
+      "assembly_source": "payload/jarvis/browser_sessions.py",
+      "sha256": "ae4f0580e092ba313a6a554e0baad771ef10f65b8620a20dc93521578642a4fd"
+    },
+    "new/jarvis/browser_setup.py": {
+      "assembly_source": "payload/jarvis/browser_setup.py",
+      "sha256": "07d40ae8f729efe76a9701b56983b5d9843593acf252f97b87c5e2cff41cdea7"
+    },
+    "new/jarvis/chat_client.py": {
+      "assembly_source": "payload/jarvis/chat_client.py",
+      "sha256": "1273ae43f4d35a53c72f451f972a042ec586880a964e365aeecf8ed60017a897"
+    },
+    "new/jarvis/chat_recent.py": {
+      "assembly_source": "payload/jarvis/chat_recent.py",
+      "sha256": "17cbe18cf47cebf664e3a61439d73017c13a20e214287823c49090d7ce86cc3b"
+    },
+    "new/jarvis/clock_intent.py": {
+      "assembly_source": "payload/jarvis/clock_intent.py",
+      "sha256": "e802bfc4eb96d9af6277f998910ad5af517cf9352ecd25f9de74569279c9e6ec"
+    },
+    "new/jarvis/command_aliases.py": {
+      "assembly_source": "payload/jarvis/command_aliases.py",
+      "sha256": "47a0d0fa49bf07c18f7be9d4c42f947a9257f9541cc091b205eea8b961f6c570"
+    },
+    "new/jarvis/command_catalog.py": {
+      "assembly_source": "payload/jarvis/command_catalog.py",
+      "sha256": "a6f19216043a42939110a871eadb332eca1c6b7ea25aaf768dead97c5fce3af5"
+    },
+    "new/jarvis/commands.py": {
+      "assembly_source": "payload/jarvis/commands.py",
+      "sha256": "4ca4567cd12636a440f16b3ceca49ef8608d3620e41f83a57c78e38cafcc8cc9"
+    },
+    "new/jarvis/conditional_reminders.py": {
+      "assembly_source": "payload/jarvis/conditional_reminders.py",
+      "sha256": "a2164cedf779de4ed0f7a9320b0b373cd5b4a700ca19b005cb2effd3ffbd82f0"
+    },
+    "new/jarvis/conversation.py": {
+      "assembly_source": "payload/jarvis/conversation.py",
+      "sha256": "c0700909a2f33554a77bdb2b92413c61b11452c09ad31a5bef5f999b2118b329"
+    },
+    "new/jarvis/core/__init__.py": {
+      "assembly_source": "payload/jarvis/core/__init__.py",
+      "sha256": "7425ea9f4c5df3252311883f0960f46960198692c70ddb9e4fea66a92e0aa4c4"
+    },
+    "new/jarvis/core/app_conditions.py": {
+      "assembly_source": "payload/jarvis/core/app_conditions.py",
+      "sha256": "7c57b4170693f8840aa5385accf104d7077bda354342b12bc82c710822aa54dd"
+    },
+    "new/jarvis/core/assistant_browser_plan.py": {
+      "assembly_source": "payload/jarvis/core/assistant_browser_plan.py",
+      "sha256": "aa771688d668232bb406d98f89a4078e760db728cd9b84569e297b7da0471755"
+    },
+    "new/jarvis/core/assistant_capabilities.py": {
+      "assembly_source": "payload/jarvis/core/assistant_capabilities.py",
+      "sha256": "c0659d69cf32ddc893c5455461da29e966f2ff47dbbe9043eecc27dc8ce8d449"
+    },
+    "new/jarvis/core/assistant_media_plan.py": {
+      "assembly_source": "payload/jarvis/core/assistant_media_plan.py",
+      "sha256": "b35d53330abe3347c603c86fe0fb787f28c4153b9143703c30938a573fa27013"
+    },
+    "new/jarvis/core/assistant_plan.py": {
+      "assembly_source": "payload/jarvis/core/assistant_plan.py",
+      "sha256": "f0520270b856898fab6714aea4465ff66126987617c465582ef2983f1401f7f7"
+    },
+    "new/jarvis/core/bootstrap.py": {
+      "assembly_source": "payload/jarvis/core/bootstrap.py",
+      "sha256": "064ad508c3cc26f4e11493fc16e6ff0ad1689c1e798d6e15f1ceee2c5d51178d"
+    },
+    "new/jarvis/core/container.py": {
+      "assembly_source": "payload/jarvis/core/container.py",
+      "sha256": "df5acc1b103288416cbf946426c59bb99e8b65f9ae0699278563a1fbe37a4b7c"
+    },
+    "new/jarvis/core/events.py": {
+      "assembly_source": "payload/jarvis/core/events.py",
+      "sha256": "49d6417d4b8da43c05107e363dd1a8ec7aa87abd673fa1b2f924be6f05c5a9ed"
+    },
+    "new/jarvis/core/executor.py": {
+      "assembly_source": "payload/jarvis/core/executor.py",
+      "sha256": "603dc1d1884710f518307ef3a00ee81b4f578da0f93a8f03d35ede4c21eb0fa9"
+    },
+    "new/jarvis/core/instant_commands.py": {
+      "assembly_source": "payload/jarvis/core/instant_commands.py",
+      "sha256": "63b8e280f1b0ce580918326651090744858e37ea2937e4bc1dc56ec5dfe78656"
+    },
+    "new/jarvis/core/mixed_plan_intent.py": {
+      "assembly_source": "payload/jarvis/core/mixed_plan_intent.py",
+      "sha256": "25ff447806eae085eba84fd0a321ab97d749c999e38a7457ae56ca26b95e84e2"
+    },
+    "new/jarvis/core/permissions.py": {
+      "assembly_source": "payload/jarvis/core/permissions.py",
+      "sha256": "68856b3c7c6676836fa49776e3267fe0568979c8e33ef8c17a479a1f8038780c"
+    },
+    "new/jarvis/core/qwen_multigraph.py": {
+      "assembly_source": "payload/jarvis/core/qwen_multigraph.py",
+      "sha256": "4aeecaffefbee09279f0d7db3a9b1049fbaa0c09b9de785719d274d48659ce38"
+    },
+    "new/jarvis/core/qwen_proposal.py": {
+      "assembly_source": "payload/jarvis/core/qwen_proposal.py",
+      "sha256": "9f5f743576953746fc2d64e9ea48d88b8efb8af73b909594e7bdc62954ca417f"
+    },
+    "new/jarvis/core/registry.py": {
+      "assembly_source": "payload/jarvis/core/registry.py",
+      "sha256": "981586ec2e07f58d137031e8f6ed0a309cd3dd4f489972294de772d004bfee34"
+    },
+    "new/jarvis/core/results.py": {
+      "assembly_source": "payload/jarvis/core/results.py",
+      "sha256": "5593d6af37af751942e3a9be89a66d3185a4377abd0a7e7b93984f113aaed9f0"
+    },
+    "new/jarvis/core/runtime.py": {
+      "assembly_source": "payload/jarvis/core/runtime.py",
+      "sha256": "858833df319f9dd428a3b6ab08217d3783c86f60423323eb671ce51cb2b8583a"
+    },
+    "new/jarvis/core/steam_launch.py": {
+      "assembly_source": "payload/jarvis/core/steam_launch.py",
+      "sha256": "b975fd7a098fc91e8bfa80bbdd0746be0fabe01b0851d74ce53108a7fb607eb5"
+    },
+    "new/jarvis/core/task_memory.py": {
+      "assembly_source": "payload/jarvis/core/task_memory.py",
+      "sha256": "efa39c933a6edb7577773c9fbcc1a97c39d831c00c84b4996e085f5ba005da59"
+    },
+    "new/jarvis/core/task_steering.py": {
+      "assembly_source": "payload/jarvis/core/task_steering.py",
+      "sha256": "28ea435a018939da64d813c39c430c7d0de75e0e2a9a711e7c50277db0ef8013"
+    },
+    "new/jarvis/core/tasks.py": {
+      "assembly_source": "payload/jarvis/core/tasks.py",
+      "sha256": "f2ca2d6faf6d7ec2f442600d1f8226f128b47648ef5933b995c5dd4bbe0c536a"
+    },
+    "new/jarvis/credential_store.py": {
+      "assembly_source": "payload/jarvis/credential_store.py",
+      "sha256": "8f487e969229f93553544659027db5de5122fca3293d2ff90628c50e5f2e247a"
+    },
+    "new/jarvis/cursor_hover.py": {
+      "assembly_source": "payload/jarvis/cursor_hover.py",
+      "sha256": "23ae2eabbbba73efc261b210183aec9be82378e5aa2983e32bd1865e74b6fbf0"
+    },
+    "new/jarvis/custom.py": {
+      "assembly_source": "payload/jarvis/custom.py",
+      "sha256": "4e87a6647d6680af07fd9cf50617d0a4bde90922ccfc914726e0d7b49a0a5209"
+    },
+    "new/jarvis/deferred_actions.py": {
+      "assembly_source": "payload/jarvis/deferred_actions.py",
+      "sha256": "bfedec675a388f6b8461d45168fc394e7064d4e90bf4f892ebb669ef3fed5e19"
+    },
+    "new/jarvis/desktop_actions.py": {
+      "assembly_source": "payload/jarvis/desktop_actions.py",
+      "sha256": "9f0d26227be152b1110a98632272d190c962ee1a22d376181d00d94312e4f23b"
+    },
+    "new/jarvis/desktop_fixture_launcher.py": {
+      "assembly_source": "payload/jarvis/desktop_fixture_launcher.py",
+      "sha256": "aa63d5cd05e85a988bceabd9035027c744e85cc86f90d7735f987a3425091ea4"
+    },
+    "new/jarvis/desktop_input_signal.py": {
+      "assembly_source": "payload/jarvis/desktop_input_signal.py",
+      "sha256": "e1f15c8a0d684b2d8313a73c0d9fb2909992fc8e4a36cddbf145c0ee3860d7a2"
+    },
+    "new/jarvis/diag.py": {
+      "assembly_source": "payload/jarvis/diag.py",
+      "sha256": "fd91475ddc1fe4d4b3296bc350158e87295f5b183ac99ebd08577d40c84d3f92"
+    },
+    "new/jarvis/diagnostics.py": {
+      "assembly_source": "payload/jarvis/diagnostics.py",
+      "sha256": "4af92bbd8895ceb74aaf16f5f29ee9d891a122bbb709f0f650f5c26365426084"
+    },
+    "new/jarvis/discord_tools.py": {
+      "assembly_source": "payload/jarvis/discord_tools.py",
+      "sha256": "6e60379b5fa918d74b7473c99b97714688ca125caebb8f7e2da512d1eca51bb0"
+    },
+    "new/jarvis/display.py": {
+      "assembly_source": "payload/jarvis/display.py",
+      "sha256": "daae2b5dedfd2798da66b72e14ad89bea21715efa40b28f9582c2e35d06abf93"
+    },
+    "new/jarvis/durable_once.py": {
+      "assembly_source": "payload/jarvis/durable_once.py",
+      "sha256": "121f7cdb29a63682241cc0603b9ab5fdc13d5661e376e1334dd03f72a43bf190"
+    },
+    "new/jarvis/endpoint_mode.py": {
+      "assembly_source": "payload/jarvis/endpoint_mode.py",
+      "sha256": "ee423f3e634016925dc53d8d2480d7739e8ee174c7599dc7a02a2d8a719c200d"
+    },
+    "new/jarvis/enhancements.py": {
+      "assembly_source": "payload/jarvis/enhancements.py",
+      "sha256": "da2b16160c0c30dc18d64992745ce2c5a0a7270b6113694d73256a72ac09251c"
+    },
+    "new/jarvis/eugene_assets.py": {
+      "assembly_source": "payload/jarvis/eugene_assets.py",
+      "sha256": "1fa8aa70496ba51f0a80bfb842ea435a815ee5a9abd7f3e460a8cde3c0c2fa67"
+    },
+    "new/jarvis/event_automation.py": {
+      "assembly_source": "payload/jarvis/event_automation.py",
+      "sha256": "33e20770308ec1bd956f3aa62d20b2b5b11e955dc93d748d091afc465eb39fd9"
+    },
+    "new/jarvis/extended.py": {
+      "assembly_source": "payload/jarvis/extended.py",
+      "sha256": "9c1924dc5622b839642c1ca0c0042da5db26ccccb76a8244a70943271914f15c"
+    },
+    "new/jarvis/foreground_context.py": {
+      "assembly_source": "payload/jarvis/foreground_context.py",
+      "sha256": "6bcecd5832939fa2c118c39e239ac4f2c954e66a6f8f6750d9e0d5f9e96d9c70"
+    },
+    "new/jarvis/freefall_observation.py": {
+      "assembly_source": "payload/jarvis/freefall_observation.py",
+      "sha256": "30877f054e8df578c83f3c737ea6ae7268c6e0219aea3547203004d9582f28bc"
+    },
+    "new/jarvis/freefall_uia.py": {
+      "assembly_source": "payload/jarvis/freefall_uia.py",
+      "sha256": "05c66fe9e0ee3c810167f6f7aa64b8102f80a190932afe704ae7836030473964"
+    },
+    "new/jarvis/home_vectors.json": {
+      "assembly_source": "payload/jarvis/home_vectors.json",
+      "sha256": "f87c98c35b2977290bc0507bb9dc23def04d99ecb8d431e018bfe0f3216f92b2"
+    },
+    "new/jarvis/listener.py": {
+      "assembly_source": "payload/jarvis/listener.py",
+      "sha256": "3e7aaf6ac83b9d4d7c226a84e71beae49e4a21ad1a3bb917d414201798ff8477"
+    },
+    "new/jarvis/local_ai.py": {
+      "assembly_source": "payload/jarvis/local_ai.py",
+      "sha256": "18854145d9379c6330d5f6a81561d40fb739ac08839c84375c559647e6691e73"
+    },
+    "new/jarvis/math_intent.py": {
+      "assembly_source": "payload/jarvis/math_intent.py",
+      "sha256": "25c9db0961f98c47692f85ce364719cf4ffa9e9f75a447736fb02d836312f8a0"
+    },
+    "new/jarvis/media_fullscreen.py": {
+      "assembly_source": "payload/jarvis/media_fullscreen.py",
+      "sha256": "b7af823761e51a9753880209264cc8baebb6d13bf9c698c42b59e7863ce9dfc8"
+    },
+    "new/jarvis/memory_language.py": {
+      "assembly_source": "payload/jarvis/memory_language.py",
+      "sha256": "adcf2e9646e40105ae849ba733f03cd29279635a070d06fef3a68e87b81ea0e1"
+    },
+    "new/jarvis/memory_projects.py": {
+      "assembly_source": "payload/jarvis/memory_projects.py",
+      "sha256": "1df22341974a1225e0ab8cb1779e0732d7a4093b07d82bf4f7ce803e33ca190c"
+    },
+    "new/jarvis/missed_count.py": {
+      "assembly_source": "payload/jarvis/missed_count.py",
+      "sha256": "93a32e96c920c964968779928e951edd9414a5376d712eef5aec46f7a6c98434"
+    },
+    "new/jarvis/mixed_plan_runtime.py": {
+      "assembly_source": "payload/jarvis/mixed_plan_runtime.py",
+      "sha256": "bf7a7e236a376565a4d576ebd2af222e77432c4bf8ae9330e14c1985d3c387d7"
+    },
+    "new/jarvis/native_authority.py": {
+      "assembly_source": "payload/jarvis/native_authority.py",
+      "sha256": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389"
+    },
+    "new/jarvis/native_pairing_service.py": {
+      "assembly_source": "payload/jarvis/native_pairing_service.py",
+      "sha256": "6bc32d36e72129bd61d72fac5e2ef33dc6bcb8f262cc03131c49ffb0181bacdb"
+    },
+    "new/jarvis/native_pipe.py": {
+      "assembly_source": "payload/jarvis/native_pipe.py",
+      "sha256": "b5f9e46dc47d0f12e43045f1c6ce800f7212635c4ca280bd04e07d431dd3d513"
+    },
+    "new/jarvis/native_single_intent.py": {
+      "assembly_source": "payload/jarvis/native_single_intent.py",
+      "sha256": "c127f4f4d757df904aff8f4331a2b43ce0cc94ee213bfc73e5b3e19adc92bc5b"
+    },
+    "new/jarvis/native_speech.py": {
+      "assembly_source": "payload/jarvis/native_speech.py",
+      "sha256": "5b64f22dabe7fc979bc28bdc5266de354f556216af832e0d0df8c6b611468831"
+    },
+    "new/jarvis/notepad_anchor.py": {
+      "assembly_source": "payload/jarvis/notepad_anchor.py",
+      "sha256": "bb1cd4a1192bb8c59dfabed3725f99d9b3e17c66c3030c252efaa72565afb786"
+    },
+    "new/jarvis/notifications.py": {
+      "assembly_source": "payload/jarvis/notifications.py",
+      "sha256": "8cae58b2a9898deaff35a5e4f18666df640ec5c540d5e789744e139ee6046114"
+    },
+    "new/jarvis/onboarding.py": {
+      "assembly_source": "payload/jarvis/onboarding.py",
+      "sha256": "1ed973d1ab2f33bef19e9c206b5dd0de0685324f5cd75683b7c4d59f913d8dc8"
+    },
+    "new/jarvis/one_shot_reminders.py": {
+      "assembly_source": "payload/jarvis/one_shot_reminders.py",
+      "sha256": "2fb9a9e835eba0c66d443e000f546a0563a51d45e9830b4a1ca3234cea2eed95"
+    },
+    "new/jarvis/optional_services.py": {
+      "assembly_source": "payload/jarvis/optional_services.py",
+      "sha256": "c1dbae79f231aac0abebe6c665a5fae264b61e73b706a9e72de879cd3705d9c8"
+    },
+    "new/jarvis/paths.py": {
+      "assembly_source": "payload/jarvis/paths.py",
+      "sha256": "fb9eaa8b9a852b47bbde22ae05559530409472a3765d15a01619205df6505867"
+    },
+    "new/jarvis/performance.py": {
+      "assembly_source": "payload/jarvis/performance.py",
+      "sha256": "7eb33764054357581eaaa2749820936a480df98d698f4ef13852d2b3c00d3d2b"
+    },
+    "new/jarvis/preference_recall.py": {
+      "assembly_source": "payload/jarvis/preference_recall.py",
+      "sha256": "6db79494a939056d13e2bf25296ce0c0486fc9ea77aeec7b64ecfb52ab8e9059"
+    },
+    "new/jarvis/privacy_metadata.py": {
+      "assembly_source": "payload/jarvis/privacy_metadata.py",
+      "sha256": "8449a10cc6827be9212504437ed1fb5798fea70bdaa0a574d8e5773694d9111a"
+    },
+    "new/jarvis/profile_owner.py": {
+      "assembly_source": "payload/jarvis/profile_owner.py",
+      "sha256": "f5f6f781e3d5a4d4cb7f86f20f27dc8f9ee3970bb760e794b21c65abb44fc430"
+    },
+    "new/jarvis/project_status_correction.py": {
+      "assembly_source": "payload/jarvis/project_status_correction.py",
+      "sha256": "27433da29495919d26166319a82476ca77ebff898bf9352bf5c5701593dc9663"
+    },
+    "new/jarvis/public_eugene_cache.py": {
+      "assembly_source": "payload/jarvis/public_eugene_cache.py",
+      "sha256": "e9c33761e6b5d13f728f96d6e841f0018229141787db8f1bee747336ebf6bc30"
+    },
+    "new/jarvis/public_qt_setup.py": {
+      "assembly_source": "payload/jarvis/public_qt_setup.py",
+      "sha256": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551"
+    },
+    "new/jarvis/qt_activity_privacy.py": {
+      "assembly_source": "payload/jarvis/qt_activity_privacy.py",
+      "sha256": "9c3e55531cca2b422242295bbaded3744458e36170ac3df657863afd45d44122"
+    },
+    "new/jarvis/qt_ambient_dashboard.py": {
+      "assembly_source": "payload/jarvis/qt_ambient_dashboard.py",
+      "sha256": "9ac0567ba1e457c01c7a35ab7865acd057b4e80fd3d9385708b8f70ca25875db"
+    },
+    "new/jarvis/qt_ambient_sheen.py": {
+      "assembly_source": "payload/jarvis/qt_ambient_sheen.py",
+      "sha256": "4c1fab8def0a7fd382757d9b68411707e2b4a431576eb217a46e1b5faecf32f5"
+    },
+    "new/jarvis/qt_api_provider.py": {
+      "assembly_source": "payload/jarvis/qt_api_provider.py",
+      "sha256": "b9b9529609c241c6eb15681fc45d0f6d9d46ab4078096dd12c773ab72ee123a1"
+    },
+    "new/jarvis/qt_assistant.py": {
+      "assembly_source": "payload/jarvis/qt_assistant.py",
+      "sha256": "a160a3563aa4799c8cee18c3170549467a9b5d0e576175dfcf371c29520af6db"
+    },
+    "new/jarvis/qt_assistant_learning.py": {
+      "assembly_source": "payload/jarvis/qt_assistant_learning.py",
+      "sha256": "05c3e1be5fd9dc343200048e040d6e332fa6aaf02c50c9e75568d8f6d38e5866"
+    },
+    "new/jarvis/qt_assistant_name.py": {
+      "assembly_source": "payload/jarvis/qt_assistant_name.py",
+      "sha256": "baab7ef390285f0f9971030984f9c4e84615181d6b01b51cf3097f3873ce0b73"
+    },
+    "new/jarvis/qt_browser_extension.py": {
+      "assembly_source": "payload/jarvis/qt_browser_extension.py",
+      "sha256": "367354eae6f328e6ce0c1357821412b2e902596dbc06c054c30a9f29561fa3be"
+    },
+    "new/jarvis/qt_catalog.py": {
+      "assembly_source": "payload/jarvis/qt_catalog.py",
+      "sha256": "0d44caf31d6d29e905881c8a0512514734de102aa8629c909c5e7ea3472cfdca"
+    },
+    "new/jarvis/qt_chat.py": {
+      "assembly_source": "payload/jarvis/qt_chat.py",
+      "sha256": "f0c5244ed83bd574bf546322df27a12b56f4504bbfa752a9432e292885459ef2"
+    },
+    "new/jarvis/qt_chrome.py": {
+      "assembly_source": "payload/jarvis/qt_chrome.py",
+      "sha256": "284245d6ab980fc3d77b2b41b89399307f30f7482b6501f790a7834776f0a5e1"
+    },
+    "new/jarvis/qt_colors.py": {
+      "assembly_source": "payload/jarvis/qt_colors.py",
+      "sha256": "97240845aeca7c90e208f7e06f1012b9e64273e9d56d6a6f983ba9e1aefcf3d9"
+    },
+    "new/jarvis/qt_commands.py": {
+      "assembly_source": "payload/jarvis/qt_commands.py",
+      "sha256": "d52d089f482cc4ef5f5a14f477c5b0815ce35148d04fb892dad946986dad24e2"
+    },
+    "new/jarvis/qt_desktop_fixture_panel.py": {
+      "assembly_source": "payload/jarvis/qt_desktop_fixture_panel.py",
+      "sha256": "ba10b79bcc8ad60a9df98fea6902cada5366bb3961f574fa56de02a4764f5a0b"
+    },
+    "new/jarvis/qt_desktop_overlay.py": {
+      "assembly_source": "payload/jarvis/qt_desktop_overlay.py",
+      "sha256": "20aeeeee0224ba696b0c2431046c975d5db3e6bda00a1727a2365f45656ae998"
+    },
+    "new/jarvis/qt_diagnostics.py": {
+      "assembly_source": "payload/jarvis/qt_diagnostics.py",
+      "sha256": "b7345fe83b13ebf4a685227958bd64f7a68e0093fcdabd1211b7fd6912d33bd8"
+    },
+    "new/jarvis/qt_event_rules.py": {
+      "assembly_source": "payload/jarvis/qt_event_rules.py",
+      "sha256": "0967c26b4fe745e5e6d84c980a9341cade717ec24d7f90fb1ca067c41f18d987"
+    },
+    "new/jarvis/qt_external_anchor_route.py": {
+      "assembly_source": "payload/jarvis/qt_external_anchor_route.py",
+      "sha256": "1cdedfc9266a9484d7e4bc89e96b53ecdbd214e4f58ed16012ae33b943cd8414"
+    },
+    "new/jarvis/qt_external_observation_route.py": {
+      "assembly_source": "payload/jarvis/qt_external_observation_route.py",
+      "sha256": "b5e2e0a688930ddc3e35885b5eb2f6a44323bbf4f9203b565778af0525ad6e84"
+    },
+    "new/jarvis/qt_external_vision_route.py": {
+      "assembly_source": "payload/jarvis/qt_external_vision_route.py",
+      "sha256": "92879e6f1090971d8d884f00ea9e4a16223a8c74f474cc881bc9ab987bc06b20"
+    },
+    "new/jarvis/qt_glass_background.py": {
+      "assembly_source": "payload/jarvis/qt_glass_background.py",
+      "sha256": "2c09902cc77c60e54feaf57d08ba8cefb7eb47df02b95c9f12f05abec854e07d"
+    },
+    "new/jarvis/qt_glass_interaction.py": {
+      "assembly_source": "payload/jarvis/qt_glass_interaction.py",
+      "sha256": "05025760d51cfdbce989ac15479547834b289606e3ecb180b4125c0d35e4e779"
+    },
+    "new/jarvis/qt_glass_orb.py": {
+      "assembly_source": "payload/jarvis/qt_glass_orb.py",
+      "sha256": "9f4bb814c080179a24876ffe56ea300613b9b23592ab7148779d3bc87c8f4bb1"
+    },
+    "new/jarvis/qt_graphite.py": {
+      "assembly_source": "payload/jarvis/qt_graphite.py",
+      "sha256": "3d72bd098c8fa01aa27d7b705e4ce068dfce407018032a57c78b9826bb897e69"
+    },
+    "new/jarvis/qt_history.py": {
+      "assembly_source": "payload/jarvis/qt_history.py",
+      "sha256": "96284118496fadbe7a4d9dd5284d66d0706e5e735531f1763b488e7088f39377"
+    },
+    "new/jarvis/qt_history_sidebar.py": {
+      "assembly_source": "payload/jarvis/qt_history_sidebar.py",
+      "sha256": "2c114ea4e25cda9dbb6dc68d5297219286b840b925b14f93f2464d24222c8857"
+    },
+    "new/jarvis/qt_home_design.py": {
+      "assembly_source": "payload/jarvis/qt_home_design.py",
+      "sha256": "d90307fd8365ea15516983baa391df69ed06c83c900ef77c306ce310f59af3e8"
+    },
+    "new/jarvis/qt_icons.py": {
+      "assembly_source": "payload/jarvis/qt_icons.py",
+      "sha256": "e5349e1a0909779713308f6f2320d0a1d458ca9de164085f6bd7a4a24a638ac2"
+    },
+    "new/jarvis/qt_image_ocr_route.py": {
+      "assembly_source": "payload/jarvis/qt_image_ocr_route.py",
+      "sha256": "2d403adbf9e2f78e1e0a88c736389be679e62ff9edd8992d5e31e09712e8d22d"
+    },
+    "new/jarvis/qt_mascot_picker.py": {
+      "assembly_source": "payload/jarvis/qt_mascot_picker.py",
+      "sha256": "881e05eb9b00d98b8caeecb733a1efd1f4145b03335d47674135443c8be8d4fc"
+    },
+    "new/jarvis/qt_mascot_shapes.py": {
+      "assembly_source": "payload/jarvis/qt_mascot_shapes.py",
+      "sha256": "4e9119692b83b995c0bace578ae5083f2e45f9c7b10d0d6c565f3584ad4bfa96"
+    },
+    "new/jarvis/qt_mini_mode.py": {
+      "assembly_source": "payload/jarvis/qt_mini_mode.py",
+      "sha256": "cf9b64f54ce195722051bfa15f3120e4e33e31697ac7db634335b96e37821153"
+    },
+    "new/jarvis/qt_minimal_core.py": {
+      "assembly_source": "payload/jarvis/qt_minimal_core.py",
+      "sha256": "81d68dd133744a059d610e1223bd90fb463f9bb34fe98d02404cc9ec61c8517c"
+    },
+    "new/jarvis/qt_native_home.py": {
+      "assembly_source": "payload/jarvis/qt_native_home.py",
+      "sha256": "725b0f45eb19a7a4b22717ec720db1da9b43a7211bfeb5e14845ea5f2cd5f1fd"
+    },
+    "new/jarvis/qt_ocr_vision_route.py": {
+      "assembly_source": "payload/jarvis/qt_ocr_vision_route.py",
+      "sha256": "fc9f81a04e94c9b5a090709bff368532aefd12af31a47a67022b0e27c9559682"
+    },
+    "new/jarvis/qt_onboarding.py": {
+      "assembly_source": "payload/jarvis/qt_onboarding.py",
+      "sha256": "16e4592f7a8cfa14fd25275dae9ebc1aecbd6d69cd457c2638d2afd8d02ecdf9"
+    },
+    "new/jarvis/qt_own_home_controls.py": {
+      "assembly_source": "payload/jarvis/qt_own_home_controls.py",
+      "sha256": "302723ba6ced0c83e78ea958e038ecb7991cfe40c972bac57708d1e1587837a2"
+    },
+    "new/jarvis/qt_own_navigation_route.py": {
+      "assembly_source": "payload/jarvis/qt_own_navigation_route.py",
+      "sha256": "733a4aceadb6077a2cd95353b15ce6bf33e7e44e95d949a77450dcf31916c993"
+    },
+    "new/jarvis/qt_panels.py": {
+      "assembly_source": "payload/jarvis/qt_panels.py",
+      "sha256": "e5ebb2abfb8a0e10eaceba01e88d715dab59bc87972a14a4e599c7caa7800f16"
+    },
+    "new/jarvis/qt_private_text.py": {
+      "assembly_source": "payload/jarvis/qt_private_text.py",
+      "sha256": "6f112b9e4107cf6f5c6ec347504964ac73e4e48c9ad7eee20ccff4f570624206"
+    },
+    "new/jarvis/qt_quiet_mode.py": {
+      "assembly_source": "payload/jarvis/qt_quiet_mode.py",
+      "sha256": "3fbec045b67932dcdc48fcdf5ef43e5a1a1f152d4431ffc2912813f8b923bed6"
+    },
+    "new/jarvis/qt_qwen.py": {
+      "assembly_source": "payload/jarvis/qt_qwen.py",
+      "sha256": "2e08a581a3e78518217af09db372b28f9b386f846fc5af8c9d9d2cce1cd1404b"
+    },
+    "new/jarvis/qt_reference_info.py": {
+      "assembly_source": "payload/jarvis/qt_reference_info.py",
+      "sha256": "e886cb51356a1b03a3495040ee83f57c296b76bb5a483e9bf221bc8dca77db78"
+    },
+    "new/jarvis/qt_render_policy.py": {
+      "assembly_source": "payload/jarvis/qt_render_policy.py",
+      "sha256": "2fc3008382269a8d18be970d971413a0df0aa44f042ffe3b9e5f47c0ec1d664c"
+    },
+    "new/jarvis/qt_reply_feedback.py": {
+      "assembly_source": "payload/jarvis/qt_reply_feedback.py",
+      "sha256": "a3031897f1c880a66bb29fc9d28879792e1e87694ab6ebe73c62eb0f9ed16b5a"
+    },
+    "new/jarvis/qt_runtime.py": {
+      "assembly_source": "payload/jarvis/qt_runtime.py",
+      "sha256": "9513ae4ff03f9b59732810690c991a603a0244aa0fd2e3c59082e482e399061c"
+    },
+    "new/jarvis/qt_schedule.py": {
+      "assembly_source": "payload/jarvis/qt_schedule.py",
+      "sha256": "31ea9bebaaa8c54b0e360f3b9a8e6978906266e602345ccc454d2f8257ec499f"
+    },
+    "new/jarvis/qt_screen_annotation.py": {
+      "assembly_source": "payload/jarvis/qt_screen_annotation.py",
+      "sha256": "4b2be9ec2072b79ba6742fe58dde515159b6c0da3754890754d2d26943f05eae"
+    },
+    "new/jarvis/qt_seasonal_snow.py": {
+      "assembly_source": "payload/jarvis/qt_seasonal_snow.py",
+      "sha256": "ad5f7bfe935c2766f20a47babbc831ddbc7f70c103d401dc197f3c3a1d1d8c62"
+    },
+    "new/jarvis/qt_sections.py": {
+      "assembly_source": "payload/jarvis/qt_sections.py",
+      "sha256": "4a79ada3877d6bf076d41cfc16199bc820c568948516aac790b8a1be242193e2"
+    },
+    "new/jarvis/qt_sidebar_profile.py": {
+      "assembly_source": "payload/jarvis/qt_sidebar_profile.py",
+      "sha256": "80f4c90e4089d06532e886f32b2c515b35cff433b27d6a01bcc4e01d833ea8a2"
+    },
+    "new/jarvis/qt_silero.py": {
+      "assembly_source": "payload/jarvis/qt_silero.py",
+      "sha256": "2bf35fbeb3306961b0cff5f52c4a0b72515549c8d6287534e3eac663e06478be"
+    },
+    "new/jarvis/qt_task_card.py": {
+      "assembly_source": "payload/jarvis/qt_task_card.py",
+      "sha256": "33436bfe3fbfeff4a4716100674e6332278208a90377a9b79e5456fb7441ae97"
+    },
+    "new/jarvis/qt_task_stop.py": {
+      "assembly_source": "payload/jarvis/qt_task_stop.py",
+      "sha256": "fc283466a7484e9cc74847da22f2990a4ceb3f028ae22f01b88705bc53d76f5d"
+    },
+    "new/jarvis/qt_ui.py": {
+      "assembly_source": "payload/jarvis/qt_ui.py",
+      "sha256": "a583322c9006eb88f3957362740681b4a594509b207e519caf8bd1f67be17d59"
+    },
+    "new/jarvis/qt_vision_annotation_route.py": {
+      "assembly_source": "payload/jarvis/qt_vision_annotation_route.py",
+      "sha256": "3fd9a8819cfb878576307f46a0c4ebb413890cce0bab8ec02fee2004d99ed098"
+    },
+    "new/jarvis/qt_vision_hotkey.py": {
+      "assembly_source": "payload/jarvis/qt_vision_hotkey.py",
+      "sha256": "bdb94b1437211647eb5c5e5b10ca8a6fbcdd064e70936bf22b2c2a1c84cad508"
+    },
+    "new/jarvis/qt_vision_mode.py": {
+      "assembly_source": "payload/jarvis/qt_vision_mode.py",
+      "sha256": "986006ac31e3f4164535642bef55dfc55aec5738fc1b71c28bfa743b76b977ac"
+    },
+    "new/jarvis/qt_window_guide.py": {
+      "assembly_source": "payload/jarvis/qt_window_guide.py",
+      "sha256": "f09072303e8e1bba2c0c6389ff28875be5b02e0bab7f24de785b4e2725bbba74"
+    },
+    "new/jarvis/qt_workflow.py": {
+      "assembly_source": "payload/jarvis/qt_workflow.py",
+      "sha256": "4cc0f80c4f23725956462e35c3791b808144b3284feb518974eadfcc192d2f66"
+    },
+    "new/jarvis/qt_workflow_guide.py": {
+      "assembly_source": "payload/jarvis/qt_workflow_guide.py",
+      "sha256": "2762aaa23a629e8559e356f9f9d6f930e0b322dae3660348bedf2a67a8b9a328"
+    },
+    "new/jarvis/qt_workflow_history.py": {
+      "assembly_source": "payload/jarvis/qt_workflow_history.py",
+      "sha256": "22d0448b08f2d5b6f33a510ed1edba1dcf1a605775932045b6135d338ab7e2f2"
+    },
+    "new/jarvis/qt_workflow_params.py": {
+      "assembly_source": "payload/jarvis/qt_workflow_params.py",
+      "sha256": "66882e56857e6cbed8c2c53df44027eb3792fbc65eb5d18b612dff336fa1226e"
+    },
+    "new/jarvis/qt_workflow_workspace.py": {
+      "assembly_source": "payload/jarvis/qt_workflow_workspace.py",
+      "sha256": "0ed7d9d5678b4b999b63fdff2fa1d38c17a6a77ae1561059340c140898ebf778"
+    },
+    "new/jarvis/qwen_runtime.json": {
+      "assembly_source": "payload/jarvis/qwen_runtime.json",
+      "sha256": "39dcdba254141f0c6d0ff7cf336c41627e71f35ec7c5a65f60ba4e71d5ec44ba"
+    },
+    "new/jarvis/qwen_runtime.py": {
+      "assembly_source": "payload/jarvis/qwen_runtime.py",
+      "sha256": "fc535d18356c84838157f9e93409931e2467979cec328bbe28679d0c6f1c5304"
+    },
+    "new/jarvis/qwen_session.py": {
+      "assembly_source": "payload/jarvis/qwen_session.py",
+      "sha256": "c79b9df424be5ded0a5b77f66b9ceb7196adb22c30b9600a5e1feffb29d495a9"
+    },
+    "new/jarvis/recognition_threads.py": {
+      "assembly_source": "payload/jarvis/recognition_threads.py",
+      "sha256": "d90600702555eb37c87a2f0eb232a35e226c84e385ae29ac868b55f07d22fd9a"
+    },
+    "new/jarvis/reminder_command.py": {
+      "assembly_source": "payload/jarvis/reminder_command.py",
+      "sha256": "14481a4b63312aca2c5445a532fd7bc2fadfbba3a69e94dd144a50d2d1537aa0"
+    },
+    "new/jarvis/reminders.py": {
+      "assembly_source": "payload/jarvis/reminders.py",
+      "sha256": "d35baac0ab587f2f95feb5bb6a290c65f4cca0a100c108b1efd0cf58657ae1b8"
+    },
+    "new/jarvis/resource_snapshot.py": {
+      "assembly_source": "payload/jarvis/resource_snapshot.py",
+      "sha256": "ad456729fdb5e9e50b7d73bbb0f9babdc25b85b5968f8c6d1aa27968ab82218f"
+    },
+    "new/jarvis/rustcord_voice_state.py": {
+      "assembly_source": "payload/jarvis/rustcord_voice_state.py",
+      "sha256": "55c237b5161343713b324f3145c317a2e58ad1de8b785d52c68a41ccc9cdcda9"
+    },
+    "new/jarvis/schedule_command.py": {
+      "assembly_source": "payload/jarvis/schedule_command.py",
+      "sha256": "37bf707b816b7cb54dff001a5f9b13b721744384a75c3a6a31779baf135f3f48"
+    },
+    "new/jarvis/schedule_storage.py": {
+      "assembly_source": "payload/jarvis/schedule_storage.py",
+      "sha256": "f3a11437f7d3f750712cb4821931cc9068143c92c2a62d9e4e9230ad5bc10ec9"
+    },
+    "new/jarvis/scoped_filename.py": {
+      "assembly_source": "payload/jarvis/scoped_filename.py",
+      "sha256": "a2fc878b5ee8d06207c59562a3e8d8f008f9b1b51c3bbb3c332dcba1a2d73cf1"
+    },
+    "new/jarvis/screen_intelligence.py": {
+      "assembly_source": "payload/jarvis/screen_intelligence.py",
+      "sha256": "9b110669179b7e89b5a198538cf868a716b7755b43afd9beb485b61868a16dfa"
+    },
+    "new/jarvis/search_computer.py": {
+      "assembly_source": "payload/jarvis/search_computer.py",
+      "sha256": "f2f52164b63a397ab7c15b521e6a5948d336725c684b372723f6f25df4165d2a"
+    },
+    "new/jarvis/semantic_alias.py": {
+      "assembly_source": "payload/jarvis/semantic_alias.py",
+      "sha256": "270fd3dfbe2a4ff7424e51c4f339e53fbb0bb7c3fd2f21ccfcb65a670f1938c0"
+    },
+    "new/jarvis/semantic_memory.py": {
+      "assembly_source": "payload/jarvis/semantic_memory.py",
+      "sha256": "acc110fd9dbc219217c0a4b72dca67a17ece8412d4ccb72ba3b3fef6e47bb03c"
+    },
+    "new/jarvis/silero_tts.py": {
+      "assembly_source": "payload/jarvis/silero_tts.py",
+      "sha256": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708"
+    },
+    "new/jarvis/skydive_context.py": {
+      "assembly_source": "payload/jarvis/skydive_context.py",
+      "sha256": "69b53f162f3a7e003871078e0e894985efe3566690bb6babf51f83ca20d6c3a2"
+    },
+    "new/jarvis/spn.py": {
+      "assembly_source": "payload/jarvis/spn.py",
+      "sha256": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8"
+    },
+    "new/jarvis/spn_audio_preference.py": {
+      "assembly_source": "payload/jarvis/spn_audio_preference.py",
+      "sha256": "09fda7444165adb9f3b59456140976c01971e769ab882a3b03dd2478a99e563d"
+    },
+    "new/jarvis/spn_direct_episode.py": {
+      "assembly_source": "payload/jarvis/spn_direct_episode.py",
+      "sha256": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd"
+    },
+    "new/jarvis/storage/__init__.py": {
+      "assembly_source": "payload/jarvis/storage/__init__.py",
+      "sha256": "76938cc7f1e7d0643f56626bd90c6cab7019e47b326f16c6d84a929e54c1f573"
+    },
+    "new/jarvis/storage/database.py": {
+      "assembly_source": "payload/jarvis/storage/database.py",
+      "sha256": "d478096002710e52fd2dc03023cdd33709f7e0cd2a1f1df6b6b7ea4bbb6d81ef"
+    },
+    "new/jarvis/sysmon.py": {
+      "assembly_source": "payload/jarvis/sysmon.py",
+      "sha256": "aac1dc83dae0c97d11c45d3cc462fdbcaf428f16a8efb71889140738c464c03c"
+    },
+    "new/jarvis/task_cancel.py": {
+      "assembly_source": "payload/jarvis/task_cancel.py",
+      "sha256": "9eb0ca7775a47177799e18b557470c9e953c7df4e50ccbf87d0550529f9a218e"
+    },
+    "new/jarvis/task_context.py": {
+      "assembly_source": "payload/jarvis/task_context.py",
+      "sha256": "eb922a531f4dc6ec1b9081461a73cd68e04d276a76a9444ec6c5f4e5e7d294ff"
+    },
+    "new/jarvis/task_memory_history.py": {
+      "assembly_source": "payload/jarvis/task_memory_history.py",
+      "sha256": "a75131378151f978aab25f71b64a22f01823c79c56479cb278da541a42b9688c"
+    },
+    "new/jarvis/text_tools.py": {
+      "assembly_source": "payload/jarvis/text_tools.py",
+      "sha256": "1be35f5e6f68de5b3bf7ef0c26ad32a18d7bf6d9bab69699e8b08e0f17f8ff0c"
+    },
+    "new/jarvis/textnorm.py": {
+      "assembly_source": "payload/jarvis/textnorm.py",
+      "sha256": "6e27d523f3fddf2d229605b524fd2a8656733c20044690fccfab46ed0490b577"
+    },
+    "new/jarvis/theme.py": {
+      "assembly_source": "payload/jarvis/theme.py",
+      "sha256": "46020a955ac8192e6aca6161205e1c1948139a118285d898f87f6181888bf3cf"
+    },
+    "new/jarvis/tinyasr_adapter.py": {
+      "assembly_source": "payload/jarvis/tinyasr_adapter.py",
+      "sha256": "aeadbc7cc56d31277ae8a66d873068c5b3c57399320b9283c50835000c871816"
+    },
+    "new/jarvis/tinyasr_engine.py": {
+      "assembly_source": "payload/jarvis/tinyasr_engine.py",
+      "sha256": "821d1ec9a4a99e6c66a1c6e3319121546aee65f1791855641c7e0acc2ca949f1"
+    },
+    "new/jarvis/tts_worker.py": {
+      "assembly_source": "payload/jarvis/tts_worker.py",
+      "sha256": "d794613acd6a1f1a797909ee373c14cd34a95cc2318885261eeb7e41708076fd"
+    },
+    "new/jarvis/verified_context.py": {
+      "assembly_source": "payload/jarvis/verified_context.py",
+      "sha256": "7ec7c0bcd47d21526059c41f57b7acfc5fb5f60d86946f3a24a63113cf90f54f"
+    },
+    "new/jarvis/viewing_reminders.py": {
+      "assembly_source": "payload/jarvis/viewing_reminders.py",
+      "sha256": "5cf688cda0cf9a35c87a1987253702f00484a3a2eccfba84bef14b3a7c005bc7"
+    },
+    "new/jarvis/viewport.py": {
+      "assembly_source": "payload/jarvis/viewport.py",
+      "sha256": "6e6da17b868ff18fff271730a3b208b8fc8a127ac8e8a6433f770216bede2e4f"
+    },
+    "new/jarvis/vision_activity.py": {
+      "assembly_source": "payload/jarvis/vision_activity.py",
+      "sha256": "31fd7e484ae0179f5b458333fb8feb90096ba497dcbab6988bdcac3285b2ee0f"
+    },
+    "new/jarvis/vision_anchor.py": {
+      "assembly_source": "payload/jarvis/vision_anchor.py",
+      "sha256": "7e7deccaf50d88aee2700252c0fbe4f535e08dcc84bded3efa59f6ba24248947"
+    },
+    "new/jarvis/vision_glyphs.py": {
+      "assembly_source": "payload/jarvis/vision_glyphs.py",
+      "sha256": "a912faef0290de4b51d8f12104a3ac0c3244688cfb7eb73441b4bc3feaad7549"
+    },
+    "new/jarvis/vision_image_ocr.py": {
+      "assembly_source": "payload/jarvis/vision_image_ocr.py",
+      "sha256": "2084de187683d21e005bee94f434862c2bf6b3b3c5c0fbe2634d38240a7e1a02"
+    },
+    "new/jarvis/vision_intents.py": {
+      "assembly_source": "payload/jarvis/vision_intents.py",
+      "sha256": "0983cb5ffd5b4967218575d6f2c13d5b97904843d91d391028568e633087f59e"
+    },
+    "new/jarvis/vision_observation.py": {
+      "assembly_source": "payload/jarvis/vision_observation.py",
+      "sha256": "6c4b206a21f4ffda83c303be85530e7683a870f1d512ecf2077acb8d9ab8d5f2"
+    },
+    "new/jarvis/vision_ocr.py": {
+      "assembly_source": "payload/jarvis/vision_ocr.py",
+      "sha256": "36bbb4adcd645424bddecbeafc97bc218dd609d69b23cb8e16359d7ee9747bb8"
+    },
+    "new/jarvis/vision_reader.py": {
+      "assembly_source": "payload/jarvis/vision_reader.py",
+      "sha256": "1d358cd8ace5944566a2dc44d425a1a693d0fbc786afa323f323b3df86cee32d"
+    },
+    "new/jarvis/voice.py": {
+      "assembly_source": "payload/jarvis/voice.py",
+      "sha256": "bfad454c366e00da44b7d17f90652aac340854912ff286cab3c1de9be3e0bd97"
+    },
+    "new/jarvis/volume_restore.py": {
+      "assembly_source": "payload/jarvis/volume_restore.py",
+      "sha256": "0f70c0a9f45fc7a3052c071f1bbea98816faab6bc6ce619cf4d439ab7285a4c2"
+    },
+    "new/jarvis/watchlist.py": {
+      "assembly_source": "payload/jarvis/watchlist.py",
+      "sha256": "6ba41a2c69567a4c2e2602f1f1c70717a9f1ad36df8d1e7fa60ff38ab576063e"
+    },
+    "new/jarvis/win32.py": {
+      "assembly_source": "payload/jarvis/win32.py",
+      "sha256": "929e851d77ab1b4dcfe95f61c57b041f22e37adcece4a7dad2f21e7c4edfc9eb"
+    },
+    "new/jarvis/window_capabilities.py": {
+      "assembly_source": "payload/jarvis/window_capabilities.py",
+      "sha256": "751535cb096e4554b4d5051ea593f68453146304ce77d23555de624266e52fec"
+    },
+    "new/jarvis/window_intent.py": {
+      "assembly_source": "payload/jarvis/window_intent.py",
+      "sha256": "645544d9cf6445cf67398fc7792035488fd9a4c7aeb250f6d85b5456a843189d"
+    },
+    "new/jarvis/windows_publisher.py": {
+      "assembly_source": "payload/jarvis/windows_publisher.py",
+      "sha256": "af9dbcb34f4748b64a361663de2c05ac4efe36546bc27b5d5784588aa63d3b15"
+    },
+    "new/jarvis/workflows.py": {
+      "assembly_source": "payload/jarvis/workflows.py",
+      "sha256": "64de36dfe67807438675cdab09de4fdddf09df435b0aa49d7b1c503799ac5ef3"
+    },
+    "new/jarvis/youtube.py": {
+      "assembly_source": "payload/jarvis/youtube.py",
+      "sha256": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157"
+    },
+    "new/jarvis/youtube_followup.py": {
+      "assembly_source": "payload/jarvis/youtube_followup.py",
+      "sha256": "c40f331783b3c0cc15b03f13b9567af1b503ee9bce620baf6a5a7b74961879ad"
+    },
+    "new/jarvis/youtube_result_intent.py": {
+      "assembly_source": "payload/jarvis/youtube_result_intent.py",
+      "sha256": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8"
+    },
+    "new/jarvis/youtube_search_intent.py": {
+      "assembly_source": "payload/jarvis/youtube_search_intent.py",
+      "sha256": "3c61da6e47771b9319b97209a1a39098b2d33e0161ce0571b6d0f0acbd1f757a"
+    },
+    "new/jarvis/youtube_sequence.py": {
+      "assembly_source": "payload/jarvis/youtube_sequence.py",
+      "sha256": "14171276197afb57c7268459632721466c4fca9f87ffc10a30fa178503012651"
+    },
+    "new/main.py": {
+      "assembly_source": "payload/main.py",
+      "sha256": "ee3d21b27d41f569869e17d29daa1397723b849aa92423e782da09b0b00e39c4"
+    },
+    "new/requirements.txt": {
+      "assembly_source": "payload/requirements.txt",
+      "sha256": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70"
     }
   },
   "delta": {
     "Launcher.cs": {
-      "before": "68227c31f2d68d87ccf4fbeb50cd73833c785ff6af45bf290aa92debb496c673",
-      "after": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c"
+      "before": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c",
+      "after": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b"
     },
     "README.md": {
-      "before": "69cce53006cb6312202d2240053e4a69cd9e758a322d58c432f71ce17ec3cb93",
-      "after": "3402ee8ab8653080456fba0d135118133e1a8c976b268c826e9453161aa13d52"
+      "before": "3402ee8ab8653080456fba0d135118133e1a8c976b268c826e9453161aa13d52",
+      "after": "39d4792cb8c465cd10e9c41669fb0d2b1b936bb677d4cacf26ff9af17186063e"
     },
     "Start.cmd": {
-      "before": "3994980bd1d01879f4176b158a288e4e14cb61566cafe5353cce0e6fe579b1be",
-      "after": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213"
+      "before": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213",
+      "after": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee"
     },
     "THIRD_PARTY_NOTICES.md": {
-      "before": "b3ace20cfd23a0d786236441f48614285aef44e9ed4d83cd0096d3e00253339f",
-      "after": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93"
+      "before": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93",
+      "after": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803"
     },
     "docs/index.html": {
-      "before": "b98ae181a8c53d1779d711e1a35c26a2a4c12a1bbca70b3121e213a931e93022",
-      "after": "91c9401933764e84159e502a8288773de9b6c4c2058d0f31847fae0b02a6103c"
-    },
-    "new/JARVIS_VERSION.txt": {
-      "before": "36f2be343488412375a58f0507d8114ef129272819d2195cbccf0a745da381af",
-      "after": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501"
-    },
-    "new/jarvis/qt_silero.py": {
-      "before": "b1968669b727d9cd7b7b81b46da4dc3c399e870a1cf248e111fbe733dd6e2441",
-      "after": "2bf35fbeb3306961b0cff5f52c4a0b72515549c8d6287534e3eac663e06478be"
-    },
-    "new/jarvis/silero_tts.py": {
-      "before": "5ae0fce1b48b7180a01d39f285b6c64cf8417f96c0c09efd55c52a6adaafecd7",
-      "after": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708"
-    },
-    "new/jarvis/voice.py": {
-      "before": "8bf3f46bf269b105fc4c430f05b28bbd870daf9a2bdf985b48b05de8b90070a0",
-      "after": "bfad454c366e00da44b7d17f90652aac340854912ff286cab3c1de9be3e0bd97"
-    },
-    "new/main.py": {
-      "before": "6362618960201112f7028c4fe123bd432fb0f3a9dd32bf60243a4436339c995d",
-      "after": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891"
-    },
-    "PublicModelBootstrap.cs": {
-      "before": null,
-      "after": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62"
-    },
-    "BootstrapForm.cs": {
-      "before": null,
-      "after": "e44b25ead8e8d1be5bafab5f64a1c6dd867296819d6042beffe718d7f606aeda"
-    },
-    "new/jarvis/public_eugene_cache.py": {
-      "before": null,
-      "after": "e9c33761e6b5d13f728f96d6e841f0018229141787db8f1bee747336ebf6bc30"
-    },
-    "new/jarvis/public_qt_setup.py": {
-      "before": null,
-      "after": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551"
-    },
-    "PUBLIC-VOICE-ASSETS.md": {
-      "before": null,
-      "after": "a630bcbe9e83292c9a23e83e43256e0f1b244dc0b9415bfac63724f10f0e4b15"
+      "before": "91c9401933764e84159e502a8288773de9b6c4c2058d0f31847fae0b02a6103c",
+      "after": "baddad0aaea6391b0152be8b90533fa10ccd600ea704b2ff9efa63ada28930fd"
     },
     "installer/Setup.cs": {
-      "before": null,
-      "after": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448"
+      "before": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448",
+      "after": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b"
     },
     "installer/Setup.manifest": {
-      "before": null,
-      "after": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1"
+      "before": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1",
+      "after": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f"
     },
     "installer/build_setup.py": {
+      "before": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5",
+      "after": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682"
+    },
+    "new/ExtensionSetup.cs": {
+      "before": "65a2c7cf09a669199aede9cb9fc06f16a2a5743ab9ce25e471ce70a174f2c1db",
+      "after": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802"
+    },
+    "new/JARVIS_VERSION.txt": {
+      "before": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501",
+      "after": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356"
+    },
+    "new/assets/browser_extension/manifest.json": {
+      "before": "ba265057359c487cab88fab7285d9e930a8b7aaf79ab932fe7bbc708db0736ce",
+      "after": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57"
+    },
+    "new/assets/browser_extension/native_association.js": {
+      "before": "9e18717ec4fd696c07f22c1611f73fe44da43f3b13537f631899dc9b9c190426",
+      "after": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2"
+    },
+    "new/assets/browser_extension/player.js": {
+      "before": "898ea4dace09b3d8ed3c0c2b4abf48376260bdb67ddf9682175c11679f96d4bf",
+      "after": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184"
+    },
+    "new/assets/browser_extension/worker_core.js": {
+      "before": "e1460addcdbc2dfd453650de39632c129d7d8ba254c6f5686ed887f497ee8c43",
+      "after": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620"
+    },
+    "new/jarvis/action_links.py": {
       "before": null,
-      "after": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5"
+      "after": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75"
     },
-    "installer/VerifySetup.cs": {
+    "new/jarvis/assistant_router.py": {
+      "before": "67c78e4c266753a07283b659bad304cf36b3269396b77504cc6505dc84cd7e38",
+      "after": "ec68f6b2c878c991900b1fb7bd2d092cf0d8b4625d63d8bfc372747bbf3c55b4"
+    },
+    "new/jarvis/automatic_memory.py": {
+      "before": "5e6110f993ec5c4a041e00b035d0528695caa811f3be463b4d506d8e216062fc",
+      "after": "4e52e50f4dd45e3f184b0f8e76b3ab694fb3d170dea82ec968e0fc9366972b72"
+    },
+    "new/jarvis/browser_bridge.py": {
+      "before": "e9bd7d67056942f51041b4e0e53a4168d4d751243b643df84d883833b86a5227",
+      "after": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52"
+    },
+    "new/jarvis/browser_extension_install.py": {
+      "before": "714472e55e0416e4b2d23ea1db54d78af28070a6277aa9685885307b94f3873c",
+      "after": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf"
+    },
+    "new/jarvis/browser_extension_media.py": {
+      "before": "0b92545d580a3300a999f3b84f868d5dbf86b4a2f8bf45d0b99a3d51007b5e6f",
+      "after": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a"
+    },
+    "new/jarvis/native_authority.py": {
+      "before": "7444c524b019bbe1204f0b62e1b259c77fe984e8c420f47366378443ed16127f",
+      "after": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389"
+    },
+    "new/jarvis/native_pairing_service.py": {
+      "before": "061a4fe174f99e1192a04ea9816855fefe32b36b073db8038506b4cf9c304036",
+      "after": "6bc32d36e72129bd61d72fac5e2ef33dc6bcb8f262cc03131c49ffb0181bacdb"
+    },
+    "new/jarvis/qt_assistant.py": {
+      "before": "75f60b3072fc5757cb01b94eead5be1d7528e7b9e40729973e55a969493aa4b1",
+      "after": "a160a3563aa4799c8cee18c3170549467a9b5d0e576175dfcf371c29520af6db"
+    },
+    "new/jarvis/qt_browser_extension.py": {
+      "before": "4c7ca1b3774c8e46d6c4c985e02fc9d4d578babcc3958b258522b1a33bcba837",
+      "after": "367354eae6f328e6ce0c1357821412b2e902596dbc06c054c30a9f29561fa3be"
+    },
+    "new/jarvis/qt_reply_feedback.py": {
+      "before": "7909d2fc447d7c4cb4e676316c634c885b0bead74d554dd19c7842c2888ed539",
+      "after": "a3031897f1c880a66bb29fc9d28879792e1e87694ab6ebe73c62eb0f9ed16b5a"
+    },
+    "new/jarvis/qt_ui.py": {
+      "before": "4cf6ea5335150a2f343fadc0e516f037ce841efe29940cc9c97e6c25a42d04a5",
+      "after": "a583322c9006eb88f3957362740681b4a594509b207e519caf8bd1f67be17d59"
+    },
+    "new/jarvis/spn.py": {
+      "before": "a1282f4e1302cb9c423213e6218b58680e26205dfba33d5503023311799cfa54",
+      "after": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8"
+    },
+    "new/jarvis/spn_audio_preference.py": {
       "before": null,
-      "after": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494"
+      "after": "09fda7444165adb9f3b59456140976c01971e769ab882a3b03dd2478a99e563d"
     },
-    "docs/site.js": {
-      "before": "0c76eadad981f5c7264625689a458702bde342daf904e1a028a3a245fe4bdbb7",
-      "after": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6"
+    "new/jarvis/spn_direct_episode.py": {
+      "before": "68f059e6f0554d154cf22b874c9843c599023a536c2ef787d740d74ed35a4fc5",
+      "after": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd"
     },
-    "docs/style.css": {
-      "before": "e11f0d691f6852165ae0c751b34271e33c3d612108378193ee7e9f477c5c13c7",
-      "after": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517"
+    "new/jarvis/task_cancel.py": {
+      "before": "a02ba2ff7735c60bbd11bad1faeb8bea8ae99875c9cd09a03b4c53cc33d3cf3f",
+      "after": "9eb0ca7775a47177799e18b557470c9e953c7df4e50ccbf87d0550529f9a218e"
+    },
+    "new/jarvis/task_context.py": {
+      "before": "f1ff49387fd6b5cee2319d390091b185d933ded742a9f2b6637d066404e33cc4",
+      "after": "eb922a531f4dc6ec1b9081461a73cd68e04d276a76a9444ec6c5f4e5e7d294ff"
+    },
+    "new/jarvis/youtube.py": {
+      "before": "dc89cacff0123ad2bca21dea7001a3bf70433065edc01fab2751ab68a334efa4",
+      "after": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157"
+    },
+    "new/jarvis/youtube_result_intent.py": {
+      "before": "9097e06e4c1ae41b3309d445e7e8484fa56d5996a608b22cdcc2ee137e78112c",
+      "after": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8"
+    },
+    "new/jarvis/youtube_search_intent.py": {
+      "before": "f34c2721858d27b0ff69e3b5dc5ab8763bed474725b009d285e2d5f044896818",
+      "after": "3c61da6e47771b9319b97209a1a39098b2d33e0161ce0571b6d0f0acbd1f757a"
+    },
+    "new/jarvis/youtube_sequence.py": {
+      "before": "a0f92b82e2bb8523ace4d0bdfda3801bb769a669cda1a65a975623fa65a802f0",
+      "after": "14171276197afb57c7268459632721466c4fca9f87ffc10a30fa178503012651"
+    },
+    "new/main.py": {
+      "before": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891",
+      "after": "ee3d21b27d41f569869e17d29daa1397723b849aa92423e782da09b0b00e39c4"
     }
   },
   "files": {
     ".gitignore": "5ebb2ad099c1ee30318fb97ee58ebea574cc75333f8c09756de5565ab82b1e41",
     "BootstrapForm.cs": "e44b25ead8e8d1be5bafab5f64a1c6dd867296819d6042beffe718d7f606aeda",
-    "Launcher.cs": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c",
+    "Launcher.cs": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b",
     "PUBLIC-VOICE-ASSETS.md": "a630bcbe9e83292c9a23e83e43256e0f1b244dc0b9415bfac63724f10f0e4b15",
     "Payload.cs": "43439f6b379c93a1de1f62053d7b7687feb43c59266c2e8c5ed34fd277747f2a",
     "PublicModelBootstrap.cs": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62",
-    "README.md": "3402ee8ab8653080456fba0d135118133e1a8c976b268c826e9453161aa13d52",
+    "README.md": "39d4792cb8c465cd10e9c41669fb0d2b1b936bb677d4cacf26ff9af17186063e",
     "RestartHandoff.cs": "54a3fa2da1b908b42ae9c479b152033be6b25924d9dd2a793ce2651036817d3d",
-    "Start.cmd": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213",
-    "THIRD_PARTY_NOTICES.md": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93",
+    "Start.cmd": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee",
+    "THIRD_PARTY_NOTICES.md": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803",
     "build.py": "6e56ef3615942bb943ae9c7feddcfb446f468bb45102dca865c10b90d59e6d0f",
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
-    "docs/index.html": "91c9401933764e84159e502a8288773de9b6c4c2058d0f31847fae0b02a6103c",
+    "docs/index.html": "baddad0aaea6391b0152be8b90533fa10ccd600ea704b2ff9efa63ada28930fd",
     "docs/site.js": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
     "docs/style.css": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517",
-    "installer/Setup.cs": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448",
-    "installer/Setup.manifest": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1",
+    "installer/Setup.cs": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b",
+    "installer/Setup.manifest": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f",
     "installer/VerifySetup.cs": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494",
-    "installer/build_setup.py": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5",
+    "installer/build_setup.py": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682",
     "native/browser/CredentialTrustStore.cs": "c82c97df71c5af59e8baa70a9b62f741d3b9d577ed9757150797111cbe862edb",
     "native/browser/NativeBrokerHost.cs": "ec645e999b2a31c8f4adb5af2d304dae2f4d6f2108fe6eea6f7c8e6f1fb99661",
     "native/browser/NativeFrame.cs": "a0c5a2fdd45e8e1a659fe35b92f5b88f3506824cc9568962eb0ade9c8fb8e4a3",
     "native/browser/TrustCtl.cs": "d9f907e02609dd7dde4b4d26786a267648f5577670a09d1ab94f157484629732",
     "native/browser/TrustStore.cs": "7e2e0365292d08f3c649ed33a2fe8f49a5bc7d25725431a88b36cecf58c913b1",
     "new/BrowserAccess.cs": "8f1152a2e75c271eddc98ba0c42aa59faf3513cbc9db54d41414eb20e03dfc54",
-    "new/ExtensionSetup.cs": "65a2c7cf09a669199aede9cb9fc06f16a2a5743ab9ce25e471ce70a174f2c1db",
-    "new/JARVIS_VERSION.txt": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501",
+    "new/ExtensionSetup.cs": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802",
+    "new/JARVIS_VERSION.txt": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356",
     "new/JARVIS_commands.txt": "8943819d62644b6e1670b4921a312a89685229b228519ea2660c236b3009ad8c",
     "new/SileroSpeech.cs": "39650c2ef11e17098b5476857900c1ca32b437e61a352aa23dde5e3e0a6e5e4a",
     "new/SpeechSynth.cs": "ba3f508a8e8ce931709268276e72761c822d183f37ae26f8a6170bac0384e14f",
-    "new/assets/browser_extension/manifest.json": "ba265057359c487cab88fab7285d9e930a8b7aaf79ab932fe7bbc708db0736ce",
-    "new/assets/browser_extension/native_association.js": "9e18717ec4fd696c07f22c1611f73fe44da43f3b13537f631899dc9b9c190426",
-    "new/assets/browser_extension/player.js": "898ea4dace09b3d8ed3c0c2b4abf48376260bdb67ddf9682175c11679f96d4bf",
+    "new/assets/browser_extension/manifest.json": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57",
+    "new/assets/browser_extension/native_association.js": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2",
+    "new/assets/browser_extension/player.js": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184",
     "new/assets/browser_extension/popup.css": "5397894cc18db630641330d3be02a160d315a332ca8e31c379f332f18c3156ef",
     "new/assets/browser_extension/popup.html": "f9d01e6c486a4c8bace227c5b53d6aec45ff200254717590337d1f6b8d86ba31",
     "new/assets/browser_extension/popup.js": "71dfab307c4ad617c51da4fc3f34f2f9a29c406ca96758bbcd4dd686a565b84c",
     "new/assets/browser_extension/worker.js": "9781b2bf8c507558364656d377cb8e101d2644a28a000688be50f9245171956c",
-    "new/assets/browser_extension/worker_core.js": "e1460addcdbc2dfd453650de39632c129d7d8ba254c6f5686ed887f497ee8c43",
+    "new/assets/browser_extension/worker_core.js": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620",
     "new/assets/connect_browser.ps1": "5fa42e5f6753dae24c404d0cd9fb004d53f5901351bb89b696e5af5b6c8e6522",
     "new/assets/desktop_actions/JarvisOwnedActions.cs": "37ee719b89b3d96efc6169f2553549c2d0ab9a44f71fc38095dcbf86ef519735",
     "new/assets/desktop_actions/JarvisOwnedActions.manifest": "c7f200ac0ca8ef812d98a9c8f9d2d35cf20461c79242de64bc4674b5adc01adb",
@@ -232,6 +1293,7 @@
     "new/jarvis/Inter-OFL.txt": "d81cddcf7b3028bef254a2a026c9021495b7526d592558eefb7f8cbf8ea8b60e",
     "new/jarvis/__init__.py": "28cd95b0044dc5abef4eace2cd05d79379c7421e3af7c6eaedf7579bcfc7e330",
     "new/jarvis/action_center.py": "7c8c1e206395cfe258eb2107bd40ccec9dd5990c9f071e443c0f94f0638b101a",
+    "new/jarvis/action_links.py": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75",
     "new/jarvis/activity_stats.py": "e240f134a86272b270a0296789ee7a85a5ec94b9a1a8710afcd5f0d0af04e7a4",
     "new/jarvis/alarm.py": "724e108ca1b09877ee102992be74a89c9d00121f65965f2500c14bf4597fa705",
     "new/jarvis/api_ai.py": "50f1f86138793c74b170ab7bcf9fa18005b5e8505934cabd7fa2c13ec42f002d",
@@ -243,19 +1305,19 @@
     "new/jarvis/assistant_name.py": "51a06903020a4e065b63885e617d6e8e8d2ce706597695bbad653de922bfeade",
     "new/jarvis/assistant_policy.py": "4fc26737b254466d5369a8517ddc9728c065b4c9aa88cc8bcb2370f405328126",
     "new/jarvis/assistant_preferences.py": "c9bd207f150313d8c5ef0fbdd2745c0414aaa77cd46d3e79524e330b8e600713",
-    "new/jarvis/assistant_router.py": "67c78e4c266753a07283b659bad304cf36b3269396b77504cc6505dc84cd7e38",
+    "new/jarvis/assistant_router.py": "ec68f6b2c878c991900b1fb7bd2d092cf0d8b4625d63d8bfc372747bbf3c55b4",
     "new/jarvis/audio.py": "ada278acc49b060315f6fe848657637436e666081521df07154981287a223dea",
     "new/jarvis/audio_sessions.py": "1ccc546858258ea5d2c70a47330e1474299f638417757dfb19a2c47da5e73c09",
-    "new/jarvis/automatic_memory.py": "5e6110f993ec5c4a041e00b035d0528695caa811f3be463b4d506d8e216062fc",
+    "new/jarvis/automatic_memory.py": "4e52e50f4dd45e3f184b0f8e76b3ab694fb3d170dea82ec968e0fc9366972b72",
     "new/jarvis/background_activity.py": "f07dca36b8445bf485053c79956ac69b91f3300648978ca5a9e2b55694c41b25",
     "new/jarvis/beta.py": "e76cce8214358ddb4aa95687735360aa9aca51e69ab9ecf65819b67fcb06fc9e",
     "new/jarvis/bootstrap.py": "bdf12794751ce3a64ff3e93d5c0bc1eea4e63da2d02b2ff6142587262a0731b0",
     "new/jarvis/browser.py": "bfa1f5b58e4e22314dd8977d9596d1df17503499dd16e28954dbe5a205be47ad",
     "new/jarvis/browser_assistant.py": "d9be3407a9d7e68bf655bbb413f88676eb4235e5a96e200c1a34e737f3640fb9",
-    "new/jarvis/browser_bridge.py": "e9bd7d67056942f51041b4e0e53a4168d4d751243b643df84d883833b86a5227",
+    "new/jarvis/browser_bridge.py": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52",
     "new/jarvis/browser_extension_adapter.py": "6414110b33b5d5b712b6d8401dec572c6f02bceb4ab528f12b1d0a0aad38059d",
-    "new/jarvis/browser_extension_install.py": "714472e55e0416e4b2d23ea1db54d78af28070a6277aa9685885307b94f3873c",
-    "new/jarvis/browser_extension_media.py": "0b92545d580a3300a999f3b84f868d5dbf86b4a2f8bf45d0b99a3d51007b5e6f",
+    "new/jarvis/browser_extension_install.py": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf",
+    "new/jarvis/browser_extension_media.py": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a",
     "new/jarvis/browser_preference_correction.py": "00ef500605575257d5bef40d779ab6ec10197d969e81ef1d693b3274367ded99",
     "new/jarvis/browser_sessions.py": "ae4f0580e092ba313a6a554e0baad771ef10f65b8620a20dc93521578642a4fd",
     "new/jarvis/browser_setup.py": "07d40ae8f729efe76a9701b56983b5d9843593acf252f97b87c5e2cff41cdea7",
@@ -318,8 +1380,8 @@
     "new/jarvis/memory_projects.py": "1df22341974a1225e0ab8cb1779e0732d7a4093b07d82bf4f7ce803e33ca190c",
     "new/jarvis/missed_count.py": "93a32e96c920c964968779928e951edd9414a5376d712eef5aec46f7a6c98434",
     "new/jarvis/mixed_plan_runtime.py": "bf7a7e236a376565a4d576ebd2af222e77432c4bf8ae9330e14c1985d3c387d7",
-    "new/jarvis/native_authority.py": "7444c524b019bbe1204f0b62e1b259c77fe984e8c420f47366378443ed16127f",
-    "new/jarvis/native_pairing_service.py": "061a4fe174f99e1192a04ea9816855fefe32b36b073db8038506b4cf9c304036",
+    "new/jarvis/native_authority.py": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389",
+    "new/jarvis/native_pairing_service.py": "6bc32d36e72129bd61d72fac5e2ef33dc6bcb8f262cc03131c49ffb0181bacdb",
     "new/jarvis/native_pipe.py": "b5f9e46dc47d0f12e43045f1c6ce800f7212635c4ca280bd04e07d431dd3d513",
     "new/jarvis/native_single_intent.py": "c127f4f4d757df904aff8f4331a2b43ce0cc94ee213bfc73e5b3e19adc92bc5b",
     "new/jarvis/native_speech.py": "5b64f22dabe7fc979bc28bdc5266de354f556216af832e0d0df8c6b611468831",
@@ -340,10 +1402,10 @@
     "new/jarvis/qt_ambient_dashboard.py": "9ac0567ba1e457c01c7a35ab7865acd057b4e80fd3d9385708b8f70ca25875db",
     "new/jarvis/qt_ambient_sheen.py": "4c1fab8def0a7fd382757d9b68411707e2b4a431576eb217a46e1b5faecf32f5",
     "new/jarvis/qt_api_provider.py": "b9b9529609c241c6eb15681fc45d0f6d9d46ab4078096dd12c773ab72ee123a1",
-    "new/jarvis/qt_assistant.py": "75f60b3072fc5757cb01b94eead5be1d7528e7b9e40729973e55a969493aa4b1",
+    "new/jarvis/qt_assistant.py": "a160a3563aa4799c8cee18c3170549467a9b5d0e576175dfcf371c29520af6db",
     "new/jarvis/qt_assistant_learning.py": "05c3e1be5fd9dc343200048e040d6e332fa6aaf02c50c9e75568d8f6d38e5866",
     "new/jarvis/qt_assistant_name.py": "baab7ef390285f0f9971030984f9c4e84615181d6b01b51cf3097f3873ce0b73",
-    "new/jarvis/qt_browser_extension.py": "4c7ca1b3774c8e46d6c4c985e02fc9d4d578babcc3958b258522b1a33bcba837",
+    "new/jarvis/qt_browser_extension.py": "367354eae6f328e6ce0c1357821412b2e902596dbc06c054c30a9f29561fa3be",
     "new/jarvis/qt_catalog.py": "0d44caf31d6d29e905881c8a0512514734de102aa8629c909c5e7ea3472cfdca",
     "new/jarvis/qt_chat.py": "f0c5244ed83bd574bf546322df27a12b56f4504bbfa752a9432e292885459ef2",
     "new/jarvis/qt_chrome.py": "284245d6ab980fc3d77b2b41b89399307f30f7482b6501f790a7834776f0a5e1",
@@ -380,7 +1442,7 @@
     "new/jarvis/qt_qwen.py": "2e08a581a3e78518217af09db372b28f9b386f846fc5af8c9d9d2cce1cd1404b",
     "new/jarvis/qt_reference_info.py": "e886cb51356a1b03a3495040ee83f57c296b76bb5a483e9bf221bc8dca77db78",
     "new/jarvis/qt_render_policy.py": "2fc3008382269a8d18be970d971413a0df0aa44f042ffe3b9e5f47c0ec1d664c",
-    "new/jarvis/qt_reply_feedback.py": "7909d2fc447d7c4cb4e676316c634c885b0bead74d554dd19c7842c2888ed539",
+    "new/jarvis/qt_reply_feedback.py": "a3031897f1c880a66bb29fc9d28879792e1e87694ab6ebe73c62eb0f9ed16b5a",
     "new/jarvis/qt_runtime.py": "9513ae4ff03f9b59732810690c991a603a0244aa0fd2e3c59082e482e399061c",
     "new/jarvis/qt_schedule.py": "31ea9bebaaa8c54b0e360f3b9a8e6978906266e602345ccc454d2f8257ec499f",
     "new/jarvis/qt_screen_annotation.py": "4b2be9ec2072b79ba6742fe58dde515159b6c0da3754890754d2d26943f05eae",
@@ -390,7 +1452,7 @@
     "new/jarvis/qt_silero.py": "2bf35fbeb3306961b0cff5f52c4a0b72515549c8d6287534e3eac663e06478be",
     "new/jarvis/qt_task_card.py": "33436bfe3fbfeff4a4716100674e6332278208a90377a9b79e5456fb7441ae97",
     "new/jarvis/qt_task_stop.py": "fc283466a7484e9cc74847da22f2990a4ceb3f028ae22f01b88705bc53d76f5d",
-    "new/jarvis/qt_ui.py": "4cf6ea5335150a2f343fadc0e516f037ce841efe29940cc9c97e6c25a42d04a5",
+    "new/jarvis/qt_ui.py": "a583322c9006eb88f3957362740681b4a594509b207e519caf8bd1f67be17d59",
     "new/jarvis/qt_vision_annotation_route.py": "3fd9a8819cfb878576307f46a0c4ebb413890cce0bab8ec02fee2004d99ed098",
     "new/jarvis/qt_vision_hotkey.py": "bdb94b1437211647eb5c5e5b10ca8a6fbcdd064e70936bf22b2c2a1c84cad508",
     "new/jarvis/qt_vision_mode.py": "986006ac31e3f4164535642bef55dfc55aec5738fc1b71c28bfa743b76b977ac",
@@ -417,13 +1479,14 @@
     "new/jarvis/semantic_memory.py": "acc110fd9dbc219217c0a4b72dca67a17ece8412d4ccb72ba3b3fef6e47bb03c",
     "new/jarvis/silero_tts.py": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708",
     "new/jarvis/skydive_context.py": "69b53f162f3a7e003871078e0e894985efe3566690bb6babf51f83ca20d6c3a2",
-    "new/jarvis/spn.py": "a1282f4e1302cb9c423213e6218b58680e26205dfba33d5503023311799cfa54",
-    "new/jarvis/spn_direct_episode.py": "68f059e6f0554d154cf22b874c9843c599023a536c2ef787d740d74ed35a4fc5",
+    "new/jarvis/spn.py": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8",
+    "new/jarvis/spn_audio_preference.py": "09fda7444165adb9f3b59456140976c01971e769ab882a3b03dd2478a99e563d",
+    "new/jarvis/spn_direct_episode.py": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd",
     "new/jarvis/storage/__init__.py": "76938cc7f1e7d0643f56626bd90c6cab7019e47b326f16c6d84a929e54c1f573",
     "new/jarvis/storage/database.py": "d478096002710e52fd2dc03023cdd33709f7e0cd2a1f1df6b6b7ea4bbb6d81ef",
     "new/jarvis/sysmon.py": "aac1dc83dae0c97d11c45d3cc462fdbcaf428f16a8efb71889140738c464c03c",
-    "new/jarvis/task_cancel.py": "a02ba2ff7735c60bbd11bad1faeb8bea8ae99875c9cd09a03b4c53cc33d3cf3f",
-    "new/jarvis/task_context.py": "f1ff49387fd6b5cee2319d390091b185d933ded742a9f2b6637d066404e33cc4",
+    "new/jarvis/task_cancel.py": "9eb0ca7775a47177799e18b557470c9e953c7df4e50ccbf87d0550529f9a218e",
+    "new/jarvis/task_context.py": "eb922a531f4dc6ec1b9081461a73cd68e04d276a76a9444ec6c5f4e5e7d294ff",
     "new/jarvis/task_memory_history.py": "a75131378151f978aab25f71b64a22f01823c79c56479cb278da541a42b9688c",
     "new/jarvis/text_tools.py": "1be35f5e6f68de5b3bf7ef0c26ad32a18d7bf6d9bab69699e8b08e0f17f8ff0c",
     "new/jarvis/textnorm.py": "6e27d523f3fddf2d229605b524fd2a8656733c20044690fccfab46ed0490b577",
@@ -450,12 +1513,12 @@
     "new/jarvis/window_intent.py": "645544d9cf6445cf67398fc7792035488fd9a4c7aeb250f6d85b5456a843189d",
     "new/jarvis/windows_publisher.py": "af9dbcb34f4748b64a361663de2c05ac4efe36546bc27b5d5784588aa63d3b15",
     "new/jarvis/workflows.py": "64de36dfe67807438675cdab09de4fdddf09df435b0aa49d7b1c503799ac5ef3",
-    "new/jarvis/youtube.py": "dc89cacff0123ad2bca21dea7001a3bf70433065edc01fab2751ab68a334efa4",
+    "new/jarvis/youtube.py": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157",
     "new/jarvis/youtube_followup.py": "c40f331783b3c0cc15b03f13b9567af1b503ee9bce620baf6a5a7b74961879ad",
-    "new/jarvis/youtube_result_intent.py": "9097e06e4c1ae41b3309d445e7e8484fa56d5996a608b22cdcc2ee137e78112c",
-    "new/jarvis/youtube_search_intent.py": "f34c2721858d27b0ff69e3b5dc5ab8763bed474725b009d285e2d5f044896818",
-    "new/jarvis/youtube_sequence.py": "a0f92b82e2bb8523ace4d0bdfda3801bb769a669cda1a65a975623fa65a802f0",
-    "new/main.py": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891",
+    "new/jarvis/youtube_result_intent.py": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8",
+    "new/jarvis/youtube_search_intent.py": "3c61da6e47771b9319b97209a1a39098b2d33e0161ce0571b6d0f0acbd1f757a",
+    "new/jarvis/youtube_sequence.py": "14171276197afb57c7268459632721466c4fca9f87ffc10a30fa178503012651",
+    "new/main.py": "ee3d21b27d41f569869e17d29daa1397723b849aa92423e782da09b0b00e39c4",
     "new/requirements.txt": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70",
     "requirements-dev.txt": "9a5a3352131e90962cb39f30d13db29f07e7e6b90f1a0bf78d2f9e9ca3a0cfd8",
     "scripts/check_source.py": "ffbd5db65fb06e7e983ce1b5d715cd2cac0ab2be890237ecdee246d4c1d11d1b",

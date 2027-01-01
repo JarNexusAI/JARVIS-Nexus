@@ -1,9 +1,38 @@
 """Direct typed player adapter. Explicit opt-in only; no native input fallback."""
 from __future__ import annotations
 import math,re,time,threading
+from dataclasses import dataclass,field
 from jarvis import browser_bridge, browser_extension_adapter as adapter
 
 class MediaUnavailable(RuntimeError):pass
+
+@dataclass(frozen=True,slots=True)
+class MediaReceipt:
+    """Process-only attested result; no browser URL or peer in UI/log repr."""
+    operation:str
+    audio_label:str|None
+    playing:bool
+    provider:str|None
+    document_id:str=field(repr=False)
+    identity:tuple=field(repr=False)
+    peer:object=field(repr=False,compare=False)
+    generation:int=field(repr=False)
+    issued_at:float=field(repr=False,compare=False)
+
+_receipt_lock=threading.Lock()
+_receipt_epoch=object()
+_pending_receipt=None
+
+def _take_receipt():
+    global _receipt_epoch,_pending_receipt
+    with _receipt_lock:
+        previous=_pending_receipt
+        _pending_receipt=None
+        _receipt_epoch=object()
+        return previous,_receipt_epoch
+
+def _target_identity(identity):
+    return (identity["windowId"],identity["tabId"],identity["expectedUrl"])
 
 def enabled():
     return adapter.enabled()
@@ -98,7 +127,11 @@ def _result(raw,identity,document_id=None,*,allow_embedded_start=False):
     if status=="unavailable":
         _stop("Не удалось однозначно подтвердить готовый видеоплеер. Дождитесь загрузки нужной серии, проверьте Play и доступ к встроенному плееру.")
     if status!="ok":_stop(_UNKNOWN)
-    return doc,_validated_state(raw.get("state"))
+    state=_validated_state(raw.get("state"))
+    if "providerKind" in state:
+        pos=browser_bridge.spn_page_identity(identity.get("expectedUrl"))
+        if state["providerKind"]!="cdnvideohub" or not pos or not pos[0]:_stop(_UNKNOWN)
+    return doc,state
 
 def _request(identity,action,document_id=None,value=None,*,before_send=None,cancelled=None,allow_embedded_start=False):
     if not enabled() or not browser_bridge.connected():
@@ -158,6 +191,9 @@ def probe(tab,*,allow_embedded_start=False):
 def control(tab,action,*,cancel_check=None,cancel_events=()):
     """Bind probe and one typed action to one authenticated peer and admission."""
     from . import task_cancel
+    # Any ordinary intervening media command invalidates an unused preferred
+    # audio follow-up receipt. Existing public result contract is unchanged.
+    _take_receipt()
     generation=task_cancel.generation()
     def initially_stopped():
         return (not task_cancel.admitted() or not task_cancel.current(generation)
@@ -171,7 +207,55 @@ def control(tab,action,*,cancel_check=None,cancel_events=()):
         if stopped():_stop("Подключение или команда изменились. Управление не отправлено.")
         return _control_bound(tab,action,cancel_check=stopped,cancel_events=cancel_events)
 
-def _control_bound(tab,action,*,cancel_check=None,cancel_events=()):
+def control_with_receipt(tab,action,*,required=None,cancel_check,cancel_events=()):
+    """Explicit host-owned SPN start/audio result with one-use follow-up pin.
+
+    No generic media, model or text is accepted as authority. The optional
+    receipt can only be consumed once for audio after a confirmed play on
+    the exact active episode, authenticated peer and provider document.
+    """
+    global _pending_receipt
+    from . import task_cancel
+    previous,epoch=_take_receipt()
+    generation=task_cancel.generation()
+    is_start=type(action) is str and action in ("play","start")
+    is_audio=(type(action) is tuple and len(action)==2 and action[0]=="audio-track" and type(action[1]) is str)
+    if not (is_start or is_audio) or not callable(cancel_check) or not task_cancel.owned(generation):
+        _stop(_UNKNOWN)
+    if required is not None and (required is not previous or type(required) is not MediaReceipt or not is_audio
+                                or required.operation!="play" or not required.playing or required.provider!="cdnvideohub" or required.generation!=generation
+                                or time.monotonic()-required.issued_at>15):
+        _stop(_STALE)
+    with browser_bridge.bound_peer():
+        peer=browser_bridge.observation_epoch()
+        def stopped():
+            return (_receipt_epoch is not epoch or not task_cancel.owned(generation) or peer is None or not enabled()
+                    or browser_bridge.observation_epoch()!=peer or bool(cancel_check()))
+        if stopped():_stop(_UNKNOWN)
+        identity=adapter.pin(tab);target=_target_identity(identity)
+        pos=browser_bridge.spn_page_identity(identity["expectedUrl"])
+        if not pos or not pos[0] or tab.get("active") is not True:_stop(_STALE)
+        if required is not None and (required.peer!=peer or required.identity!=target):_stop(_STALE)
+        captured=[]
+        def observe(pinned,doc,op,after):
+            if stopped() or _target_identity(pinned)!=target or type(doc) is not str or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}",doc):return
+            provider="cdnvideohub" if after.get("providerKind")=="cdnvideohub" else None
+            if op=="audioTrack" and provider!="cdnvideohub":return
+            label=after["audioSelection"]["label"] if op=="audioTrack" else None
+            captured.append(MediaReceipt(op,label,after["paused"] is False and after["ended"] is False,provider,doc,target,peer,generation,time.monotonic()))
+        result=_control_bound(tab,action,cancel_check=stopped,cancel_events=cancel_events,
+                              _required_document=required.document_id if required is not None else None,
+                              _required_target=target,_required_provider="cdnvideohub" if is_audio else None,_observe=observe)
+        if stopped() or len(captured)!=1:_stop(_UNKNOWN)
+        receipt=captured[0]
+        if required is not None and receipt.document_id!=required.document_id:_stop(_STALE)
+        with _receipt_lock:
+            if _receipt_epoch is not epoch:_stop(_UNKNOWN)
+            if receipt.operation=="play":_pending_receipt=receipt
+        return result,receipt
+
+
+def _control_bound(tab,action,*,cancel_check=None,cancel_events=(),_required_document=None,_required_target=None,_required_provider=None,_observe=None):
     """Translate one existing SPN/native semantic action into typed DOM command.
     Probe is read-only; each requested mutation is attempted at most once.
     Caller may convert MediaUnavailable to apps.Problem; no raw-input fallback.
@@ -181,6 +265,11 @@ def _control_bound(tab,action,*,cancel_check=None,cancel_events=()):
     if cancel_check is not None and cancel_check():_stop("Команда плееру отменена до отправки.")
     can_start=action in ("play","start") and callable(cancel_check)
     identity,doc,state=probe(tab,allow_embedded_start=True) if can_start else probe(tab)
+    from . import action_links
+    if not action_links.matches(identity,doc):_stop(_UNKNOWN)
+    if _required_target is not None and _target_identity(identity)!=_required_target:_stop(_STALE)
+    if _required_document is not None and doc!=_required_document:_stop(_STALE)
+    if _required_provider is not None and (state or {}).get("providerKind")!=_required_provider:_stop(_STALE)
     if state is None and not can_start:_stop(_UNKNOWN)
     value=None
     if type(action) is int:
@@ -230,12 +319,32 @@ def _control_bound(tab,action,*,cancel_check=None,cancel_events=()):
     if op in ("seek","restart") and (state.get("currentTime") is None or state.get("duration") is None or state["duration"]<=0):
         _stop("Плеер не подтвердил длительность видео. Перемотку не отправляю.")
     if cancel_check is not None and cancel_check():_stop("Команда плееру отменена до отправки.")
+    center=(state or {}).get("startPhase")
+    if can_start and center in ("center-watch","center-video"):
+        pos=browser_bridge.spn_page_identity(identity.get("expectedUrl"))
+        if not pos or not pos[0] or state.get("paused") is not True or state.get("ended") is not False:_stop(_UNKNOWN)
+        _,centered=_request_guarded(identity,"playCenter",doc,cancel_check=cancel_check,cancel_events=cancel_events)
+        if cancel_check():_stop(_UNKNOWN)
+        phase=centered.get("startPhase")
+        if phase=="clicked-playing" and centered.get("paused") is False and centered.get("ended") is False:
+            action_links.observed(identity,doc,"play")
+            if _observe is not None:_observe(identity,doc,"play",centered)
+            return ("Воспроизведение подтверждено. Полный экран можно включить отдельно." if action=="start" else True)
+        if phase!="clicked-paused" or centered.get("paused") is not True or centered.get("ended") is not False:_stop(_UNKNOWN)
+        state=centered
+        if cancel_check():_stop(_UNKNOWN)
     before_mutation=time.monotonic()
     if cancel_check is None:
         _,after=_request(identity,op,doc,value)
     else:
         _,after=_request_guarded(identity,op,doc,value,cancel_check=cancel_check,cancel_events=cancel_events)
     if cancel_check is not None and cancel_check():_stop("Команда остановлена. Действие могло быть отправлено; результат не подтверждаю. Проверьте плеер.")
+    if after.get("startPhase")=="clicked-paused":
+        # Existing no-video Watch click revealed a fresh paused transport.
+        pos=browser_bridge.spn_page_identity(identity.get("expectedUrl"))
+        if not can_start or state is not None or not pos or not pos[0] or after.get("paused") is not True or after.get("ended") is not False or cancel_check():_stop(_UNKNOWN)
+        _,after=_request_guarded(identity,"play",doc,cancel_check=cancel_check,cancel_events=cancel_events)
+        if cancel_check() or after.get("startPhase") is not None:_stop(_UNKNOWN)
     elapsed=max(0,time.monotonic()-before_mutation)
     # The endpoint confirms direct DOM state after mutation, and we also
     # verify absolute values/boolean states here before claiming success.
@@ -280,6 +389,8 @@ def _control_bound(tab,action,*,cancel_check=None,cancel_events=()):
             ok=directional and target-1.5<=actual<=min(duration,target+natural+1.5)
     if cancel_check is not None and cancel_check():_stop("Команда остановлена; результат не подтверждаю. Проверьте плеер.")
     if not ok:_stop("Результат не подтверждён. Проверьте текущее состояние плеера перед повтором.")
+    action_links.observed(identity,doc,op)
+    if _observe is not None and op in ("play","audioTrack"):_observe(identity,doc,op,after)
     if op=="audioTrack":
         if after["audioSelection"]["mode"]=="menu":
             return "Выбор озвучки в меню плеера подтверждён."

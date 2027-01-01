@@ -1081,16 +1081,19 @@ class SmartDialog(LocalDialog):
             except Exception:
                 return False
         if not live():return
+        def publish_bubble(*,background_only=False):
+            if restricted or not live():return
+            bubble=getattr(self.ui,"show_reply_bubble",None)
+            if callable(bubble):
+                try:bubble(text,guard=live,generation=generation,
+                            external=type(text) is _ApprovedResponse,external_notice=True,
+                            ordinary_external=True,background_only=background_only)
+                except Exception:pass
         def finish(missing):
             with self._state_lock:
                 if not live():return
                 self.speaking=False
-                if missing and not restricted:
-                    bubble=getattr(self.ui,"show_reply_bubble",None)
-                    if callable(bubble):
-                        try:bubble(text,guard=live,generation=generation,
-                                   external=type(text) is _ApprovedResponse,external_notice=True)
-                        except Exception:pass
+                if missing:publish_bubble()
                 if follow and spoken and self.duration and not self.ui.off:
                     self.follow=time.monotonic()+self.duration
                 if self.pending:self.deadline=time.monotonic()+60
@@ -1108,6 +1111,9 @@ class SmartDialog(LocalDialog):
         if ready is None:
             finish(True)
             return
+        # Ready audio and the background transcript are complementary.
+        # In the full main window the existing ready-clip-only behavior remains.
+        publish_bubble(background_only=True)
         self.speaking=True
         self.timer.start(140)
         def worker():

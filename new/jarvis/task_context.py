@@ -128,7 +128,7 @@ NEXT = {"\u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u0435", "\u0441\u043b\
 PREVIOUS = {"\u0432\u0435\u0440\u043d\u0438 \u043f\u0440\u0435\u0434\u044b\u0434\u0443\u0449\u0443\u044e", "\u0432\u0435\u0440\u043d\u0438 \u043f\u0440\u0435\u0434\u044b\u0434\u0443\u0449\u0435\u0435", "\u0432\u0435\u0440\u043d\u0438 \u043f\u0440\u0435\u0434\u044b\u0434\u0443\u0449\u0438\u0439"}
 PAUSE = {"поставь на паузу", "пауза", "поставь видео на паузу"}
 REPORT = {"что мы делали", "что уже сделано", "что уже сделал", "что мы сделали", "что ты сделал", "покажи текущую задачу", "что осталось по плану"}
-LABELS = {"window":"окно", "read":"справка", "search":"поиск YouTube", "video":"видео YouTube",
+LABELS = {"track":"озвучка сериала","exitFullscreen":"выход из полного экрана","series":"плеер сериала", "fullscreen":"полный экран", "window":"окно", "read":"справка", "search":"поиск YouTube", "video":"видео YouTube",
           "pause":"пауза видео", "play":"воспроизведение", "volume":"громкость",
           "restore":"возврат громкости", "plan":"план", "other":"команда", "reference":"ссылка"}
 
@@ -142,10 +142,18 @@ class Session:
         self.generation = 0
         self.results = deque(maxlen=8)
         self.blocked = False
+        self.link_lost = False
+        self._revision=threading.Event()
         self.sequence = Sequence(clock)
         self._clear()
 
+    def _changed(self):
+        self._revision.set()
+        self._revision=threading.Event()
+        if getattr(self,"player",None) is not None:self.link_lost=True
+
     def _clear(self):
+        self._changed()
         self.sequence.clear()
         self.stopped_results = ()
         self.results.clear()
@@ -154,6 +162,7 @@ class Session:
         self.status = "unknown"
         self.player = self.peer = None
         self.player_until = 0
+        self.ordinal = None
         self.paused = False
         self._plan_active = False
 
@@ -164,6 +173,7 @@ class Session:
             self.generation += 1
             self._clear()
         elif self.player and now >= self.player_until:
+            self._changed()
             self.player = self.peer = None
             self.paused = False
 
@@ -211,6 +221,7 @@ class Session:
         with self.lock:
             if not task_cancel.admitted():return False
             self._expire()
+            self._changed()
             self.generation+=1
             self.stopped_results=()
             self.player=self.peer=None
@@ -233,9 +244,12 @@ class Session:
             self.sequence.begin(value,reference,task_cancel.generation())
             self._plan_active=False
             self.stopped_results = ()
+            if not reference:self.ordinal=None
+            self._changed()
             self.generation += 1
             if "сверхъестествен" in value or "сериал" in value:
                 self.blocked = False
+                self.link_lost = False
                 self.player = self.peer = None
             elif not reference:
                 # An unrelated admitted command cannot retain the authority to
@@ -271,6 +285,7 @@ class Session:
             self.last, self.status = kind, "confirmed"
             self.results.append(kind)
             if kind == "search":
+                self.link_lost=True
                 self.player = self.peer = None
                 self.blocked = True
             persist=self is session and not self._plan_active
@@ -281,6 +296,52 @@ class Session:
         with self.lock:
             if stopped() or not self.valid(token):return False
             return self.sequence.searched(tab,query,peer,task_cancel.generation())
+
+    def probe_selection(self,selected,token,peer,check):
+        """Never grant control from a URL, navigation acknowledgement or transcript."""
+        from .core.assistant_media_plan import MediaSession
+        def revoked():
+            check()
+            return not self.valid(token) or not task_cancel.owned(token[1]) or peer is None
+        try:
+            if revoked():return None
+            live=MediaSession((SimpleNamespace(op="media_pause",arg="youtube"),))
+            live._backend()
+            if not live.adapter.enabled():return None
+            target=live._tab_target(selected)
+            state,error=live._probe(target,revoked)
+            if not error and state and not revoked():return live
+        except Exception:
+            pass
+        return None
+
+    def publish_selection(self,live,token,peer,check,index):
+        """Second pinned read after attestation. Never refresh a replaced selection."""
+        from . import browser_bridge as bridge
+        def revoked():
+            return (not self.valid(token) or not task_cancel.owned(token[1]) or peer is None
+                    or bridge.observation_epoch()!=peer or not live.adapter.enabled())
+        try:
+            check()
+            target=live.target
+            if revoked() or target.site!="youtube" or not target.document_id:return False
+            state,error=live._probe(target,revoked)
+            check()
+            if error or not state or live.target!=target or revoked():return False
+            if not self.confirmed("video",expected=token,stopped=revoked):return False
+            check()
+            with self.lock:
+                if revoked() or self.player is not None:return False
+                self.player,self.peer=live,peer
+                self.link_lost=False
+                self.player_until=self.until
+                self.paused=False
+                self.blocked=True
+                self.ordinal=index if type(index) is int and 1<=index<=10 else None
+                self.sequence.selected(target,peer,task_cancel.generation())
+                return True
+        except Exception:
+            return False
 
     def bind_video(self, selected, stopped):
         """Keep only an exact, allowlisted watch URL and pinned document in RAM."""
@@ -308,42 +369,90 @@ class Session:
                 with self.lock:
                     if revoked():return
                     self.player, self.peer = live, peer
+                    self.link_lost=False
                     self.player_until = self.until
+                    self.ordinal = None
                     self.paused = False
                     self.sequence.selected(target,peer,task_cancel.generation())
         except Exception:
             # Missing document proof never upgrades a navigation into playback.
             return
 
-    def _media(self, op):
+    def _media(self,op,*,expected=None,stopped=lambda:False,track=None):
         from . import browser_bridge as bridge
-        stale = Outcome(False, "Вкладка или плеер не подтверждены. Выберите нужное видео явно.")
+        stale=Outcome(False,"Вкладка или плеер не подтверждены. Выберите нужное видео явно.")
+        reads=("recall","inspect","next","previous")
+        if op not in (*reads,"pause","play","fullscreen","exitFullscreen","track"):return stale
         with self.lock:
             self._expire()
-            live, peer, token = self.player, self.peer, self.ticket()
-            if live is None or op == "play" and not self.paused:return stale
-            self.player = self.peer = None  # consume before any I/O
-            deadline = self.player_until
+            live,peer,token=self.player,self.peer,self.ticket()
+            if (expected is not None and token!=expected or stopped() or live is None or peer is None
+                    or op=="play" and expected is None and not self.paused):return stale
+            target,position,revision=live.target,self.ordinal,self._revision
+            self.player=self.peer=None  # consume before any I/O
+            self.link_lost=True
+            deadline=self.player_until
         def revoked():
-            return not self.valid(token) or self.clock() >= deadline or bridge.observation_epoch() != peer
+            return (revision.is_set() or stopped() or not self.valid(token) or self.clock()>=deadline
+                    or getattr(live,"_generation",token[1])!=token[1]
+                    or bridge.observation_epoch()!=peer or not live.adapter.enabled())
         try:
             with bridge.bound_peer():
-                if revoked() or live._tab_target(live.adapter.current()).identity != live.target.identity:return stale
-                if op == "recall":
-                    state, error = live._probe(live.target, revoked)
-                    if error or not state:return stale
-                elif live.execute(SimpleNamespace(op="media_"+op,arg="youtube"), revoked) is not True:
-                    return Outcome(False, "Результат управления видео не подтверждён. Повторной команды не отправлял.")
-                if revoked():return stale
-                if op != "recall" and not self.confirmed(op,expected=token,stopped=revoked):return stale
+                if (revoked() or live._tab_target(live.adapter.current()).identity!=target.identity
+                        or not target.document_id or revoked()):return stale
+                if op in reads:
+                    state,error=live._probe(target,revoked)
+                    if error or not state or revoked() or live.target!=target:return stale
+                    if target.site=="spn":
+                        season,number=target.episode
+                        msg=f"В активной вкладке подтверждён плеер сериала, сезон {season}, серия {number}."
+                    else:
+                        msg="Это видео уже открыто в активной вкладке."
+                        if position is not None:msg+=f" В поиске YouTube вы выбрали результат №{position}."
+                    if op in ("next","previous"):
+                        if target.site=="spn":
+                            msg+=" Для перехода скажите «следующий эпизод»." if op=="next" else " Для перехода скажите «предыдущий эпизод»."
+                        else:
+                            msg+=" Очередь не подтверждена. Повторите поиск и назовите номер нужного ролика."
+                        msg+=" Ничего не переключал."
+                elif op in ("track","exitFullscreen"):
+                    from . import action_links
+                    if op=="track" and (target.site!="spn" or not track):return stale
+                    tab=dict(extension=True,active=True,windowId=target.window_id,tabId=target.tab_id,url=target.url)
+                    local=threading.Event()
+                    request=("audio-track",track) if op=="track" else "fullscreen_off"
+                    with task_cancel.bind(local,token[1]),action_links.require_target(target):
+                        if revoked():return stale
+                        try:applied=live.media.control(tab,request,cancel_check=revoked,cancel_events=(revision,local))
+                        except live.media.MediaUnavailable as problem:
+                            return Outcome(False,str(problem))
+                    if revoked():return stale
+                    if op=="track" and isinstance(applied,str) and applied:msg=applied
+                    elif op=="exitFullscreen" and applied is True:msg="Выход из полного экрана плеера подтверждён."
+                    else:return stale
+                else:
+                    local=threading.Event()
+                    with task_cancel.bind(local,token[1]):
+                        if revoked():return stale
+                        applied=live.execute(SimpleNamespace(op="media_"+op,arg=target.site),revoked,
+                                             cancel_events=(revision,local))
+                    if applied is not True or revoked() or live.target!=target:
+                        msg="Результат управления видео не подтверждён. Повторной команды не отправлял."
+                        if op=="fullscreen":msg+=" Если браузер требует нажатия, используйте кнопку самого плеера."
+                        return Outcome(False,msg)
+                    if op!="fullscreen" and not self.confirmed(op,expected=token,stopped=revoked):return stale
+                    msg={"pause":"Пауза подтверждена.","play":"Воспроизведение подтверждено.",
+                         "fullscreen":"Полноэкранный режим плеера подтверждён."}[op]
                 with self.lock:
-                    if not self.valid(token) or self.clock() >= deadline:return stale
-                    # Recall is a read, not a fresh mutation or permission.
-                    self.player, self.peer = live, peer
-                    if op != "recall":self.paused = op == "pause"
-                    self.player_until = self.until if op!="recall" else deadline
-                return Outcome(True, {"pause":"Пауза подтверждена.", "play":"Воспроизведение подтверждено.",
-                                      "recall":"Это видео уже открыто в активной вкладке."}[op])
+                    if revoked() or self.player is not None:return stale
+                    self.player,self.peer=live,peer
+                    self.link_lost=False
+                    if op in ("play","pause"):self.paused=op=="pause"
+                    elif op in ("fullscreen","exitFullscreen","track"):
+                        self.results.append(op)
+                        self.status,self.last="confirmed",op
+                    self.player_until=deadline  # never turn a read or mutation into an indefinite lease
+                return Outcome(op not in ("next","previous"),msg)
         except Exception:
             return stale
         finally:
@@ -404,6 +513,7 @@ class Session:
                 with self.lock:
                     if revoked() or self.player is not live or self.peer!=peer:return stale
                     self.player=self.peer=None
+                    self.link_lost=True
                     consumed=True
                 tab=live.adapter.current()
                 if revoked() or live._tab_target(tab).identity!=target.identity:return stale
@@ -422,6 +532,7 @@ class Session:
                     if return_previous and (previous_pair!=(self.sequence.scope,self.sequence.first,self.sequence.last,self.sequence.deadline)
                                             or _media_volume_pin(live.target)!=pin):return stale
                     self.player,self.peer=live,peer
+                    self.link_lost=False
                     self.paused=paused
                     self.player_until=remain_until
                     if volume:

@@ -48,13 +48,15 @@ _CONTEXT_TITLE=re.compile(r'(?:видео|ролик)\s+(?:(?:с|под)\s+на�
 _SITE_HEAD=re.compile(r"(?:в|на)\s+(?:ютубе?|youtube)\s+(.+)",re.I)
 _SITE_RESULT=re.compile(r"\b(?:видео|ролик|номер)\b|№",re.I)
 
-_DEICTIC_OPEN=re.compile(r"открой\s+(?:мне\s+)?там\s+("+_ORD_TOKEN+r")\s+(видео|ролик)[.!?]?",re.I)
+_DEICTIC_OPEN=re.compile(r"открой\s+(?:мне\s+)?там\s+("+_ORD_TOKEN+r")(?:\s+(видео|ролик))?[.!?]?",re.I)
 def deictic_index(raw):
     """An explicit action + deictic marker + ordinal, never a count/title."""
     if type(raw) is not str or not 1<=len(raw)<=128 or re.search(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]",raw):return None
     m=_DEICTIC_OPEN.fullmatch(raw.strip())
     if not m:return None
     word=m[1].casefold()
+    if not m[2] and not re.fullmatch(r"(?:перв|втор|четверт|четвёрт|пят|шест|седьм|восьм|девят|десят)(?:ое|ый|ой)|трет(?:ье|ий)|(?:[1-9]|10)-[ей]",word):
+        return None
     # Cardinals (including bare digits) do not identify an ordinal.
     if word.isdecimal() or word in ("один","одно","одна","раз","два","две","три","четыре","пять","шесть","семь","восемь","девять","десять"):return None
     index=_ordinal(word)

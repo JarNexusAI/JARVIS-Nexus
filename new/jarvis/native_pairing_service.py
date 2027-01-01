@@ -18,7 +18,8 @@ HOST_SHA='b4a029d2466544a0de972d12be51e2f0d8b172f9d874cbade7d2ca6389c6e87d'
 LEGACY_HOST_SHA='37bdaa9a8bfe8c6e54dc87343b253e7e366394819aa03d793c53e9c8a06f7f4f'
 ROOT=Path(__file__).resolve().parent/'native_browser_helpers'
 REGISTRY={'chrome':r'Software\Google\Chrome\NativeMessagingHosts\\'+HOST,
-          'edge':r'Software\Microsoft\Edge\NativeMessagingHosts\\'+HOST}
+          'edge':r'Software\Microsoft\Edge\NativeMessagingHosts\\'+HOST,
+          'opera_gx':r'Software\Google\Chrome\NativeMessagingHosts\\'+HOST}
 class NativeUnavailable(RuntimeError):
  def __init__(self,code='unavailable'):super().__init__(code if code in ('unavailable','registry_conflict','file_conflict','consent','revoke_unconfirmed','not_registered') else 'unavailable')
 def plain(p):

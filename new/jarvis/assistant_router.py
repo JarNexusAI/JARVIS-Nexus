@@ -61,7 +61,9 @@ def route(text,mode,*,reserved,continuing=False):
     if preference_model.request(text) is not None:return "memory"
     if mode not in ("auto","dialog"):return "core"
     if preference_model.request(text,general=True) is not None:return "memory"
-    from . import task_context,volume_restore
+    from . import task_context,volume_restore,action_links
+    from . import automatic_memory
+    if action_links.intent(text,task_context.session) or automatic_memory.audio_request(text):return "core"
     if task_context.session.intent(text) or volume_restore.is_request(text) or clean in volume_restore.RELATIVE:return "core"
     if TRAILER.fullmatch(clean) or PRONOUN.fullmatch(clean):return "reference"
     if clean in MEDIA_CORE or clean in ("на весь экран","выйди из полного экрана") or clean in CHAT_CLIENT_CORE:return "core"

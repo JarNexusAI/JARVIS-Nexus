@@ -27,12 +27,43 @@ QUESTIONS.update({
     "какой браузер я предпочитаю":"браузер","какой мой основной браузер":"браузер",
     "какая тема мне нравится":"оформление","какое оформление я предпочитаю":"оформление",
     "какая моя цель":"цель","с каким проектом я работаю":"рабочий проект"})
+_DUB_KEY="озвучка сериала"
+_DUB_QUESTIONS=("какую озвучку я предпочитаю","какая моя любимая озвучка","какая озвучка мне нравится")
+QUESTIONS.update(dict.fromkeys(_DUB_QUESTIONS,_DUB_KEY))
+_DUB_NAMES={"кравец":"Кравец","lostfilm":"LostFilm","лостфильм":"LostFilm",
+            "лост фильм":"LostFilm","кубик в кубе":"Кубик в Кубе"}
+_DUB=re.compile(r"(?:я предпочитаю озвучку|мне нравится озвучка|моя любимая озвучка(?: [—-])?|я обычно смотрю сериалы в озвучке) ([а-яa-z ]{3,24})")
+
+def audio_request(raw):
+    if type(raw) is not str or not 5<=len(raw)<=96:return None
+    if not re.fullmatch(r"[а-яА-ЯёЁa-zA-Z —-]+[.!?]?",raw.strip(" ")):return None
+    value=" ".join(raw.casefold().replace("ё","е").strip(" .!?").split())
+    if value in _DUB_QUESTIONS:return ("read",_DUB_KEY)
+    if raw.rstrip(" ").endswith("?"):return None
+    match=_DUB.fullmatch(value)
+    if match and match[1] in _DUB_NAMES:
+        return ("write",("предпочтение",_DUB_KEY,_DUB_NAMES[match[1]]))
+
+def audio_answer(request,stamp,stopped):
+    if stamp!=ticket() or stopped():return ""
+    try:
+        if request[0]=="write":
+            result=mem.run("auto-write",(stamp,(request[1],)),stamp[1])
+            if result in ("",mem.OFF):return "Предпочтение не записано. Проверьте, включена ли автоматическая память."
+        else:
+            result=mem.run("что помнишь",_DUB_KEY,stamp[1])
+            if not result or result in (mem.OFF,"Подходящих заметок нет."):return "Сохранённая озвучка не найдена или память выключена."
+        if stopped() or stamp!=ticket() or result==mem.STOP:return ""
+        if result!=mem.ERROR:return result+" Наличие дорожки в плеере не проверял. Озвучку не переключал."
+    except Exception:pass
+    return "Не удалось проверить запись об озвучке. Повторной записи не делал."
+
 def query(v):
     if v in QUESTIONS:return QUESTIONS[v]
     if memory_projects.selector(v):return v
 
 def private(text):
-    return bool(batch(text) or (isinstance(text,str) and len(text)<=180 and query(mem.clean(text))))
+    return bool(audio_request(text) or batch(text) or (isinstance(text,str) and len(text)<=180 and query(mem.clean(text))))
 
 def filtered(text,prefs):
     items=batch(text)
