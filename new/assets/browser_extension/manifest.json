@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JARVIS • Браузер",
-  "version": "1.0.18",
+  "version": "1.0.22",
   "minimum_chrome_version": "120",
   "description": "Подключение выбранного окна Edge / Chrome к локальному JARVIS по одноразовому коду.",
   "permissions": [
@@ -47,7 +47,8 @@
     "https://vk.com/*",
     "https://vkvideo.ru/*",
     "https://www.vkvideo.ru/*",
-    "https://player.cdnvideohub.com/*"
+    "https://player.cdnvideohub.com/*",
+    "https://plplayer.online/*"
   ],
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqy1RubKTIBpxggoxiSalH4NEpUbcFUWkdUdbNBXDN1AJWHvCvvlFuKH/kWPTXLQVyLRzOvDybWCziIIbhFcyC14LW3c0G+2JOg72T+tCQVx2UIVaV00JO8+EXYdbt+Qj+VDn957H1Nsy2Z+sCKn31s0fVC3txpuHs3TTDG+u+we05Z+oKUEhB4K31Y87jasljJsSf84Q8Zjcva/lfIVcsrNYc/bMhAUym+lYUbyP74b5Smav+E08GGUZVhqOvdjVGEg1JWisLp0tWei9WeXZESbhcztdRf1MYsdhGACkdzXWf+fG300DiLNXXMnITeUxhO6glwDr/AiOLk/iti+g1QIDAQAB"
 }

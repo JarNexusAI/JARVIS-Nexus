@@ -2,7 +2,7 @@
  * downloads, media bytes or challenge automation. */
 (function(root){
 'use strict';
-const ACTIONS=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu','playCenter']);
+const ACTIONS=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu','playCenter','resumeProbe','resumeSaved']);
 const COUNTS=[22,22,16,22,22,22,23,23,23,23,23,23,23,20,20];
 function safeURL(raw){
  if(typeof raw!=='string'||!/^https:\/\/[^/?#@]+(?:[/?#]|$)/i.test(raw))return null;
@@ -42,7 +42,10 @@ function organicVideoId(raw,base){
   const id=u.searchParams.get('v');return typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
  }catch(_){return null;}
 }
-const CDN='player.cdnvideohub.com';
+const CDN='player.cdnvideohub.com', LOSTFILM='plplayer.online';
+// No guessed path or extracted stream. The worker must attest this exact
+// current visible selected iframe URL and its committed direct child document.
+function lostfilmFrame(raw){const u=safeURL(raw);return !!u&&u.hostname===LOSTFILM&&raw.length<=2048&&!/[\u0000-\u0020\u007f\\]/.test(raw)&&!u.hash;}
 function cdnFrame(u,raw){
  // Only the observed series route shape. No query decoding or source extraction.
  return u.hostname===CDN&&/^https:\/\/player\.cdnvideohub\.com(?::443)?\/s2\/[a-z]\d\.\d{2}\.\d{3}\/[a-z]{5}\/$/.test(raw.split(/[?#]/,1)[0])&&!u.hash;
@@ -51,11 +54,11 @@ function provider(raw){
  // Validate the provider before checking the explicit grant.
  // No frame access is granted by this URL predicate.
 
- const u=safeURL(raw);return !!u&&(cdnFrame(u,raw)||(['vk.com','vkvideo.ru','www.vkvideo.ru'].includes(u.hostname)&&u.pathname==='/video_ext.php'));
+ const u=safeURL(raw);return !!u&&(cdnFrame(u,raw)||lostfilmFrame(raw)||(['vk.com','vkvideo.ru','www.vkvideo.ru'].includes(u.hostname)&&u.pathname==='/video_ext.php'));
 }
 function kindFor(url,topEpisodeUrl,referrer,isTop,providerPermitted,providerParentVerified=false){
  if(isTop)return youtube(url)?'youtube':episode(url)?'series':null;
- if(!providerPermitted||!provider(url)||!episode(topEpisodeUrl))return null;
+ if(!providerPermitted||!provider(url)||!episode(topEpisodeUrl)||lostfilmFrame(url)&&providerParentVerified!==true)return null;
  const top=safeURL(topEpisodeUrl),ref=safeURL(referrer);
  // Empty referrer is legal with Referrer-Policy: no-referrer, but only
  // a paired worker that independently proved the exact visible direct
@@ -115,8 +118,108 @@ function createPlayer(env){
  const delay=env.delay||((ms)=>new Promise(resolve=>setTimeout(resolve,ms)));
  const key=env.documentKey;
  const now=env.now||(()=>Date.now());
+ // Scope closed/open shadow traversal ONLY to the selected, already
+ // authorized canonical CDN child and the observed VK player anchor.
+ // We do not enumerate arbitrary shadow hosts or use debugger/page injection.
+ let playerShadow=null;
+ function refreshPlayerShadow(kind){
+  playerShadow=null;
+  if(kind!=='series-frame'||env.isTop||!cdnFrame(safeURL(loc.href),loc.href))return;
+  try{
+   const anchors=[...doc.querySelectorAll('#vk-player-root')];
+   if(!anchors.length)return;
+   if(anchors.length!==1||!doc.contains(anchors[0])){playerShadow={invalid:true};return;}
+   const anchor=anchors[0],roots=[],seen=new Set(),pending=[anchor],selectors='.root-container,.shadow-root-container,.vk-vp-root';
+   const known=n=>n===anchor||n.classList?.contains('root-container')||n.classList?.contains('shadow-root-container')||n.classList?.contains('vk-vp-root');
+   let unavailable=false;
+   const queue=(surface)=>{
+    const nodes=[...surface.querySelectorAll(selectors)];
+    if(nodes.length>12)throw Error('shadow host limit');
+    for(const n of nodes)if(known(n)&&!seen.has(n)&&!pending.includes(n))pending.push(n);
+    if(pending.length>12)throw Error('shadow work limit');
+   };
+   while(pending.length){
+    const host=pending.shift();if(seen.has(host))continue;
+    if(seen.size>=12||!known(host)||host.isConnected===false)throw Error('shadow host');
+    seen.add(host);queue(host);
+    let root=host.shadowRoot||null;
+    if(!root&&typeof env.openOrClosedShadowRoot==='function'){
+      try{root=env.openOrClosedShadowRoot(host)||null;}catch(_){unavailable=true;}
+    }
+    if(root){
+     if(root.host!==host||!['open','closed'].includes(root.mode)||typeof root.querySelectorAll!=='function'||roots.length>=4)throw Error('shadow root');
+     roots.push(root);queue(root);
+    }else if(host.classList?.contains('shadow-root-container'))unavailable=true;
+   }
+   playerShadow={anchor,roots,unavailable};
+  }catch(_){playerShadow={invalid:true};}
+ }
+ function mediaParent(n){
+  if(!n)return null;
+  if(n.parentElement)return n.parentElement;
+  const scope=playerShadow,p=n.parentNode;
+  return scope&&!scope.invalid&&scope.roots.includes(p)&&p.host?.isConnected!==false?p.host:null;
+ }
+ function composedContains(parent,node){
+  const seen=new Set();
+  for(let cur=node;cur&&seen.size<128&&!seen.has(cur);cur=mediaParent(cur)){
+   if(cur===parent)return true;seen.add(cur);
+  }
+  return false;
+ }
+ function mediaContains(n){
+  if(!n)return false;
+  if(doc.contains(n))return true;
+  const scope=playerShadow;
+  return !!scope&&!scope.invalid&&n.isConnected!==false&&doc.contains(scope.anchor)&&composedContains(scope.anchor,n);
+ }
+ function mediaQuery(selector){
+  const nodes=[...doc.querySelectorAll(selector)],scope=playerShadow;
+  if(scope?.invalid)throw Error('unverified shadow scope');
+  if(scope)for(const root of scope.roots){
+   const rows=[...root.querySelectorAll(selector)];
+   if(rows.length>2048||nodes.length+rows.length>2048)throw Error('shadow query limit');
+   for(const n of rows)if(mediaContains(n)&&!nodes.includes(n))nodes.push(n);
+  }
+  return nodes;
+ }
+ function mediaClosest(n,selector){
+  // Existing DOM closest within a tree plus composed checks up known roots.
+  const seen=new Set();
+  for(let cur=n;cur&&seen.size<128&&!seen.has(cur);cur=mediaParent(cur)){
+   seen.add(cur);
+   if(typeof cur.matches==='function'&&cur.matches(selector))return cur;
+   // Fixtures/legacy elements without matches retain their native closest.
+   if(typeof cur.matches!=='function'&&typeof cur.closest==='function'){
+    const hit=cur.closest(selector);if(hit&&mediaContains(hit))return hit;
+   }
+  }
+  return null;
+ }
+ function mediaHit(x,y){
+  // Document hit must reach the actual host: never jump past an overlay.
+  let hit=doc.elementFromPoint(x,y),scope=playerShadow;
+  if(!scope||scope.invalid)return hit;
+  const seen=new Set();
+  for(let i=0;i<4&&hit;i++){
+   const root=scope.roots.find(r=>r.host===hit);if(!root||seen.has(root))break;
+   seen.add(root);
+   if(typeof root.elementFromPoint!=='function')return null;
+   const next=root.elementFromPoint(x,y);
+   if(!next||next===hit||!composedContains(root.host,next)||!mediaContains(next))return null;
+   hit=next;
+  }
+  return hit;
+ }
+ function shadowWrapper(w){
+  if(doc.contains(w))return true;
+  const scope=playerShadow;
+  return !!scope&&!scope.invalid&&composedContains(scope.anchor,w)&&
+   !!mediaClosest(w,'.vk-vp-root')&&!!mediaClosest(w,'.shadow-root-container');
+ }
+
  function visible(e){
-  if(!e||!doc.contains(e)||e.hidden)return false;
+  if(!e||!mediaContains(e)||e.hidden)return false;
   try{const r=e.getBoundingClientRect(),s=style(e);return !!r&&r.width>1&&r.height>1&&s.display!=='none'&&s.visibility!=='hidden'&&s.visibility!=='collapse';}catch(_){return false;}
  }
  function mediaVisible(e){
@@ -124,18 +227,18 @@ function createPlayer(env){
   try{
    const seen=new Set();let cur=e;
    for(let i=0;cur&&i<128;i++){
-    if(seen.has(cur)||!doc.contains(cur)||cur.hidden||cur.inert===true)return false;seen.add(cur);
+    if(seen.has(cur)||!mediaContains(cur)||cur.hidden||cur.inert===true)return false;seen.add(cur);
     const css=style(cur);if(!css||css.display==='none'||css.contentVisibility==='hidden')return false;
     // Unlike visibility (which a child may override), ancestor opacity
     // composes through the whole subtree. A transparent ancestor is absent.
     if(css.opacity!==undefined){const alpha=Number(css.opacity);if(!Number.isFinite(alpha)||alpha<=0)return false;}
-    cur=cur.parentElement;
+    cur=mediaParent(cur);
    }
    return !cur;
   }catch(_){return false;}
  }
  function challenge(){
-  const controls=doc.querySelectorAll('button,[role="button"],[aria-label],h1,h2,h3');
+  const controls=mediaQuery('button,[role="button"],[aria-label],h1,h2,h3');
   if(controls.length>1000)return null;
   for(const n of controls){
    if(visible(n)&&(n.getAttribute('aria-label')==='\u0410\u043d\u0442\u0438\u0431\u043e\u0442'||String(n.textContent||'').trim()==='\u0410\u043d\u0442\u0438\u0431\u043e\u0442'))return true;
@@ -150,6 +253,7 @@ function createPlayer(env){
  // Never retain a URL, credentials or a detached video.
  let seriesProbe=null;
  function selection(kind){
+  refreshPlayerShadow(kind);if(playerShadow?.invalid)return {video:null,reason:'challenge_unverified'};
   if(kind==='youtube'){
    const roots=[...doc.querySelectorAll('.html5-video-player')].filter(mediaVisible);
    if(roots.length!==1)return {video:null,reason:roots.length?'player_ambiguous':'player_missing'};
@@ -157,48 +261,118 @@ function createPlayer(env){
    const vids=[...roots[0].querySelectorAll('video')].filter(mediaVisible);
    return vids.length===1?{video:vids[0]}:{video:null,reason:vids.length?'player_ambiguous':'player_missing'};
   }
-  const vids=[...doc.querySelectorAll('video')].filter(mediaVisible);
-  if(vids.length===1&&vids[0].closest?.('.ad-showing,.ad-interrupting,[data-ad-active="true"]'))
+  if(kind==='series'&&env.isTop&&lostfilmOuterActive())return {video:null,reason:'player_missing'};
+  const lostfilm=kind==='series-frame'&&lostfilmFrame(loc.href);
+  if(lostfilm&&!voiceSafety())return {video:null,reason:'challenge_unverified'};
+  const vids=mediaQuery('video').filter(lostfilm?v=>mediaVisible(v)&&searchVisible(v)===true:mediaVisible);
+  if(vids.length===1&&mediaClosest(vids[0],'.ad-showing,.ad-interrupting,[data-ad-active="true"]'))
    return {video:null,reason:'ad_active'};
-  return vids.length===1?{video:vids[0]}:{video:null,reason:vids.length?'player_ambiguous':'player_missing'};
+  return vids.length===1?{video:vids[0]}:{video:null,reason:vids.length?'player_ambiguous':lostfilm?'lostfilm_video_missing':'player_missing'};
  }
  function select(kind){return selection(kind).video;}
  // A read-only candidate receipt for the ordinary provider start control.
  // No guess by coordinates/classes, no anchors/forms, no challenge automation.
+
+ function watchName(raw){
+  if(typeof raw!=='string'||raw.length>128||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(raw))return null;
+  const normalized=raw.trim().replace(/\s+/gu,' ').toLowerCase();
+  if(!normalized)return '';
+  const bases=['\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c','\u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0441\u0442\u0438','\u043d\u0430\u0447\u0430\u0442\u044c \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440','\u0438\u0433\u0440\u0430\u0442\u044c','play','watch','play video','смотреть видео','воспроизвести видео'];
+  const name=normalized.replace(/ \((?:k|space|\u043f\u0440\u043e\u0431\u0435\u043b)\)$/u,'');
+  return bases.includes(name)?'start':null;
+ }
+ // Hit-testing is performed in the verified frame's own CSS viewport,
+ // not against physical screen coordinates. A partially clipped button
+ // can be confirmed at its visible interior; no sampled point is clicked.
+ function watchHit(n){
+  try{
+   if(searchVisible(n)!==true)return false;
+   const r=n.getBoundingClientRect(),root=doc.documentElement;
+   const left=Math.max(0,r.left),right=Math.min(root.clientWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(root.clientHeight,r.bottom);
+   if(!(right-left>1&&bottom-top>1))return false;
+   for(const [x,y] of [[.5,.5],[.25,.5],[.75,.5],[.5,.25],[.5,.75]]){
+    const hit=mediaHit(left+(right-left)*x,top+(bottom-top)*y);
+    if(hit&&(hit===n||n.contains(hit)))return true;
+   }
+   return false;
+  }catch(_){return false;}
+ }
+ function watchCanScroll(n){
+  try{
+   if(searchVisible(n)!==false||!mediaVisible(n)||typeof n.scrollIntoView!=='function')return false;
+   const root=doc.documentElement,r=n.getBoundingClientRect();
+   if(!root||![r.left,r.right,r.top,r.bottom,root.clientWidth,root.clientHeight].every(Number.isFinite)||root.clientWidth<=1||root.clientHeight<=1)return false;
+   let offscreen=r.right<=0||r.bottom<=0||r.left>=root.clientWidth||r.top>=root.clientHeight;
+   const seen=new Set();
+   for(let cur=n;cur;cur=mediaParent(cur)){
+    if(seen.has(cur)||seen.size>=64||!mediaContains(cur)||cur.hidden||cur.inert===true||String(cur.getAttribute('aria-hidden')).toLowerCase()==='true')return false;
+    seen.add(cur);
+    if(cur===root)return offscreen;
+    const css=style(cur);if(!css||css.visibility!=='visible'||css.display==='none'||css.contentVisibility==='hidden'||!(Number(css.opacity)>0))return false;
+    if(cur!==n&&(['auto','scroll'].includes(css.overflowX)||['auto','scroll'].includes(css.overflowY))){
+     const b=cur.getBoundingClientRect();
+     if(r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom)offscreen=true;
+    }
+   }
+   return false;
+  }catch(_){return false;}
+ }
  function embeddedStart(){
   try{
+   refreshPlayerShadow('series-frame');if(playerShadow?.invalid)return {reason:'challenge_unverified'};
    if(challenge()!==false)return {reason:'challenge_unverified'};
-   const ads=[...doc.querySelectorAll('.ad-showing,.ad-interrupting,[data-ad-active="true"]')];
-   const captcha=[...doc.querySelectorAll('iframe[src*="captcha" i],iframe[title*="captcha" i],[id*="captcha" i],[class*="captcha" i]')];
+   const ads=mediaQuery('.ad-showing,.ad-interrupting,[data-ad-active="true"]');
+   const captcha=mediaQuery('iframe[src*="captcha" i],iframe[title*="captcha" i],[id*="captcha" i],[class*="captcha" i]');
    if(ads.length>64||captcha.length>64)return {reason:'challenge_unverified'};
    if(ads.some(n=>searchVisible(n)!==false))return {reason:'ad_active'};
    if(captcha.some(n=>searchVisible(n)!==false))return {reason:'challenge_unverified'};
-   const controls=[...doc.querySelectorAll('button,[role="button"]')];
-   if(controls.length>256)return {reason:'embedded_start_required'};
-   const label='\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c',candidates=[];
+   const wrappers=playerShadow?mediaQuery('.player-wrapper'):[];
+   const controls=mediaQuery('button,[role="button"],.playButton').filter(n=>!playerShadow||!wrappers.length||wrappers.some(w=>composedContains(w,n)));
+   if(controls.length>256)return {reason:'embedded_start_ambiguous'};
+   const candidates=[],problems=new Set();let visibleCompeting=0;
    for(const n of controls){
-    const text=String(n.textContent||'').trim(),aria=n.getAttribute('aria-label'),title=n.getAttribute('title');
-    if(text!==label&&aria!==label&&title!==label)continue;
-    const shown=searchVisible(n);if(shown===false)continue;
-    // Read-only UIA evidence identified these stable provider structure tokens:
-    // playButton > keyboard-controls > player-wrapper. Ignore generated suffixes.
-    const group=n.closest('.keyboard-controls'),wrapper=n.closest('.player-wrapper');
-    const exactName=(text===label||aria===label||title===label)
-      &&(!text||text===label)&&(aria===null||aria===label)&&(title===null||title===label);
-    if(shown!==true||!exactName||!n.classList.contains('playButton')
-      ||!group||!wrapper||group===wrapper||group===n||!wrapper.contains(group)||!group.contains(n)
-      ||n.tagName!=='BUTTON'&&n.getAttribute('role')!=='button'
-      ||n.disabled||String(n.getAttribute('aria-disabled')).toLowerCase()==='true'
-      ||n.closest('a,form,[role="link"],[data-ad-active="true"],.ad-showing,.ad-interrupting')
-      ||typeof n.click!=='function'||style(n).pointerEvents==='none')return {reason:'embedded_start_required'};
-    // Read-only hit test rejects overlays. Mutation uses the exact node,
-    // never the sampled point, cursor movement or native input.
-    const rect=n.getBoundingClientRect(),hit=doc.elementFromPoint((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);
-    if(!hit||!(hit===n||n.contains(hit)))return {reason:'embedded_start_required'};
-    candidates.push(n);
+    const text=typeof n.innerText==='string'?n.innerText:n.textContent||'',aria=n.getAttribute('aria-label'),title=n.getAttribute('title');
+    const names=[text,aria,title].filter(x=>x!==null&&x!==undefined).map(watchName);
+    const wrapper=mediaClosest(n,'.player-wrapper'),group=mediaClosest(n,'.keyboard-controls');
+    const classProof=n.classList.contains('playButton')&&group&&wrapper&&group!==wrapper&&composedContains(wrapper,group)&&composedContains(group,n);
+    const labelProof=names.includes('start');
+    const iconProof=!!classProof&&!labelProof&&names.every(x=>x==='');
+    if(!labelProof&&!iconProof){
+     if(classProof&&searchVisible(n)===true){problems.add('embedded_start_structure');visibleCompeting++;}
+     continue;
+    }
+    // Existing wrapper and exact parent provider remain the anchor. A real
+    // native/ARIA button does not need a particular generated button class.
+    // A custom button without ARIA needs the observed class+group plus
+    // affirmative keyboard focusability and pointer affordance.
+    if(!wrapper){problems.add('embedded_start_structure');continue;}
+    const role=n.getAttribute('role');
+    const semantic=n.tagName==='BUTTON'||role==='button'||
+      (classProof&&(!role||role==='button')&&style(n).cursor==='pointer'&&
+       (Number.isInteger(n.tabIndex)&&n.tabIndex>=0||iconProof&&['DIV','SPAN'].includes(n.tagName)));
+    if(!names.every(x=>x==='start'||x==='')||!semantic||!verifiedWrapper(wrapper,true)||
+       n.disabled||String(n.getAttribute('aria-disabled')).toLowerCase()==='true'||
+       mediaClosest(n,'a,form,[role="link"],[data-ad-active="true"],.ad-showing,.ad-interrupting')||
+       typeof n.click!=='function'||style(n).pointerEvents==='none'){
+      problems.add('embedded_start_structure');if(searchVisible(n)===true)visibleCompeting++;continue;
+    }
+    const shown=searchVisible(n);
+    if(shown!==true){
+     if(watchCanScroll(n)){candidates.push({node:n,wrapper,center:false,scroll:true,icon:iconProof});continue;}
+     problems.add('embedded_start_hidden');continue;
+    }
+    if(!verifiedWrapper(wrapper)||!watchHit(n)){problems.add('embedded_start_occluded');visibleCompeting++;continue;}
+    const wr=wrapper.getBoundingClientRect(),center=mediaHit((wr.left+wr.right)/2,(wr.top+wr.bottom)/2);
+    const atCenter=!!center&&(center===n||composedContains(n,center));
+    // A textless triangle is actionable only with the exact play CSS,
+    // known controls ancestry, and unique center hit in the verified player.
+    if(iconProof&&!atCenter){problems.add('embedded_start_occluded');visibleCompeting++;continue;}
+    candidates.push({node:n,wrapper,center:atCenter,scroll:false,icon:iconProof});
    }
-   return candidates.length===1?{node:candidates[0]}:{reason:'embedded_start_required'};
-  }catch(_){return {reason:'embedded_start_required'};}
+   if(candidates.length>1||candidates.length===1&&visibleCompeting>0)return {reason:'embedded_start_ambiguous'};
+   if(candidates.length===1)return candidates[0];
+   return {reason:['embedded_start_occluded','embedded_start_structure','embedded_start_hidden'].find(k=>problems.has(k))||(playerShadow&&!mediaQuery('.player-wrapper').length?(playerShadow.unavailable||!playerShadow.roots.length?'embedded_start_shadow_unavailable':'embedded_start_shadow_wrapper_missing'):'embedded_start_no_control')};
+  }catch(_){return {reason:'embedded_start_structure'};}
  }
  // A unique visible series transport may be lazily loaded (preload=none).
  // Merely reading its source evidence does not fetch media or change state.
@@ -207,24 +381,28 @@ function createPlayer(env){
 
  // Exact provider wrapper + paused visible video + read-only center hit.
  // The hit must resolve to the observed Watch button or the video itself.
- function sameWrapper(video,wrapper){
-  try{
-   if(!wrapper||!doc.contains(wrapper)||!wrapper.contains(video)||!mediaVisible(wrapper))return false;
-   const all=Array.from(doc.querySelectorAll(".player-wrapper")).filter(mediaVisible);
-   return all.length===1&&all[0]===wrapper;
-  }catch(_){return false;}
- }
+  function verifiedWrapper(wrapper,allowOffscreen=false){
+   try{
+    if(!wrapper||!mediaContains(wrapper)||!shadowWrapper(wrapper)||(!allowOffscreen&&searchVisible(wrapper)!==true)||!mediaVisible(wrapper))return false;
+    const all=mediaQuery(".player-wrapper").filter(mediaVisible);
+    return all.length===1&&all[0]===wrapper;
+   }catch(_){return false;}
+  }
+  function sameWrapper(video,wrapper){return verifiedWrapper(wrapper)&&composedContains(wrapper,video);}
  function centerCandidate(video){
   try{
    if(!video||video.tagName!=="VIDEO"||video.paused!==true||video.ended||!voiceSafety())return null;
-   const wrapper=video.closest(".player-wrapper");
+   const wrapper=mediaClosest(video,".player-wrapper");
    if(!sameWrapper(video,wrapper)||searchVisible(wrapper)!==true)return null;
    const rect=wrapper.getBoundingClientRect();
    if(![rect.left,rect.right,rect.top,rect.bottom].every(Number.isFinite)||rect.right-rect.left<2||rect.bottom-rect.top<2)return null;
-   const hit=doc.elementFromPoint((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);
+   // Prefer the independently hit-tested ordinary Watch button even
+   // when it is slightly offset from the geometric center. Never click
+   // an arbitrary point: center-video still requires exact VIDEO hit.
+   const watch=embeddedStart();
+   if(watch.node&&!watch.scroll&&composedContains(wrapper,watch.node))return {mode:"center-watch",target:watch.node,wrapper};
+   const hit=mediaHit((rect.left+rect.right)/2,(rect.top+rect.bottom)/2);
    if(!hit)return null;
-   const watch=embeddedStart().node;
-   if(watch&&wrapper.contains(watch)&&(hit===watch||watch.contains(hit)))return {mode:"center-watch",target:watch,wrapper};
    if(hit!==video||searchVisible(video)!==true||typeof video.click!=="function"||
       style(video).pointerEvents==="none"||video.closest('a,form,[role="link"],[data-ad-active="true"],.ad-showing,.ad-interrupting'))return null;
    return {mode:"center-video",target:video,wrapper};
@@ -244,7 +422,7 @@ function createPlayer(env){
   try{candidate.target.click();}catch(_){return result("unknown",null,"embedded_start_unconfirmed");}
   const until=Math.min(now()+3000,req.deadlineMs);let previous=null;
   for(let i=0;i<=20;i++){
-   if(!fresh()||identity(req)!=="series-frame"||!voiceSafety()||!doc.contains(candidate.wrapper))return result("unknown",null,"embedded_start_unconfirmed");
+   if(!fresh()||identity(req)!=="series-frame"||!voiceSafety()||!mediaContains(candidate.wrapper))return result("unknown",null,"embedded_start_unconfirmed");
    const after=selection("series-frame"),video=after.video;
    if(after.reason==="ad_active"||after.reason==="player_ambiguous")return result("unknown",null,"embedded_start_unconfirmed");
    if(video&&video.readyState>=1&&transportReady(video,"series-frame")&&!video.ended&&sameWrapper(video,candidate.wrapper)){
@@ -259,6 +437,7 @@ function createPlayer(env){
  }
  function transportReady(v,kind){
   if(!v||!Number.isInteger(v.readyState)||v.readyState<0)return false;
+  if(kind==='series-frame'&&lostfilmFrame(loc.href))return v.readyState>=1&&v.networkState!==3&&!v.error&&Number.isFinite(v.duration)&&v.duration>0;
   if(v.readyState>=1)return true;
   if(kind==='youtube'||v.networkState===3)return false;
   try{return !!(v.currentSrc||v.getAttribute('src')||v.querySelector('source[src]'));}catch(_){return false;}
@@ -285,7 +464,7 @@ function createPlayer(env){
  function voiceSafety(){
   try{
    if(challenge()!==false)return false;
-   const ads=[...doc.querySelectorAll('.ad-showing,.ad-interrupting,[data-ad-active="true"]')],captchas=[...doc.querySelectorAll('iframe[src*="captcha" i],iframe[title*="captcha" i],[id*="captcha" i],[class*="captcha" i]')];
+   const ads=mediaQuery('.ad-showing,.ad-interrupting,[data-ad-active="true"]'),captchas=mediaQuery('iframe[src*="captcha" i],iframe[title*="captcha" i],[id*="captcha" i],[class*="captcha" i]');
    return ads.length<=64&&captchas.length<=64&&!ads.some(n=>searchVisible(n)!==false)&&!captchas.some(n=>searchVisible(n)!==false);
   }catch(_){return false;}
  }
@@ -453,38 +632,145 @@ function createPlayer(env){
   for(let i=0;i<v.seekable.length;i++){if(target>=v.seekable.start(i)-.05&&target<=v.seekable.end(i)+.05)return target;}
   return null;
  }
+
+  // Explicit resume uses the provider's unique semantic control, never play()
+  // or saved guesses. Unobserved/ambiguous markup is an honest manual boundary.
+  function resumeCandidate(){
+   try{
+    if(!voiceSafety())return null;
+    const label='\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440';
+    const controls=[...doc.querySelectorAll('button,[role="button"]')],found=[];
+    if(controls.length>256)return null;
+    for(const n of controls){
+     const text=String(n.textContent||'').trim(),aria=n.getAttribute('aria-label'),title=n.getAttribute('title');
+     if(text!==label&&aria!==label&&title!==label)continue;
+     const shown=searchVisible(n);
+     if(shown===false)continue;
+     const group=n.closest('.keyboard-controls'),wrapper=n.closest('.player-wrapper');
+     if(shown!==true||text&&text!==label||aria!==null&&aria!==label||title!==null&&title!==label||
+       !group||n.parentElement!==group||group.parentElement!==wrapper||!verifiedWrapper(wrapper)||
+       n.tagName!=='BUTTON'&&n.getAttribute('role')!=='button'||n.disabled||
+       String(n.getAttribute('aria-disabled')).toLowerCase()==='true'||
+       mediaClosest(n,'a,form,[role="link"],[data-ad-active="true"],.ad-showing,.ad-interrupting')||
+       typeof n.click!=='function'||style(n).pointerEvents==='none'||!voiceHit(n))return null;
+     found.push({node:n,wrapper});
+    }
+    return found.length===1?found[0]:null;
+   }catch(_){return null;}
+  }
+  async function resumeSaved(req,kind,prior,fresh){
+   if(kind!=='series-frame'||safeURL(loc.href)?.hostname!==CDN||
+      req.providerParentVerified!==true||!Number.isFinite(req.deadlineMs))return result('unavailable',null,'resume_required');
+   if(req.value!==undefined&&req.value!==null&&req.value!=='')return result('unsupported');
+   const selected=selection(kind),candidate=resumeCandidate();
+   if(selected.reason==='ad_active'||selected.reason==='player_ambiguous')return result('unavailable',null,selected.reason);
+   if(!candidate||selected.video&&selected.video.paused!==true)return result('unavailable',null,'resume_required');
+   if(req.action==='resumeProbe'){
+    seriesProbe={node:new WeakRef(candidate.node),wrapper:new WeakRef(candidate.wrapper),kind:'series-resume',topEpisodeUrl:req.topEpisodeUrl,until:now()+8000};
+    return result('unavailable',null,'resume_available');
+   }
+   if(!prior||prior.kind!=='series-resume'||prior.topEpisodeUrl!==req.topEpisodeUrl||now()>=prior.until||
+      prior.node.deref()!==candidate.node||prior.wrapper.deref()!==candidate.wrapper)return result('stale');
+   const same=()=>{const c=resumeCandidate(),v=selection(kind);return fresh()&&identity(req)===kind&&c?.node===candidate.node&&c.wrapper===candidate.wrapper&&v.reason!=='ad_active'&&v.reason!=='player_ambiguous'&&(!v.video||v.video.paused===true);};
+   if(!same())return result('stale');
+   try{candidate.node.click();}catch(_){return result('unknown',null,'resume_unconfirmed');}
+   const clickedAt=now(),end=Math.min(clickedAt+6000,req.deadlineMs);let previous=null;
+   for(let i=0;i<=30;i++){
+    if(!fresh()||identity(req)!==kind||!voiceSafety()||!verifiedWrapper(candidate.wrapper))return result('unknown',null,'resume_unconfirmed');
+    const after=selection(kind),v=after.video;
+    if(after.reason==='ad_active'||after.reason==='player_ambiguous')return result('unknown',null,'resume_unconfirmed');
+    if(v&&sameWrapper(v,candidate.wrapper)&&v.readyState>=2&&transportReady(v,kind)&&!v.paused&&!v.ended&&v.seeking!==true&&Number.isFinite(v.currentTime)&&Number.isFinite(v.playbackRate)&&v.playbackRate>0&&v.playbackRate<=4&&v.currentTime>5+Math.max(0,now()-clickedAt)/1000*Math.max(1,v.playbackRate)){
+     if(previous&&previous.node===v&&v.currentTime>previous.time+.02&&v.currentTime-previous.time<3){
+      return result('ok',v);
+     }
+     previous={node:v,time:v.currentTime};
+    }else previous=null;
+    if(now()>=end||i===30)break;
+    await delay(200);
+   }
+   return result('unknown',null,'resume_unconfirmed');
+  }
+
+ function lostfilmPlaying(req,v,same,fresh){
+  return (async()=>{
+   let before=null;
+   for(let i=0;i<=16;i++){
+    if(!fresh()||!same()||!voiceSafety())return result('unknown');
+    if(v.paused===false&&v.ended===false&&v.seeking!==true&&v.readyState>=2&&Number.isFinite(v.currentTime)&&Number.isFinite(v.playbackRate)&&v.playbackRate>0&&v.playbackRate<=4){
+     if(before!==null&&v.currentTime>before+.02&&v.currentTime-before<2)return result('ok',v);
+     before=v.currentTime;
+    }else before=null;
+    if(i===16)break;
+    await delay(100);
+   }
+   return result('unknown',null,'lostfilm_play_unconfirmed');
+  })();
+ }
+ async function lostfilmPlay(req,v,same,fresh){
+  if(!fresh()||!same()||!voiceSafety()||v.ended)return result('stale');
+  if(!v.paused)return lostfilmPlaying(req,v,same,fresh);
+  let timer;
+  try{
+   await Promise.race([Promise.resolve().then(()=>{
+    if(!fresh()||!same()||!voiceSafety())throw {name:'StaleBeforeMutation'};
+    return v.play();
+   }),new Promise((_,reject)=>{timer=setTimeout(()=>reject({name:'TimeoutError'}),2500);})]);
+  }catch(e){
+   if(e?.name==='StaleBeforeMutation')return result('stale');
+   if(e?.name==='NotAllowedError'&&v.paused)return result('unsupported',null,'autoplay_blocked');
+   if(v.paused)return result('unknown',null,'lostfilm_play_unconfirmed');
+  }finally{if(timer)clearTimeout(timer);}
+  return lostfilmPlaying(req,v,same,fresh);
+ }
  async function handle(req){
   if(!req||!ACTIONS.has(req.action)||typeof req.expectedUrl!=='string'||typeof req.documentKey!=='string')return result('unsupported');
   const fresh=()=>req.deadlineMs===undefined||(Number.isFinite(req.deadlineMs)&&now()<req.deadlineMs);
   if(!fresh())return result('stale');
   const kind=identity(req);if(!kind)return result('stale');
+   refreshPlayerShadow(kind);if(playerShadow?.invalid)return result('unavailable',null,'challenge_unverified');
   const bound=kind!=='youtube',prior=seriesProbe;
   if(bound)seriesProbe=null;
   const ch=challenge();if(ch===true)return result('manual_required');if(ch===null)return result('unavailable',null,'challenge_unverified');
+  if(req.action==='resumeProbe'||req.action==='resumeSaved')return resumeSaved(req,kind,prior,fresh);
   const selected=selection(kind),v=selected.video;
-  if(!v&&kind==='series-frame'&&selected.reason==='player_missing'&&new URL(loc.href).hostname===CDN){
+   // A lazy player may render a visible placeholder VIDEO before setting its
+   // source/metadata. A dormant, paused placeholder is not a ready player.
+   // Treat it like absent video only when the exact ordinary Watch control
+   // and its owning player-wrapper are independently verified.
+   const dormantWatch=(s)=>!s.video?s.reason==='player_missing':s.video.paused===true&&!s.video.ended&&!transportReady(s.video,kind);
+   if(kind==='series-frame'&&new URL(loc.href).hostname===CDN&&dormantWatch(selected)){
    if(req.providerParentVerified!==true||!Number.isFinite(req.deadlineMs))return result('unavailable',null,'embedded_start_required');
    const candidate=embeddedStart(),node=candidate.node;
    if(!node)return result('unavailable',null,candidate.reason);
+    if(v&&(!composedContains(candidate.wrapper,v)||!verifiedWrapper(candidate.wrapper,candidate.scroll===true)))return result('unavailable',null,'embedded_start_structure');
    if(req.action==='probe'){
-    seriesProbe={node:new WeakRef(node),kind:'series-start',topEpisodeUrl:req.topEpisodeUrl,until:now()+8000};
+    seriesProbe={node:new WeakRef(node),wrapper:new WeakRef(candidate.wrapper),center:candidate.center,scroll:candidate.scroll===true,icon:candidate.icon===true,kind:'series-start',dormant:v?new WeakRef(v):null,topEpisodeUrl:req.topEpisodeUrl,until:now()+8000};
     return result('unavailable',null,'embedded_start_available');
    }
    if(req.action!=='play'||(req.value!==undefined&&req.value!==null&&req.value!=='')||!prior
-      ||prior.kind!=='series-start'||prior.topEpisodeUrl!==req.topEpisodeUrl||now()>=prior.until||prior.node.deref()!==node)
+      ||prior.kind!=='series-start'||prior.topEpisodeUrl!==req.topEpisodeUrl||now()>=prior.until||prior.node.deref()!==node||prior.wrapper.deref()!==candidate.wrapper||prior.center!==candidate.center||prior.scroll!==(candidate.scroll===true)||prior.icon!==(candidate.icon===true)||(prior.dormant?prior.dormant.deref()!==v:!!v))
     return result('stale');
-   const sameStart=()=>fresh()&&identity(req)===kind&&challenge()===false&&selection(kind).reason==='player_missing'&&embeddedStart().node===node;
+   const sameStart=(afterScroll=false)=>{const current=embeddedStart(),media=selection(kind);return fresh()&&identity(req)===kind&&challenge()===false&&dormantWatch(media)&&media.video===v&&(!v||composedContains(candidate.wrapper,v))&&current.node===node&&current.wrapper===candidate.wrapper&&current.icon===candidate.icon&&(afterScroll?current.scroll===false:current.scroll===candidate.scroll&&current.center===candidate.center);};
    if(!sameStart())return result('stale');
    // One click. Ordinary play is allowed only after a fresh paused receipt
    // and independent host STOP check.
-   const wrapper=node.closest(".player-wrapper");let pausedVideo=null;
+   const wrapper=mediaClosest(node,".player-wrapper");let pausedVideo=null;
+   if(candidate.scroll){
+    // Only explicit, document-bound play can scroll a proven candidate.
+    // No click until the same node is visible and independently hit-tested.
+    if(!fresh()||!sameStart()||!voiceSafety())return result('stale');
+    try{node.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});}catch(_){return result('unavailable',null,'embedded_start_hidden');}
+    await delay(80);
+    if(!sameStart(true)||!watchHit(node))return result('unavailable',null,'embedded_start_hidden');
+   }
+   if(!verifiedWrapper(wrapper)||!voiceSafety())return result('stale');
    try{node.click();}catch(_){return result('unknown',null,'embedded_start_unconfirmed');}
    const until=Math.min(now()+3000,req.deadlineMs);
    for(let i=0;i<=20;i++){
     if(!fresh()||identity(req)!==kind||challenge()!==false)return result('unknown',null,'embedded_start_unconfirmed');
     const after=selection(kind),video=after.video,barrier=embeddedStart().reason;
     if(after.reason==='ad_active'||after.reason==='player_ambiguous'||barrier==='ad_active'||barrier==='challenge_unverified')return result('unknown',null,'embedded_start_unconfirmed');
-    if(video&&video.readyState>=1&&transportReady(video,kind)&&!video.paused&&!video.ended)
+    if(video&&video.readyState>=1&&transportReady(video,kind)&&!video.paused&&!video.ended&&sameWrapper(video,wrapper)&&voiceSafety())
      return result('ok',video);
     if(video&&video.readyState>=1&&transportReady(video,kind)&&video.paused===true&&!video.ended&&sameWrapper(video,wrapper)&&voiceSafety()){
      if(pausedVideo===video)return followupStart(video,kind);
@@ -513,6 +799,7 @@ function createPlayer(env){
   if(!['seek','volume','speed','subtitles','audioTrack'].includes(action)&&value!==undefined&&value!==null&&value!=='')return result('unsupported');
   const same=()=>identity(req)===kind&&challenge()===false&&select(kind)===v&&transportReady(v,kind);
   if(!same())return result('stale');
+  if(kind==='series-frame'&&lostfilmFrame(loc.href)&&action==='play')return lostfilmPlay(req,v,same,fresh);
   if(action==='playCenter'){
    if(kind!=="series-frame"||safeURL(loc.href)?.hostname!==CDN||!prior?.center)return result("stale");
    return clickCenter(req,v,prior,same,fresh);
@@ -578,6 +865,89 @@ function createPlayer(env){
   }
   return result('unknown');
  }
+ // Top episode UI only: no player iframe interaction, navigation, or new tab.
+ // Exact labels and rendered semantic buttons, never coordinates or vague text.
+ async function episodeList(req){
+  const reply=status=>({status});
+  const same=()=>!!req&&env.isTop&&doc.hidden!==true&&req.documentKey===key&&loc.href===req.expectedUrl&&
+   !!episode(loc.href)&&(!safeURL(loc.href).search&&!safeURL(loc.href).hash)&&Number.isFinite(req.deadlineMs)&&now()<req.deadlineMs;
+  const labels=new Set(['список серий','список эпизодов',
+   'все серии','все эпизоды']);
+  const normalize=s=>typeof s==='string'?s.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase():null;
+  const buttonName=n=>{
+   const text=normalize(n.textContent||''),aria=normalize(n.getAttribute('aria-label'));
+   return labels.has(aria)&&(!text||text===aria)?aria:(!aria&&labels.has(text)?text:null);
+  };
+  const button=()=>{
+   const all=[...doc.querySelectorAll('button,[role="button"],a:not([href]),a[href="#"]')];
+   if(all.length>512)return null;
+   const named=all.filter(n=>buttonName(n)&&searchVisible(n)!==false);
+   if(named.length!==1)return null;
+   const n=named[0],tag=n.tagName,role=n.getAttribute('role'),href=n.getAttribute('href');
+   if(searchVisible(n)!==true||n.disabled||n.inert===true||n.getAttribute('aria-disabled')==='true'||style(n).pointerEvents==='none'||
+    typeof n.click!=='function'||n.closest('form,[role="link"],.ad-showing,.ad-interrupting,[data-ad-active="true"]')||
+    n.parentElement?.closest?.('a,button,[role="button"]')||n.querySelectorAll('a[href],form,input').length||
+    (tag==='A'&&(href!==null&&href!=='#'||n.getAttribute('target')||n.getAttribute('download')!==null))||
+    (tag!=='BUTTON'&&tag!=='A'&&role!=='button')|| (tag!=='A'&&href!==null)||
+    (tag==='BUTTON'&&n.getAttribute('type')==='submit')||!voiceHit(n))return null;
+   return n;
+  };
+  // All links are inspected locally and only distinct exact episode IDs of
+  // the current season count. A few existing previous/next links alone do
+  // not prove a list. Require two newly visible unique IDs or a visible
+  // explicitly controlled panel containing at least two current-season IDs.
+  const season=()=>Number(episode(loc.href).split(':')[0]);
+  const panel=n=>{
+   const id=n.getAttribute('aria-controls');
+   if(id===null)return null;
+   if(!/^[A-Za-z][A-Za-z0-9_-]{0,127}$/.test(id))return false;
+   const matches=[...doc.querySelectorAll('[id]')].filter(x=>x.getAttribute('id')===id);
+   return matches.length===1&&matches[0]!==n?matches[0]:false;
+  };
+  const links=root=>{
+   const rows=[...(root||doc).querySelectorAll('a[href]')],ids=new Set();
+   if(rows.length>1000)return null;
+   for(const a of rows){
+    const raw=a.getAttribute('href');if(typeof raw!=='string'||!raw)continue;
+    let u;try{u=new URL(raw,loc.href);}catch(_){continue;}
+    if(u.search||u.hash||u.origin!==new URL(loc.href).origin)continue;
+    const identity=episode(u.href);
+    if(identity&&searchVisible(a)===true)ids.add(identity);
+   }
+   return ids;
+  };
+  const current=id=>Number(id.split(':')[0])===season();
+  const currentCount=ids=>[...ids].filter(current).length;
+  try{
+   if(!same())return reply('stale');
+   if(challenge()===true)return reply('manual_required');
+   if(!voiceSafety())return reply('unavailable');
+   const n=button();if(!n)return reply('unavailable');
+   const target=panel(n);if(target===false)return reply('unavailable');
+   const before=links(target||doc);if(!before)return reply('unavailable');
+   const expanded=n.getAttribute('aria-expanded');
+   if(expanded==='true'&&(!target||searchVisible(target)===true)&&currentCount(before)>=(target?2:3)&&[...before].every(current))return reply('already_open');
+   if(target&&searchVisible(target)===true&&currentCount(before)>=2&&[...before].every(current)&&expanded!=='false')return reply('already_open');
+   if(expanded==='true')return reply('unavailable');
+   if(expanded!==null&&!['true','false'].includes(expanded))return reply('unavailable');
+   // A second read immediately before the sole side effect.
+   if(!same()||!voiceSafety()||button()!==n||panel(n)!==target||n.getAttribute('aria-expanded')!==expanded)return reply('stale');
+   if(!same())return reply('stale');
+   n.click();
+   for(let i=0;i<12;i++){
+    if(!same()||!voiceSafety())return reply('unknown');
+    const currentPanel=panel(n);
+    if(currentPanel===false||currentPanel!==target||!doc.contains(n))return reply('unknown');
+    const after=links(target||doc);if(!after)return reply('unknown');
+    const newlyVisible=[...after].filter(k=>!before.has(k));
+    if(newlyVisible.some(k=>!current(k)))return reply('unknown');
+    if(target&&searchVisible(target)===true&&currentCount(after)>=2&&[...after].every(current)&&n.getAttribute('aria-expanded')!=='false'&&newlyVisible.length>=1)return reply('opened');
+    if(!target&&newlyVisible.length>=2&&currentCount(after)>=2&&n.getAttribute('aria-expanded')!=='false')return reply('opened');
+    if(i<11)await delay(100);
+   }
+   return reply('unknown');
+  }catch(_){return reply('unknown');}
+ }
  function searchIdentity(req){
   return !!req&&env.isTop&&doc.hidden!==true&&req.documentKey===key&&typeof req.expectedUrl==='string'
     &&loc.href===req.expectedUrl&&typeof req.query==='string'&&searchQuery(loc.href)===req.query
@@ -589,7 +959,7 @@ function createPlayer(env){
  function searchVisible(element){
   try{
    const root=doc.documentElement;
-   if(!element||!root||!doc.contains(element))return null;
+   if(!element||!root||!mediaContains(element))return null;
    const width=root.clientWidth,height=root.clientHeight;
    if(!Number.isFinite(width)||!Number.isFinite(height)||width<=1||height<=1)return null;
    const rect=e=>{const r=e.getBoundingClientRect();
@@ -603,7 +973,7 @@ function createPlayer(env){
    if(!positive())return false;
    let cur=element,opacity=1;const seen=new Set();
    for(let i=0;i<64&&cur;i++){
-    if(seen.has(cur)||!doc.contains(cur))return null;seen.add(cur);
+    if(seen.has(cur)||!mediaContains(cur))return null;seen.add(cur);
     if(cur.hidden||cur.inert===true||String(cur.getAttribute('aria-hidden')).toLowerCase()==='true')return false;
     const css=style(cur);if(!css||typeof css.display!=='string'||!css.display||typeof css.visibility!=='string'
      ||typeof css.opacity!=='string'||!css.opacity.trim())return null;
@@ -625,7 +995,7 @@ function createPlayer(env){
      if(typeof element.checkVisibility==='function'&&!element.checkVisibility({checkOpacity:true,checkVisibilityCSS:true,opacityProperty:true,visibilityProperty:true,contentVisibilityAuto:true}))return false;
      return true;
     }
-    cur=cur.parentElement;
+    cur=mediaParent(cur);
    }
    return null;
   }catch(_){return null;}
@@ -829,15 +1199,61 @@ function createPlayer(env){
   }catch(_){return false;}
  }
  let discoveredFrame=null;
+
+
+ function lostfilmOuterActive(){
+  // Even if proof is incomplete, reserve the selected LostFilm route rather
+  // than silently redirecting the user's intended player to a CDN/top VIDEO.
+  try{
+   const roots=[...doc.querySelectorAll('#playeroptionsul')];
+   if(roots.length>32)return true;
+   return roots.some(root=>[...root.querySelectorAll(':scope > li.on')].some(row=>
+    row.tagName==='LI'&&String(row.innerText||row.textContent||'').trim()==='LostFilm'));
+  }catch(_){return false;}
+ }
+ function lostfilmSelection(frame,frames){
+  try{
+   if(!voiceSafety()||searchVisible(frame)!==true||!lostfilmFrame(frame.src))return null;
+   const box=frame.getBoundingClientRect();
+   if(!box||![box.left,box.right,box.top,box.bottom].every(Number.isFinite)||style(frame).pointerEvents==='none')return null;
+   const hit=doc.elementFromPoint((box.left+box.right)/2,(box.top+box.bottom)/2);
+   if(hit!==frame)return null;
+   for(const other of frames){
+    if(other===frame||searchVisible(other)===false)continue;
+    if(provider(other.src))return null;
+    // Unrelated widgets outside the selected player do not block it, but
+    // an unknown/incomplete frame overlapping the player is ambiguous.
+    const r=other.getBoundingClientRect();
+    if(!r||![r.left,r.right,r.top,r.bottom].every(Number.isFinite)||
+       Math.min(box.right,r.right)>Math.max(box.left,r.left)&&Math.min(box.bottom,r.bottom)>Math.max(box.top,r.top))return null;
+   }
+   const roots=[...doc.querySelectorAll('#playeroptionsul')];
+   if(roots.length!==1||roots[0].tagName!=='UL'||searchVisible(roots[0])!==true)return null;
+   const root=roots[0],rows=[...root.querySelectorAll(':scope > li.dooplay_player_option')],active=[...root.querySelectorAll(':scope > li.on')];
+   if(!rows.length||rows.length>32||active.length!==1||!rows.includes(active[0]))return null;
+   const named=rows.filter(n=>n.tagName==='LI'&&n.parentElement===root&&String(n.innerText||n.textContent||'').trim()==='LostFilm'&&searchVisible(n)===true);
+   if(named.length!==1||named[0]!==active[0]||!named[0].classList.contains('on')||!named[0].classList.contains('dooplay_player_option')||named[0].getAttribute('aria-selected')==='false'||named[0].getAttribute('aria-disabled')==='true')return null;
+   return {root,row:named[0],node:frame,href:safeURL(frame.src).href};
+  }catch(_){return null;}
+ }
  function discoverProvider(expectedUrl,expectedFrameUrl){
   if(!env.isTop||loc.href!==expectedUrl||!episode(expectedUrl)||doc.hidden===true)return result('stale');
   const ch=challenge();if(ch===true)return result('manual_required');if(ch===null)return result('unavailable',null,'challenge_unverified');
   const frames=doc.querySelectorAll('iframe');
   if(frames.length>128)return result('unavailable',null,'provider_ambiguous');
-  const hits=[...frames].filter(f=>mediaVisible(f)&&provider(f.src));
+  let hits=[...frames].filter(f=>mediaVisible(f)&&provider(f.src));
+  // Any visible LostFilm iframe requires proof of the currently selected
+  // exact source row. It is never inferred from another player's label.
+  const lf=[...frames].filter(f=>lostfilmFrame(f.src)&&searchVisible(f)!==false);
+  if(lf.length>1)return result('unavailable',null,'provider_ambiguous');
+  const lfProof=lf.length===1?lostfilmSelection(lf[0],frames):null;
+  if(lf.length===1&&!lfProof)return result('unavailable',null,'provider_ambiguous');
+  if(lostfilmOuterActive()&&!lfProof)return result('unavailable',null,'provider_missing');
+  if(lfProof)hits=[lfProof.node];
   const hosts=doc.querySelectorAll('video-player');
   let shadowHost=null;
   if(hosts.length>1)return result('unavailable',null,'provider_ambiguous');
+  if(lfProof&&hosts.length===1&&mediaVisible(hosts[0])&&!hosts[0].shadowRoot)return result('unavailable',null,'provider_ambiguous');
   if(hosts.length===1&&hosts[0].shadowRoot){
    const host=hosts[0],nested=host.shadowRoot.querySelectorAll('iframe');
    if(nested.length>1)return result('unavailable',null,'provider_ambiguous');
@@ -853,13 +1269,17 @@ function createPlayer(env){
   // direct iframe; the iframe URL itself never leaves this extension.
   if(expectedFrameUrl!==undefined){const expected=safeURL(expectedFrameUrl);
    if(!expected||!provider(expectedFrameUrl)||expected.href!==u.href)return result('stale');}
-  if(u.hostname===CDN){
+  if(u.hostname===LOSTFILM){
+   if(!lfProof||shadowHost)return result('stale');
+   if(expectedFrameUrl===undefined)discoveredFrame={node:new WeakRef(lfProof.node),root:new WeakRef(lfProof.root),row:new WeakRef(lfProof.row),href:lfProof.href};
+   else if(!discoveredFrame||discoveredFrame.node.deref()!==lfProof.node||discoveredFrame.root?.deref()!==lfProof.root||discoveredFrame.row?.deref()!==lfProof.row||discoveredFrame.href!==lfProof.href)return result('stale');
+  }else if(u.hostname===CDN){
    if(expectedFrameUrl===undefined)discoveredFrame={node:new WeakRef(hits[0]),host:shadowHost?new WeakRef(shadowHost):null,path:u.pathname};
    else if(!discoveredFrame||(discoveredFrame.host?discoveredFrame.host.deref():null)!==shadowHost||discoveredFrame.node.deref()!==hits[0]||discoveredFrame.path!==u.pathname)return result('stale');
   }
   return {status:'ok',hostname:u.hostname};
  }
- return {handle,view,discoverProvider,findSearchResult,selectSearchResult,findSearchList,selectListedResult,hello(expectedUrl){return loc.href===expectedUrl?{documentKey:key,url:loc.href}:null;}};
+ return {handle,view,discoverProvider,findSearchResult,selectSearchResult,findSearchList,selectListedResult,episodeList,hello(expectedUrl){return loc.href===expectedUrl?{documentKey:key,url:loc.href}:null;}};
 }
 const exported={createPlayer,createViewingObserver,viewingUrl,kindFor,episode,youtube,provider,searchQuery,exactTitle,organicVideoId};
 if(typeof module==='object'&&module.exports)module.exports=exported;
@@ -867,14 +1287,14 @@ root.JarvisPlayer=exported;
 if(typeof chrome!=='undefined'&&chrome.runtime&&chrome.runtime.onMessage&&typeof document!=='undefined'&&!root.__jarvisPlayerInstalledV1){
  Object.defineProperty(root,'__jarvisPlayerInstalledV1',{value:true});
  const key=typeof crypto.randomUUID==='function'?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(24))).map(x=>x.toString(16).padStart(2,'0')).join('');
- const player=createPlayer({document,location,getComputedStyle:root.getComputedStyle.bind(root),documentKey:key,isTop:root===root.top,viewing:{mono:()=>performance.now(),random:()=>crypto.randomUUID(),wall:()=>Date.now(),observe:cb=>new MutationObserver(cb),page:root,setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)}});
+ const player=createPlayer({document,location,getComputedStyle:root.getComputedStyle.bind(root),documentKey:key,isTop:root===root.top,openOrClosedShadowRoot:typeof chrome.dom?.openOrClosedShadowRoot==='function'?element=>chrome.dom.openOrClosedShadowRoot(element):null,viewing:{mono:()=>performance.now(),random:()=>crypto.randomUUID(),wall:()=>Date.now(),observe:cb=>new MutationObserver(cb),page:root,setTimer:(fn,ms)=>setTimeout(fn,ms),clearTimer:id=>clearTimeout(id)}});
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   if(!sender||sender.id!==chrome.runtime.id||!msg)return false;
   if(msg.type==='jarvis.media.identify.v1'){
    const observed=player.hello(msg.expectedUrl);
    if(!observed){reply({status:'stale'});return false;}
    try{Promise.resolve(chrome.runtime.sendMessage({type:'jarvis.media.register.v1',documentKey:key,url:observed.url}))
-        .then(()=>reply({status:'ok'}),()=>reply({status:'unavailable'}));}
+        .then(receipt=>reply({status:receipt?.ok===true?'ok':'unavailable'}),()=>reply({status:'unavailable'}));}
    catch(_){reply({status:'unavailable'});}
    return true;
   }
@@ -887,6 +1307,7 @@ if(typeof chrome!=='undefined'&&chrome.runtime&&chrome.runtime.onMessage&&typeof
   }
   if(msg.type==='jarvis.youtube.searchCandidate.v1'){player.findSearchResult(msg).then(reply,()=>reply({status:'unavailable'}));return true;}
   if(msg.type==='jarvis.youtube.selectResult.v1'){reply(player.selectSearchResult(msg));return false;}
+  if(msg.type==='jarvis.spn.episodeList.v1'){player.episodeList(msg).then(reply,()=>reply({status:'unknown'}));return true;}
   if(msg.type==='jarvis.media.provider.v1'){reply(player.discoverProvider(msg.expectedUrl,msg.expectedFrameUrl));return false;}
   if(msg.type==='jarvis.media.hello.v1'){reply(player.hello(msg.expectedUrl));return false;}
   if(msg.type==='jarvis.viewing.v1'){reply(player.view(msg));return false;}

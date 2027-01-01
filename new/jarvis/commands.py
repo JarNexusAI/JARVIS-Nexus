@@ -1138,7 +1138,7 @@ def _run_impl(text, cfg, *, allow_aliases=True):
         if native_alarm:return extra(said,alarm_only=True)
         if explicit_search:return youtube_search_intent.perform(original,browser,youtube,apps.Problem,explicit=allow_aliases)
         if result_request is not None:
-            result=youtube.handle_result_request(result_request,browser)
+            result=youtube.handle_result_request(result_request,browser,recover_current=bool(allow_aliases and pending is None and youtube_result_intent.explicit_current_ordinal(original,result_request)))
             if result is not None:return result
     deafen_state=re.fullmatch(r"(?P<verb>включи|выключи|отключи) (?:мне )?наушники(?: в (?:дискорде|discord))?",said)
     if deafen_state is None and chat_client.is_rustcord():
@@ -2412,8 +2412,39 @@ def create_folder_command(t):
     Поддерживает: «создай папку Отчёты», «создай папку 2027 внутри папки Проекты»,
     «создай в загрузках папку Архив» и относительные пути вида «А\Б\В».
     """
-    original_t = t.strip(" .!?")
+    original_t = t.strip(" .!?,")
     s = original_t.lower().replace("ё", "е")
+    # A known location is not a folder name.
+    destination = r"(?:на рабочем столе|на рабочий стол|на desktop|в загрузках|в загрузки|в документах|в документы)"
+    location_only = re.fullmatch(
+        rf"создай (?:новую )?папку (?P<where>{destination})|"
+        rf"создай (?P<before>{destination}) (?:новую )?папку", s)
+    if location_only:
+        where = location_only.group("where") or location_only.group("before")
+        base = (Path(desktop()) if where.startswith("на ") else
+                Path.home() / ("Downloads" if "загруз" in where else "Documents"))
+        try:
+            if not base.is_dir():
+                return apps.Problem("Указанная папка назначения не найдена.")
+            for number in range(1, 1001):
+                name = "Новая папка" if number == 1 else f"Новая папка ({number})"
+                target = base / name
+                try:
+                    target.mkdir(parents=False, exist_ok=False)
+                except FileExistsError:
+                    continue
+                show_folder(target)
+                return "Папка создана: " + str(target)
+            return apps.Problem("Не удалось подобрать свободное имя папки.")
+        except OSError:
+            return apps.Problem("Не удалось создать папку в указанном месте.")
+    location_first = re.fullmatch(
+        rf"создай (?:новую )?папку (?P<where>{destination}) (?:с названием |с именем |под названием )?(?P<name>.+)", original_t, re.IGNORECASE)
+    if location_first:
+        where = location_first.group("where").lower()
+        where = {"на рабочий стол": "на рабочем столе", "на desktop": "на рабочем столе",
+                 "в загрузки": "в загрузках", "в документы": "в документах"}.get(where, where)
+        original_t = "создай папку " + location_first.group("name") + " " + where
     patterns = [
         (r"создай (?:новую )?папку (.+?) внутри (?:папки )?(.+)", "inside"),
         (r"создай (?:новую )?папку (.+?) в (?:папке )?(.+)", "inside"),

@@ -3,7 +3,7 @@
  */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.JarvisNativeAssociation=api;})(globalThis,()=>{
 'use strict';
-const ID='jhmoloknafpfdnkfiolbaoclhglogmnk',HOST='com.jarvis.browser_association',VERSION='1.0.16',PACKAGE_VERSION='1.0.18',PROTOCOL='jarvis-native-association-v1';
+const ID='jhmoloknafpfdnkfiolbaoclhglogmnk',HOST='com.jarvis.browser_association',VERSION='1.0.16',PACKAGE_VERSION='1.0.22',PROTOCOL='jarvis-native-association-v1';
 const KEY='jarvis.browser.association.v1',PROFILE=/^[A-Za-z0-9_-]{32}$/,HEX=/^[a-f0-9]{64}$/,CLIENT=/^[A-Za-z0-9_-]{32,96}$/;
 const FAIL=code=>{let e=new Error(code);e.jarvisNativeCode=code;throw e;};
 function exact(obj,keys){return !!obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(obj,k));}
@@ -31,21 +31,28 @@ function create(api,options={}){
   await s.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});return s;
  }
  async function read(s){const rows=await s.get(KEY);if(!rows||typeof rows!=='object')FAIL('TRUSTED_STORAGE_UNAVAILABLE');if(!Object.prototype.hasOwnProperty.call(rows,KEY))return null;const r=rows[KEY];if(!validRecord(r))FAIL('TRUST_CORRUPT');return r;}
- async function target(windowId,tabId){
+ async function windowSelection(){
+  const windows=await api.windows.getAll({populate:false,windowTypes:['normal']});
+  if(!Array.isArray(windows)||windows.some(w=>w&&w.incognito===true&&w.focused===true))FAIL('WINDOW_UNAVAILABLE');
+  const eligible=windows.filter(w=>w&&w.type==='normal'&&w.incognito===false&&positive(w.id));
+  if(eligible.length===1)return {windowId:eligible[0].id,selection:'sole'};
+  const focused=eligible.filter(w=>w.focused===true);
+  if(eligible.length>1&&focused.length===1)return {windowId:focused[0].id,selection:'focused'};
+  FAIL('WINDOW_UNAVAILABLE');
+ }
+ async function target(windowId,tabId,selection=null){
   if(!positive(windowId)||!positive(tabId))FAIL('WINDOW_UNAVAILABLE');
   const w=await api.windows.get(windowId),t=await api.tabs.get(tabId);
   if(!w||w.id!==windowId||w.type!=='normal'||w.incognito!==false||!t||t.id!==tabId||t.windowId!==windowId||t.incognito!==false||t.active!==true)FAIL('WINDOW_UNAVAILABLE');
+  if(selection){const again=await windowSelection();if(again.windowId!==windowId||again.selection!==selection||selection==='focused'&&w.focused!==true)FAIL('WINDOW_UNAVAILABLE');}
   return {windowId,tabId};
  }
  async function unique(){
-  identity();const windows=await api.windows.getAll({populate:false,windowTypes:['normal']});
-  if(!Array.isArray(windows))FAIL('WINDOW_UNAVAILABLE');
-  const eligible=windows.filter(w=>w&&w.type==='normal'&&w.incognito===false&&positive(w.id));
-  // More than one normal eligible window requires explicit selection in popup.
-  if(eligible.length!==1)FAIL('WINDOW_UNAVAILABLE');
-  const list=await api.tabs.query({windowId:eligible[0].id,active:true});
+  identity();const chosen=await windowSelection();
+  const list=await api.tabs.query({windowId:chosen.windowId,active:true});
   if(!Array.isArray(list)||list.length!==1)FAIL('WINDOW_UNAVAILABLE');
-  return target(eligible[0].id,list[0].id);
+  const targetProof=await target(chosen.windowId,list[0].id,chosen.selection);
+  return {...targetProof,selection:chosen.selection};
  }
  function transport(){
   identity();if(!api.runtime.connectNative)FAIL('APP_OFFLINE');
@@ -66,32 +73,33 @@ function create(api,options={}){
  function guard(owner){if(owner!==revision)FAIL('CANCELLED');}
  function fields(record,cn,sn,client,w,t,purpose){return [record.profile,ID,VERSION,record.epoch,cn,sn,client,String(w),String(t),purpose];}
  function base(op,record,nonce,client,w,t){return {op,profile:record.profile,version:VERSION,protocol:PROTOCOL,nonce,client,window:String(w),tab:String(t)};}
- async function authenticate(port,record,client,w,t,purpose,owner){
+ async function authenticate(port,record,client,w,t,purpose,owner,selection=null){
   const cn=random(32),request={...base('challenge',record,cn,client,w,t),purpose};
   const r=await port.request(request);guard(owner);errorCode(r);
   if(!exact(r,['status','epoch','server_nonce','server_proof'])||r.status!=='challenge'||r.epoch!==record.epoch||!HEX.test(r.server_nonce)||!HEX.test(r.server_proof))FAIL('SERVER_AUTH_FAILED');
   const f=fields(record,cn,r.server_nonce,client,w,t,purpose);
   if(!equal(await proof(webcrypto,record.key,'server',f),r.server_proof))FAIL('SERVER_AUTH_FAILED');
-  await target(w,t);guard(owner);
+  await target(w,t,selection);guard(owner);
   const domain=purpose==='revoke'?'revoke':'client';
-  const cp=await proof(webcrypto,record.key,domain,f);guard(owner);
+  const cp=await proof(webcrypto,record.key,domain,f);await target(w,t,selection);guard(owner);
   const done=await port.request({...base(purpose==='revoke'?'revoke':'complete',record,r.server_nonce,client,w,t),proof:cp});guard(owner);errorCode(done);
   if(purpose==='revoke'){
     if(!exact(done,['status'])||done.status!=='revoked')FAIL('REVOKE_UNCONFIRMED');
     return null;
   }
   if(!exact(done,['status','ticket'])||done.status!=='bound'||typeof done.ticket!=='string'||!CLIENT.test(done.ticket))FAIL('INVALID_TICKET');
-  await target(w,t);guard(owner);
+  await target(w,t,selection);guard(owner);
   // Returned only to the private worker integration, never a popup/content response.
   return {ticket:done.ticket,clientId:client,windowId:w,tabId:t};
  }
- async function connect(w,t,{explicit=false}={}){
+ async function connect(w,t,{explicit=false,selection=null}={}){
+  if(explicit===true&&selection!==null||explicit===false&&!['sole','focused'].includes(selection))FAIL('WINDOW_UNAVAILABLE');
   if(busy)FAIL('BUSY');if(explicit!==true&&explicit!==false)FAIL('INVALID_PERMISSION');busy=true;const owner=++revision;
   let port;
   try{
    const s=await store();let record=await read(s);guard(owner);
    if(!record&&!explicit)FAIL('NOT_ASSOCIATED');
-   await target(w,t);guard(owner);
+   await target(w,t,selection);guard(owner);
    const client=random(16);
    port=transport();activePort=port;
    if(!record){
@@ -111,12 +119,12 @@ function create(api,options={}){
     }
     const saved=await read(s);if(!saved||saved.profile!==record.profile||saved.epoch!==record.epoch||!equal(saved.key,record.key))FAIL('TRUSTED_STORAGE_UNAVAILABLE');
    }
-   return await authenticate(port,record,client,w,t,'pair',owner);
+   return await authenticate(port,record,client,w,t,'pair',owner,selection);
   }finally{if(port)port.close();if(activePort===port)activePort=null;busy=false;}
  }
  async function auto(){
   if(busy)FAIL('BUSY');const s=await store(),r=await read(s);if(!r)FAIL('NOT_ASSOCIATED');
-  const t=await unique();return connect(t.windowId,t.tabId,{explicit:false});
+  const t=await unique();const grant=await connect(t.windowId,t.tabId,{explicit:false,selection:t.selection});return {...grant,selection:t.selection};
  }
  async function revoke(w,t,{explicit=false}={}){
   if(explicit!==true)FAIL('CONFIRM_REQUIRED');

@@ -62,6 +62,19 @@ def deictic_index(raw):
     index=_ordinal(word)
     return index if type(index) is int and 1<=index<=10 else None
 
+def explicit_current_ordinal(raw,request):
+    """Fresh live selection only after explicit verb + ordinal + video noun."""
+    if not isinstance(raw,str) or request is None or request.kind!="ordinal" or type(request.selector) is not int:
+        return False
+    # No title/control/compound words. Ordinals accepted by existing parser only;
+    # a cardinal number of videos is never a selection.
+    m=re.fullmatch(r"(?:открой|включи|запусти|воспроизведи|выбери)\s+(?:пожалуйста\s+)?(.+?)\s+(?:видео|ролик)(?:\s+(?:на|в)\s+(?:youtube|ютубе?))?[.!?]?",raw.strip(),re.I)
+    if not m:return False
+    word=m[1].casefold()
+    return bool(1<=request.selector<=10 and (re.fullmatch(_SUFFIX_ORD,word,re.I) or
+                 _ordinal(word)==request.selector and word not in ("один","одна","одно","раз","два","две","три","четыре","пять","шесть","семь","восемь","девять","десять") and not word.isdecimal()))
+
+
 def parse(raw):
     if not isinstance(raw,str) or len(raw)>512 or re.search(r"[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]",raw):return None
     index=deictic_index(raw)

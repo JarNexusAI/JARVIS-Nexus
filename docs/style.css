@@ -229,3 +229,22 @@ h2{font-size:clamp(35px,4.1vw,56px);font-weight:710;letter-spacing:-.052em;line-
  .updates-page .update-section{padding:15px 14px}
  .updates-page .update-entry-head h2{font-size:26px}
 }
+
+/* Release selector: native dropdown, accessible on desktop and touch devices. */
+.updates-page .update-selector[hidden],.update-list>li[hidden]{display:none}
+.updates-page .update-selector{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:15px 20px;border-radius:16px;background:linear-gradient(145deg,#1b2334,#151b28)}
+.updates-page .update-selector-copy{min-width:0}
+.updates-page .update-selector-copy label{display:block;font-size:14px;font-weight:650;color:var(--ink)}
+.updates-page .update-selector-copy p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.updates-page .update-selector-field{position:relative;flex:0 0 258px;max-width:100%}
+.updates-page .update-selector-field::after{content:"";display:block;position:absolute;right:15px;top:50%;width:8px;height:8px;border-right:2px solid #b9cafa;border-bottom:2px solid #b9cafa;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.updates-page .update-selector select{display:block;appearance:none;width:100%;min-height:44px;padding:10px 38px 10px 13px;box-sizing:border-box;border:1px solid rgba(164,184,234,.19);border-radius:11px;background:#121927;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;color-scheme:dark}
+.updates-page .update-selector select:focus-visible{outline:2px solid #a9bdfb;outline-offset:3px}
+.updates-page .update-selector select option{background:#121927;color:#e3e9fa;font-weight:500}
+.updates-page .update-selector-status{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
+.updates-page .update-label-archive{background:rgba(161,180,255,.08);color:#bac8f2}
+@media(max-width:620px){
+ .updates-page .update-selector{flex-direction:column;align-items:stretch;gap:10px;padding:14px 15px}
+ .updates-page .update-selector-field{flex:0 0 auto;width:100%}
+ .updates-page .update-selector select{font-size:16px}
+}

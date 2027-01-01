@@ -25,20 +25,77 @@
       <h1 id="updates-title">История <span class="headline-accent">обновлений.</span></h1>
       <p>Здесь собраны новые возможности, исправления и результаты проверок. Последний выпуск всегда находится вверху.</p>
     </section>
-    <ol class="update-list" aria-label="Выпуски по убыванию даты">
-      <li>
+    <div class="update-selector" data-release-picker hidden>
+      <div class="update-selector-copy">
+        <label for="release-version">Версия обновления</label>
+        <p>Выберите одну из трёх последних опубликованных версий.</p>
+      </div>
+      <div class="update-selector-field">
+        <select id="release-version" aria-controls="release-history">
+          <option value="0.1.14.8" selected>0.1.14.8 — последняя</option>
+          <option value="0.1.14.4">0.1.14.4 — предыдущая</option>
+          <option value="0.1.14.3">0.1.14.3 — предыдущая</option>
+        </select>
+      </div>
+      <span class="update-selector-status" role="status" aria-live="polite"></span>
+    </div>
+    <noscript><p class="update-note">Предыдущие версии: <a href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/tag/v0.1.14.4">0.1.14.4</a> · <a href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/tag/v0.1.14.3">0.1.14.3</a>.</p></noscript>
+    <ol class="update-list" id="release-history" aria-label="Последние опубликованные версии">
+        <li data-release-version="0.1.14.8">
+          <article class="update-entry" id="v0-1-14-8" aria-labelledby="release-0148">
+            <header class="update-entry-head">
+              <div>
+                <span class="update-label"><span class="signal-dot"></span> Последнее обновление</span>
+                <h2 id="release-0148">Версия 0.1.14.8</h2>
+                <p>Улучшена связь Jar с браузером, запуск видео и работа с контекстом сериала.</p>
+              </div>
+              <time datetime="2027-01-02">2 января 2027</time>
+            </header>
+            <div class="update-grid">
+              <section class="update-section" aria-labelledby="fixed-0148">
+                <h3 id="fixed-0148"><span class="update-marker" aria-hidden="true"></span> Что исправили</h3>
+                <ul>
+                  <li><strong>Запуск серии.</strong> Jar обнаруживает кнопку «Смотреть» внутри вложенного интерфейса плеера и нажимает её без ручного вмешательства.</li>
+                  <li><strong>Соединение с браузером.</strong> Расширение 1.0.22 автоматически пытается восстановить ранее подтверждённую связь, в том числе при переключении окон Edge.</li>
+                  <li><strong>Список серий.</strong> Запрос относится к открытому сезону и вкладке; не требуется создавать новую вкладку со списком другого сезона.</li>
+                  <li><strong>Контекст YouTube.</strong> Выбор видео по номеру использует подтверждённые результаты текущего поиска, когда они доступны.</li>
+                </ul>
+              </section>
+              <section class="update-section" aria-labelledby="tested-0148">
+                <h3 id="tested-0148"><span class="update-marker green" aria-hidden="true"></span> Что проверили</h3>
+                <ul>
+                  <li><strong>Реальный Edge.</strong> После перезагрузки JARVIS расширение восстановило связь без повторного нажатия «Подключить».</li>
+                  <li><strong>Управление плеером.</strong> В живом тесте «Включи серию» и «Поставь серию на паузу» выполнены за 1,237 и 0,634 секунды после переподключения.</li>
+                  <li><strong>Установка.</strong> Проверены 3416 файлов комплекта, повторное использование установленных компонентов и запуск Qt-интерфейса.</li>
+                  <li><strong>Автоматические тесты.</strong> Включают команды, контекст, ограничения безопасности и вложенный плеер.</li>
+                </ul>
+              </section>
+            </div>
+            <div class="update-proof" aria-label="Результаты автоматических проверок финальной сборки">
+              <div><strong>53/53</strong><span>сценарии сериала</span></div>
+              <div><strong>161/161</strong><span>интеграционные проверки</span></div>
+              <div><strong>5000/5000</strong><span>регрессионные сценарии</span></div>
+            </div>
+            <p class="update-note"><strong>Важно:</strong> автоматическое восстановление связи в живом тесте заняло больше 30 секунд. Результаты относятся к одному окружению Edge; не все браузеры, сервисы и плееры проверены вживую. Первоначальное разрешение браузера и проверку «Антибот» необходимо подтверждать пользователю.</p>
+            <div class="update-actions">
+              <a class="button button-primary" href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/download/v0.1.14.8/JARVIS-Nexus-Setup-0.1.14.8.exe">Скачать 0.1.14.8 <span class="arrow" aria-hidden="true">↓</span></a>
+              <a class="button button-secondary" href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/tag/v0.1.14.8" target="_blank" rel="noopener noreferrer">Полное описание и файлы <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </li>
+        <li data-release-version="0.1.14.4" hidden>
         <article class="update-entry" id="v0-1-14-4" aria-labelledby="release-0144">
           <header class="update-entry-head">
             <div>
-              <span class="update-label"><span class="signal-dot"></span> Последнее обновление</span>
+              <span class="update-label update-label-archive">Предыдущее обновление</span>
               <h2 id="release-0144">Версия 0.1.14.4</h2>
               <p>Jar лучше понимает продолжение команд и запоминает, с каким плеером, серией или видео вы работали.</p>
             </div>
             <time datetime="2027-01-01">1 января 2027</time>
           </header>
           <div class="update-grid">
-            <section class="update-section" aria-labelledby="fixed-title">
-              <h3 id="fixed-title"><span class="update-marker" aria-hidden="true"></span> Что исправили</h3>
+            <section class="update-section" aria-labelledby="fixed-0144">
+              <h3 id="fixed-0144"><span class="update-marker" aria-hidden="true"></span> Что исправили</h3>
               <ul>
                 <li><strong>Контекст «Сверхъестественного».</strong> Команды «включи видео» и «на весь экран» больше не должны автоматически открывать YouTube при работе с подтверждённым плеером сериала.</li>
                 <li><strong>Переходы между сериями и сезонами.</strong> Jar проверяет новую страницу, понимает продолжение команды, паузу и полноэкранный режим.</li>
@@ -46,8 +103,8 @@
                 <li><strong>Запуск плеера.</strong> Поддержан клик по подтверждённой центральной области видео или кнопке запуска; при потере контекста действие останавливается.</li>
               </ul>
             </section>
-            <section class="update-section" aria-labelledby="new-title">
-              <h3 id="new-title"><span class="update-marker green" aria-hidden="true"></span> Что добавили</h3>
+            <section class="update-section" aria-labelledby="new-0144">
+              <h3 id="new-0144"><span class="update-marker green" aria-hidden="true"></span> Что добавили</h3>
               <ul>
                 <li><strong>Память действий.</strong> Учитывает подтверждённый результат поиска YouTube и сохраняет контекст последующих запросов.</li>
                 <li><strong>Предпочтительная озвучка.</strong> Можно сохранить точное название дорожки после её подтверждённого выбора в поддерживаемом плеере.</li>
@@ -68,6 +125,46 @@
           </div>
         </article>
       </li>
+        <li data-release-version="0.1.14.3" hidden>
+          <article class="update-entry" id="v0-1-14-3" aria-labelledby="release-0143">
+            <header class="update-entry-head">
+              <div>
+                <span class="update-label update-label-archive">Предыдущее обновление</span>
+                <h2 id="release-0143">Версия 0.1.14.3</h2>
+                <p>Публичная сборка с установщиком Windows и первоначальной подготовкой локальных компонентов.</p>
+              </div>
+              <time datetime="2027-01-01">1 января 2027</time>
+            </header>
+            <div class="update-grid">
+              <section class="update-section" aria-labelledby="new-0143">
+                <h3 id="new-0143"><span class="update-marker" aria-hidden="true"></span> Что добавилось</h3>
+                <ul>
+                  <li><strong>Установщик EXE.</strong> Устанавливает Jar для текущего пользователя и создаёт ярлык.</li>
+                  <li><strong>Подготовка компонентов.</strong> При первом запуске загружаются Qwen3.5-2B, визуальный проектор, TinyASR и Qt; проверенные файлы используются повторно.</li>
+                  <li><strong>Портативный выпуск.</strong> ZIP можно запустить без установки после полной распаковки; Python 3.12 включён.</li>
+                </ul>
+              </section>
+              <section class="update-section" aria-labelledby="tested-0143">
+                <h3 id="tested-0143"><span class="update-marker green" aria-hidden="true"></span> Что проверили</h3>
+                <ul>
+                  <li><strong>Setup и EXE.</strong> Проверены распаковка, контрольные суммы и запуск Qt-интерфейса с подготовленными компонентами.</li>
+                  <li><strong>Конструктор.</strong> Проверены перенос элемента и загрузка сохранённого сценария в изолированном профиле.</li>
+                  <li><strong>Qt и Python.</strong> Проверены загрузка официальных библиотек, их целостность и фактические импорты.</li>
+                </ul>
+              </section>
+            </div>
+            <div class="update-proof" aria-label="Результаты проверок версии 0.1.14.3">
+              <div><strong>3416</strong><span>файлов установки</span></div>
+              <div><strong>3355</strong><span>файлов Python-runtime</span></div>
+              <div><strong>2/2</strong><span>изолированных COM-теста</span></div>
+            </div>
+            <p class="update-note"><strong>Ограничения этой версии:</strong> полная новая загрузка Qwen, её фактический вывод, микрофон, реальный браузер пользователя и динамическое озвучивание Silero/SAPI не проверялись сквозным тестом.</p>
+            <div class="update-actions">
+              <a class="button button-primary" href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/download/v0.1.14.3/JARVIS-Nexus-Setup-0.1.14.3.exe">Скачать 0.1.14.3 <span class="arrow" aria-hidden="true">↓</span></a>
+              <a class="button button-secondary" href="https://github.com/JarNexusAI/JARVIS-Nexus/releases/tag/v0.1.14.3" target="_blank" rel="noopener noreferrer">Полное описание и файлы <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </li>
     </ol>
   </main>
   <footer class="site-footer"><div class="container footer-row"><a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span>JARVIS<span class="brand-nexus">NEXUS</span></span></a><p>Персональный помощник для Windows · История версий</p><a href="index.html">На главную ↗</a></div></footer>

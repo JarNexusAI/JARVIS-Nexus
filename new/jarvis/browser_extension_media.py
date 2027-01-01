@@ -56,17 +56,28 @@ def _validated_state(value):
     return value
 
 _REASONS={
+    "lostfilm_video_missing":("unavailable","\u0412 \u043f\u043b\u0435\u0435\u0440\u0435 LostFilm \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e\u0435 \u0432\u0438\u0434\u0435\u043e. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443 \u043f\u043b\u0435\u0435\u0440\u0430; \u0435\u0441\u043b\u0438 \u043e\u043d \u0432\u044b\u0434\u0430\u0451\u0442 \u043e\u0448\u0438\u0431\u043a\u0443 404, \u043e\u0431\u043d\u043e\u0432\u0438\u0442\u0435 \u0441\u0435\u0440\u0438\u044e."),
+    "lostfilm_play_unconfirmed":("unknown","\u041f\u043b\u0435\u0435\u0440 LostFilm \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b \u0434\u0432\u0438\u0436\u0435\u043d\u0438\u0435 \u0432\u0438\u0434\u0435\u043e. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043b\u0435\u0435\u0440."),
+    "resume_required":("unavailable","\u041f\u043b\u0435\u0435\u0440 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b \u043a\u043d\u043e\u043f\u043a\u0443 \u00ab\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u00bb. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d\u043e."),
+    "resume_unconfirmed":("unknown","\u041d\u0430\u0436\u0430\u043b \u00ab\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u00bb, \u043d\u043e \u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u0435 \u0441 \u0441\u043e\u0445\u0440\u0430\u043d\u0451\u043d\u043d\u043e\u0439 \u043f\u043e\u0437\u0438\u0446\u0438\u0438 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u043e. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043b\u0435\u0435\u0440."),
     "embedded_start_unconfirmed":("unknown","\u041f\u043e\u043f\u044b\u0442\u0430\u043b\u0441\u044f \u043d\u0430\u0436\u0430\u0442\u044c \u00ab\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c\u00bb, \u043d\u043e \u043f\u043b\u0435\u0435\u0440 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b \u043d\u0430\u0447\u0430\u043b\u043e \u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0434\u0435\u043d\u0438\u044f. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443 \u0438\u043b\u0438 \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u043a\u043d\u043e\u043f\u043a\u0443 \u0432 \u0441\u0430\u043c\u043e\u043c \u043f\u043b\u0435\u0435\u0440\u0435. \u041f\u043e\u0432\u0442\u043e\u0440 \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438 \u043d\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u044f\u043b\u0441\u044f."),
     "embedded_start_available":("unavailable","\u0412\u0441\u0442\u0440\u043e\u0435\u043d\u043d\u044b\u0439 \u043f\u043b\u0435\u0435\u0440 \u0435\u0449\u0451 \u043d\u0435 \u0437\u0430\u043f\u0443\u0449\u0435\u043d. \u0421\u043a\u0430\u0436\u0438\u0442\u0435 \u00ab\u0432\u043a\u043b\u044e\u0447\u0438 \u0441\u0435\u0440\u0438\u0430\u043b\u00bb \u0438\u043b\u0438 \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u00ab\u0421\u043c\u043e\u0442\u0440\u0435\u0442\u044c\u00bb \u0432\u0440\u0443\u0447\u043d\u0443\u044e."),
+    "embedded_start_shadow_wrapper_missing":("unavailable","\u0412\u043d\u0443\u0442\u0440\u0435\u043d\u043d\u044f\u044f \u043e\u0431\u043b\u0430\u0441\u0442\u044c VK-\u043f\u043b\u0435\u0435\u0440\u0430 \u043d\u0430\u0439\u0434\u0435\u043d\u0430, \u043d\u043e \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
+    "embedded_start_shadow_unavailable":("unavailable","\u041f\u043b\u0435\u0435\u0440 \u043d\u0430\u0439\u0434\u0435\u043d, \u043d\u043e \u0431\u0440\u0430\u0443\u0437\u0435\u0440 \u043f\u043e\u043a\u0430 \u043d\u0435 \u043f\u0440\u0435\u0434\u043e\u0441\u0442\u0430\u0432\u0438\u043b \u0434\u043e\u0441\u0442\u0443\u043f \u043a \u0435\u0433\u043e \u0432\u043d\u0443\u0442\u0440\u0435\u043d\u043d\u0435\u0439 \u043e\u0431\u043b\u0430\u0441\u0442\u0438 \u0443\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0438\u044f. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
+    "embedded_start_no_control":("unavailable","\u0412 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u043e\u043c \u043f\u043b\u0435\u0435\u0440\u0435 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442 \u043e\u0431\u044b\u0447\u043d\u043e\u0439 \u043a\u043d\u043e\u043f\u043a\u0438 \u0437\u0430\u043f\u0443\u0441\u043a\u0430. \u041f\u0440\u043e\u0432\u0435\u0440\u0438\u043b \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443; \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
+    "embedded_start_structure":("unavailable","\u041a\u043d\u043e\u043f\u043a\u0430 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 \u043d\u0430\u0439\u0434\u0435\u043d\u0430, \u043d\u043e \u0435\u0451 \u043f\u0440\u0438\u043d\u0430\u0434\u043b\u0435\u0436\u043d\u043e\u0441\u0442\u044c \u043a \u0435\u0434\u0438\u043d\u0441\u0442\u0432\u0435\u043d\u043d\u043e\u043c\u0443 \u043f\u043b\u0435\u0435\u0440\u0443 \u0438\u043b\u0438 \u0442\u0438\u043f \u0434\u0435\u0439\u0441\u0442\u0432\u0438\u044f \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u044b. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
+    "embedded_start_hidden":("unavailable","\u041a\u043d\u043e\u043f\u043a\u0430 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 \u0441\u043a\u0440\u044b\u0442\u0430 \u0438\u043b\u0438 \u043d\u0435 \u043f\u043e\u044f\u0432\u0438\u043b\u0430\u0441\u044c \u043f\u043e\u0441\u043b\u0435 \u043f\u0440\u043e\u043a\u0440\u0443\u0442\u043a\u0438 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d\u043d\u043e\u0433\u043e \u043f\u043b\u0435\u0435\u0440\u0430. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
+    "embedded_start_occluded":("unavailable","\u041a\u043d\u043e\u043f\u043a\u0430 \u0437\u0430\u043f\u0443\u0441\u043a\u0430 \u043f\u043b\u0435\u0435\u0440\u0430 \u043f\u0435\u0440\u0435\u043a\u0440\u044b\u0442\u0430 \u043b\u0438\u0431\u043e \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0430 \u0434\u043b\u044f \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0433\u043e \u043d\u0430\u0436\u0430\u0442\u0438\u044f. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
+    "embedded_start_ambiguous":("unavailable","\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u043d\u0435\u0441\u043a\u043e\u043b\u044c\u043a\u043e \u043f\u043e\u0434\u0445\u043e\u0434\u044f\u0449\u0438\u0445 \u043a\u043d\u043e\u043f\u043e\u043a \u0437\u0430\u043f\u0443\u0441\u043a\u0430 \u0438\u043b\u0438 \u043d\u0435\u043e\u0434\u043d\u043e\u0437\u043d\u0430\u0447\u043d\u0430\u044f \u0441\u0442\u0440\u0443\u043a\u0442\u0443\u0440\u0430 \u043f\u043b\u0435\u0435\u0440\u0430. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
     "embedded_start_required":("unavailable","Во встроенном плеере пока нет доступного видео. Если видна кнопка «Смотреть», нажмите её вручную. После загрузки повторите команду."),
     "player_missing":("unavailable","На странице не найден видимый видеоплеер. Откройте нужную серию, дождитесь появления плеера и повторите команду."),
     "player_ambiguous":("unavailable","На странице несколько видимых видеоплееров. Оставьте нужный плеер открытым или выберите одну серию; затем повторите команду."),
     "player_not_ready":("unavailable","Плеер найден, но видео ещё не готово. Дождитесь загрузки; при необходимости вручную нажмите Play, затем повторите команду."),
     "ad_active":("unavailable","Сейчас активна реклама. Дождитесь основного видео и повторите команду."),
     "challenge_unverified":("unavailable","Не удалось надёжно проверить состояние страницы. Проверьте, нет ли проверки «Антибот», и повторите команду после её завершения."),
-    "provider_missing":("unavailable","Не найден видимый встроенный плеер. Проверьте, что именно нужная серия и её плеер открыты."),
+    "provider_missing":("unavailable","\u0414\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0439 \u0432\u0441\u0442\u0440\u043e\u0435\u043d\u043d\u044b\u0439 \u043f\u043b\u0435\u0435\u0440 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u044b\u0439 LostFilm \u0438 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443 \u043f\u043b\u0435\u0435\u0440\u0430. \u041d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043d\u0430\u0436\u0438\u043c\u0430\u043b."),
     "provider_ambiguous":("unavailable","Видно несколько встроенных плееров или их нельзя однозначно сопоставить. Оставьте один нужный плеер и повторите команду."),
-    "provider_unavailable":("unavailable","Встроенный плеер не подтвердил состояние. Проверьте загрузку и доступ к плееру в расширении JARVIS."),
+    "provider_unavailable":("unavailable","\u0412\u0441\u0442\u0440\u043e\u0435\u043d\u043d\u044b\u0439 \u043f\u043b\u0435\u0435\u0440 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u043b \u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b\u0439 \u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442. \u0415\u0441\u043b\u0438 LostFilm \u043d\u0435 \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u043b\u0441\u044f \u0438\u043b\u0438 \u0432\u044b\u0434\u0430\u0451\u0442 \u043e\u0448\u0438\u0431\u043a\u0443, \u043e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 \u0441\u0435\u0440\u0438\u044e \u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043b\u0435\u0435\u0440 \u0432\u0440\u0443\u0447\u043d\u0443\u044e. \u041d\u0430\u0436\u0430\u0442\u0438\u0435 \u043d\u0435 \u0432\u044b\u043f\u043e\u043b\u043d\u044f\u043b\u043e\u0441\u044c."),
     "provider_permission":("provider_required","Для встроенного плеера нужен отдельный доступ. В меню расширения JARVIS нажмите «Проверить видеоплеер», затем «Разрешить доступ к плееру» и подтвердите запрос браузера. Повторите команду."),
     "autoplay_blocked":("unsupported","Браузер запретил автоматический запуск видео. Один раз вручную нажмите Play в нужном плеере; затем можно управлять им голосом."),
     "fullscreen_blocked":("unsupported","Браузер запретил переход в полноэкранный режим без жеста пользователя. Нажмите кнопку полноэкранного режима на самом плеере. Не повторяю действие автоматически."),
@@ -99,7 +110,7 @@ def _bridge_message(exc,action):
         return "Не удалось подтвердить плеер. Проверьте подключение расширения, активную страницу и загрузку видео. Команда управления не отправлена."
     return _UNKNOWN
 
-def _result(raw,identity,document_id=None,*,allow_embedded_start=False):
+def _result(raw,identity,document_id=None,*,allow_embedded_start=False,allow_resume_probe=False):
     if not isinstance(raw,dict):_stop(_UNKNOWN)
     if (type(raw.get("tabId")) is not int or type(raw.get("windowId")) is not int
             or raw["tabId"]!=identity["tabId"] or raw["windowId"]!=identity["windowId"]
@@ -117,6 +128,10 @@ def _result(raw,identity,document_id=None,*,allow_embedded_start=False):
         episode=browser_bridge.spn_page_identity(identity["expectedUrl"])
         if episode not in (None,(0,0)):
             return doc,None
+    if (allow_resume_probe is True and document_id is None and status=="unavailable"
+            and reason=="resume_available" and "state" not in raw):
+        episode=browser_bridge.spn_page_identity(identity["expectedUrl"])
+        if episode not in (None,(0,0)):return doc,None
     # Reason codes are fixed and validated against status. Unknown or raw
     # strings never surface; old extensions with no reason retain safe text.
     if type(reason) is str and reason in _REASONS and _REASONS[reason][0]==status:
@@ -133,7 +148,7 @@ def _result(raw,identity,document_id=None,*,allow_embedded_start=False):
         if state["providerKind"]!="cdnvideohub" or not pos or not pos[0]:_stop(_UNKNOWN)
     return doc,state
 
-def _request(identity,action,document_id=None,value=None,*,before_send=None,cancelled=None,allow_embedded_start=False):
+def _request(identity,action,document_id=None,value=None,*,before_send=None,cancelled=None,allow_embedded_start=False,allow_resume_probe=False):
     if not enabled() or not browser_bridge.connected():
         _stop("\u041f\u0440\u044f\u043c\u043e\u0439 \u0440\u0435\u0436\u0438\u043c \u043d\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0451\u043d. \u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u0435 \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043d\u0438\u0435; \u0430\u0432\u0442\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043f\u0435\u0440\u0435\u0445\u043e\u0434 \u043a \u043a\u043b\u0438\u043a\u0430\u043c \u043e\u0442\u043a\u043b\u044e\u0447\u0451\u043d.")
     args={**identity,"action":action}
@@ -145,7 +160,7 @@ def _request(identity,action,document_id=None,value=None,*,before_send=None,canc
         else:raw=browser_bridge.request("media",timeout=10,**args)
     except (browser_bridge.BridgeError,RuntimeError,OSError,ValueError) as exc:
         _stop(_bridge_message(exc,action))
-    return _result(raw,identity,document_id,allow_embedded_start=allow_embedded_start is True and action=="probe")
+    return _result(raw,identity,document_id,allow_embedded_start=allow_embedded_start is True and action=="probe",allow_resume_probe=allow_resume_probe is True and action=="resumeProbe")
 
 def _request_guarded(identity,action,document_id,value=None,*,cancel_check,cancel_events=()):
     """Exact media mutation only. Capture global STOP and source-owner Events.
@@ -263,6 +278,19 @@ def _control_bound(tab,action,*,cancel_check=None,cancel_events=(),_required_doc
     if cancel_check is None and (type(cancel_events) is not tuple or cancel_events):
         _stop("Invalid partial media admission")
     if cancel_check is not None and cancel_check():_stop("Команда плееру отменена до отправки.")
+    if action=="resume-saved":
+        from . import task_cancel,action_links
+        generation=task_cancel.generation()
+        if not task_cancel.owned(generation) or not callable(cancel_check) or cancel_check():_stop(_UNKNOWN)
+        identity=adapter.pin(tab);episode=browser_bridge.spn_page_identity(identity["expectedUrl"])
+        if not episode or not episode[0] or tab.get("active") is not True:_stop(_STALE)
+        doc,empty=_request(identity,"resumeProbe",allow_resume_probe=True)
+        if empty is not None or not action_links.matches(identity,doc) or cancel_check():_stop(_UNKNOWN)
+        _,after=_request_guarded(identity,"resumeSaved",doc,cancel_check=cancel_check,cancel_events=cancel_events)
+        if (cancel_check() or after.get("providerKind")!="cdnvideohub" or after["paused"] is not False or after["ended"] is not False
+                or after.get("currentTime") is None or after["currentTime"]<=5):_stop(_REASONS["resume_unconfirmed"][1])
+        action_links.observed(identity,doc,"play")
+        return "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0435\u043d\u0438\u0435 \u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0430 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u043e."
     can_start=action in ("play","start") and callable(cancel_check)
     identity,doc,state=probe(tab,allow_embedded_start=True) if can_start else probe(tab)
     from . import action_links

@@ -10,7 +10,7 @@ from pathlib import Path
 
 # Native frame/HMAC schema version stays pinned to the installed v2 broker.
 # Package version below attests the new HTTP/media capability wire separately.
-PROTOCOL='jarvis-native-association-v1';VERSION='1.0.16';PACKAGE_VERSION='1.0.18'
+PROTOCOL='jarvis-native-association-v1';VERSION='1.0.16';PACKAGE_VERSION='1.0.22'
 EXTENSION='jhmoloknafpfdnkfiolbaoclhglogmnk'
 ORIGIN='chrome-extension://'+EXTENSION
 PROFILE=re.compile(r'[A-Za-z0-9_-]{32}\Z')

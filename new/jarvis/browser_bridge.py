@@ -181,11 +181,13 @@ def validate_command(op, args):
         "navigate": tab | {"url"}, "activate": tab, "close": tab,
         "windowFullscreen": tab | {"enabled"},
         "spnFocus": tab,
+        "spnEpisodeList": tab,
         "youtubeAttest": tab,
         "youtubeRevalidate": tab | {"proofKey"},
         "youtubeSelect": tab | {"query"},
         "youtubeRemember": tab | {"query"},
         "youtubeSelectOrdinal": tab | {"query","contextKey","selectorKind","selector"},
+        "youtubeSelectCurrentOrdinal": window | {"tabId","anchorKey","index"},
         "youtubeSelectContext": tab | {"query","contextKey","selectorKind","selector"},
         "youtubeListContext": tab | {"query","contextKey"},
         "youtubeSelectListed": tab | {"query","contextKey","listKey","index"},
@@ -207,7 +209,9 @@ def validate_command(op, args):
         numeric = {"seek": (-600, 600), "volume": (0, 1), "speed": (0.25, 4)}
         boolean = {"subtitles"}
         simple = {"play", "pause", "toggle", "restart", "mute", "unmute", "fullscreen", "exitFullscreen"}
-        if action == "probe":
+        if action in ("probe","resumeProbe"):
+            if action=="resumeProbe" and not (spn_page_identity(args.get("expectedUrl")) or (0,0))[0]:
+                raise ValueError("Invalid series resume probe")
             if keys not in (common, common | {"documentId"}):
                 raise ValueError("Invalid media probe")
         else:
@@ -215,7 +219,7 @@ def validate_command(op, args):
             if action in numeric:
                 if keys != common | {"value"} or not _number(args["value"], *numeric[action]):
                     raise ValueError("Invalid media value")
-            elif action in ("audioMenu","playCenter"):
+            elif action in ("audioMenu","playCenter","resumeSaved"):
                 pos=spn_page_identity(args.get("expectedUrl"))
                 if keys!=common or not pos or not pos[0]:
                     raise ValueError("Invalid series audio menu")
@@ -254,6 +258,8 @@ def validate_command(op, args):
             raise ValueError("Invalid current tab proof")
         if not youtube_new_destination(args["url"]):
             raise ValueError("Invalid YouTube destination")
+    if op=="spnEpisodeList" and not (spn_page_identity(args.get("expectedUrl")) or (0,0))[0]:
+        raise ValueError("Invalid current episode list target")
     if op=="spnFocus" and not spn_new_destination(args["expectedUrl"]):
         raise ValueError("Invalid Supernatural focus target")
     if op in ("spnNew","spnFind"):
@@ -269,6 +275,8 @@ def validate_command(op, args):
         raise ValueError("Invalid YouTube context proof")
     if op=="youtubeSelectListed" and (not _matches(ID_RE,args["listKey"]) or type(args["index"]) is not int or not 1<=args["index"]<=10):
         raise ValueError("Invalid YouTube list confirmation")
+    if op=="youtubeSelectCurrentOrdinal" and (not _matches(ID_RE,args["anchorKey"]) or type(args["index"]) is not int or not 1<=args["index"]<=10):
+        raise ValueError("Invalid current result selection")
     if op=="youtubeSelectOrdinal" and args["selectorKind"]!="ordinal":raise ValueError("Ordinal required")
     if op in ("youtubeSelectContext","youtubeSelectOrdinal"):
         kind,selector=args["selectorKind"],args["selector"]
@@ -286,7 +294,7 @@ def validate_command(op, args):
 
 
 PAIR_PROTOCOL="jarvis-browser-v2"
-_NATIVE_EXTENSION_VERSION="1.0.18"
+_NATIVE_EXTENSION_VERSION="1.0.22"
 _NATIVE_ORIGIN="chrome-extension://jhmoloknafpfdnkfiolbaoclhglogmnk"
 _NATIVE_TICKET_SECONDS=20
 _NATIVE_EPOCH_RE=re.compile(r"[0-9a-f]{64}\Z")
@@ -503,6 +511,8 @@ class Bridge:
                     and self._compatible_version(peer.get("version"),expected,peer.get("pair_mode")))
 
     def _supports_locked(self,op):
+        if op in ("spnEpisodeList","youtubeSelectCurrentOrdinal"):
+            return self._compatible_locked() and self._expected()==_NATIVE_EXTENSION_VERSION and self._peer.get("version")==self._expected()
         if op=="youtubeSelectOrdinal":
             return self._compatible_locked() and self._expected() in ("1.0.13",_NATIVE_EXTENSION_VERSION) and self._peer.get("version")==self._expected()
         return self._compatible_locked() and (op not in _ATTEST_OPS or
@@ -510,7 +520,7 @@ class Bridge:
 
     def supports(self,op):
         """Capability is derived from exact paired version, never page/model input."""
-        if op not in _ATTEST_OPS and op!="youtubeSelectOrdinal":return False
+        if op not in _ATTEST_OPS and op not in ("youtubeSelectOrdinal","youtubeSelectCurrentOrdinal"):return False
         with self._cv:
             self._expire_locked()
             bound=self._bound_peer.get()
@@ -708,7 +718,7 @@ class Bridge:
 
     def request(self, op, *, timeout=15, before_send=None, cancelled=None, **args):
         args = validate_command(op, args)
-        if op=="youtubeSelectOrdinal":
+        if op in ("youtubeSelectOrdinal","spnEpisodeList","youtubeSelectCurrentOrdinal"):
             if not callable(before_send) or not isinstance(cancelled,threading.Event):
                 raise BridgeError("Ordinal admission missing")
             # Full source-owner guard runs only on the original caller; it

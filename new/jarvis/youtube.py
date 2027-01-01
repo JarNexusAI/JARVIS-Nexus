@@ -1423,7 +1423,76 @@ def cancel_comment(draft, browser_module) -> str:
     return "Отменил. Комментарий не отправлен."
 
 
-def handle_result_request(request,browser_module):
+def _select_fresh_current_ordinal(index,browser_module,*,start_playback):
+    """Exact live active search, only for a fresh source-owned explicit ordinal.
+    This is neither a replay of prior commands nor an implicit site search.
+    """
+    global _DIRECT_SEARCH_CONTEXT,_PENDING_SEARCH_CONTEXT,_DEICTIC_SEARCH
+    from . import browser_extension_adapter as adapter,browser_bridge as bridge,task_cancel
+    from .task_context import session
+    missing="В текущей вкладке не подтвержден список результатов YouTube. Откройте результаты поиска и назовите номер видео."
+    failure="Не удалось подтвердить открытие результата YouTube. Проверьте текущую вкладку; повторно действие не отправлено."
+    generation=task_cancel.generation()
+    if not _direct_mode(browser_module) or not task_cancel.owned(generation) or not bridge.supports("youtubeSelectCurrentOrdinal"):
+        return apps.Problem(missing)
+    ticket=session.ticket()
+    with _SELECTION_LOCK:
+        if _DIRECT_LIST_CONTEXT is not None or _SELECTION_EVENT is not None or _SEARCH_IN_PROGRESS:
+            return apps.Problem(missing)
+        epoch=_CONTEXT_EPOCH
+    event=_begin_selection()
+    if event is None:return apps.Problem(missing)
+    try:
+        with bridge.bound_peer():
+            peer=bridge.observation_epoch()
+            def check():
+                if (peer is None or bridge.observation_epoch()!=peer or event.is_set()
+                        or epoch!=_CONTEXT_EPOCH or not task_cancel.owned(generation) or not session.valid(ticket)
+                        or _SEARCH_IN_PROGRESS or _DIRECT_LIST_CONTEXT is not None):
+                    raise RuntimeError("stale")
+            check()
+            # Before any mutation, consume the previous volatile proofs.
+            with _SELECTION_LOCK:
+                if event.is_set() or epoch!=_CONTEXT_EPOCH or _DIRECT_LIST_CONTEXT is not None or _SEARCH_IN_PROGRESS:
+                    return apps.Problem(missing)
+                _DIRECT_SEARCH_CONTEXT=_PENDING_SEARCH_CONTEXT=_DEICTIC_SEARCH=None
+            status,selected=adapter.select_current_youtube_ordinal(index,before_send=check,cancelled=event)
+            check()
+            if status!="opened" or not selected:
+                return apps.Problem({"not_found":missing,"manual_required":"YouTube требует ручного действия в браузере.",
+                                     "ambiguous":"Не удалось однозначно определить видео в видимом списке.",
+                                     "unavailable":"Список результатов YouTube пока не подтвержден. Проверьте текущую вкладку."}.get(status,failure))
+            # Worker has independently confirmed canonical watch navigation.
+            # Preserve the existing playback proof flow, without redundant probes.
+            if not start_playback:
+                if not _retain_watch(selected,ticket,peer,check,index):return apps.Problem(failure)
+                check()
+                return f"Видео №{index} из текущих результатов поиска YouTube открыто."
+            return _finish_context_open(selected,True,event)
+    except (RuntimeError,OSError,ValueError,TypeError,KeyError):return apps.Problem(failure)
+    finally:_finish_selection(event)
+
+
+def _prepare_expired_search_recheck(ctx):
+    """Extend an expired local receipt only by read-only exact old URL proof.
+
+    Do not re-target another query, peer, tab or document. The existing
+    pending-search recovery revalidates current window/tab and exact URL
+    in the worker before selecting, and refuses on a stale or failed proof.
+    """
+    global _DIRECT_SEARCH_CONTEXT,_PENDING_SEARCH_CONTEXT
+    from . import task_cancel
+    if not task_cancel.owned(task_cancel.generation()) or not _same_search(ctx):return
+    with _SELECTION_LOCK:
+        if (_DIRECT_SEARCH_CONTEXT is not ctx or _PENDING_SEARCH_CONTEXT is not None
+                or _DIRECT_LIST_CONTEXT is not None or _SELECTION_EVENT is not None or _SEARCH_IN_PROGRESS
+                or time.monotonic()<ctx.until):
+            return
+        _DIRECT_SEARCH_CONTEXT=None
+        _PENDING_SEARCH_CONTEXT=(ctx.tab,ctx.query,ctx.peer,_CONTEXT_EPOCH,time.monotonic()+_PENDING_SEARCH_TTL)
+
+
+def handle_result_request(request,browser_module,*,recover_current=False):
     if request.kind=="deictic_ordinal":
         return apps.Problem("Уточните контекст: откройте поиск YouTube прямой командой JARVIS и назовите результат. Ничего не открывал.")
     if request.kind=="invalid_context_title":
@@ -1443,6 +1512,20 @@ def handle_result_request(request,browser_module):
         if pending is not None and pending[4] and len(pending[3])==1:
             return _confirm_list(browser_module,"ordinal",pending[3][0],start_playback=request.play)
         return apps.Problem("Какой именно ролик? Назовите точное название или номер результата YouTube.")
+    # A displayed list has its own numbering (including expired/limited
+    # lists). Never reinterpret that numbering as a live page ordinal.
+    if recover_current and request.kind=="ordinal" and _DIRECT_LIST_CONTEXT is None and _direct_mode(browser_module):
+        from . import browser_bridge as bridge
+        # Preserve the existing receipt's authority/failure semantics whenever
+        # it exists. Only an initially absent proof may select live results
+        # directly. Never turn a stale peer/tab or a possibly sent operation
+        # into authority for another selection in the same utterance.
+        with _SELECTION_LOCK:
+            ctx,pending=_DIRECT_SEARCH_CONTEXT,_PENDING_SEARCH_CONTEXT
+        if ctx is None and pending is None and bridge.supports("youtubeSelectCurrentOrdinal"):
+            return _select_fresh_current_ordinal(request.selector,browser_module,start_playback=request.play)
+        if isinstance(ctx,_SearchProof) and time.monotonic()>=ctx.until and pending is None:
+            _prepare_expired_search_recheck(ctx)
     return _context_select(request.kind,request.selector,browser_module,start_playback=request.play)
 
 

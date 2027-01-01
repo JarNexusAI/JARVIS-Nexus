@@ -1,11 +1,11 @@
 {
-  "release": "0.1.14.4",
-  "extension": "1.0.18",
+  "release": "0.1.14.8",
+  "extension": "1.0.22",
   "scope": "public source-only snapshot, sanitized; no general first-party license; no user profile/binaries/models/media/QA logs",
-  "base_public_commit": "abe80fc8ecc493ad312250c2ae777683921770f0",
-  "base_source_manifest_sha256": "b049444db8800160dea0a1dbd9c388dcf58dfaa906a4562d1d62831d5253db1a",
-  "assembled_candidate_manifest_sha256": "16d7da88e71b818805867dd276921cf72cdacda4439a1cfe37020d25cdfdc3e5",
-  "candidate_status": "verified source-only snapshot; release gated on integrated binary, installer, and regression tests",
+  "base_public_commit": "5dbc2fc7ce996e9696b275a7e9d6a63f7a2e9558",
+  "base_source_manifest_sha256": "5ebad598bf9981551b8c388bef2787e5178b6e46e5aca29ba48cf8fa739686d1",
+  "assembled_candidate_manifest_sha256": "7d6cecba789b2c1a8ec806c49ebae96eb12992097e21c68b76b45d871a4d8083",
+  "candidate_status": "verified local build, live Edge playback and automatic reconnect after app restart; exact source-only snapshot; responsive release selector checked at four widths",
   "origin": {
     "BootstrapForm.cs": {
       "assembly_source": "build/BootstrapForm.cs",
@@ -13,7 +13,7 @@
     },
     "Launcher.cs": {
       "assembly_source": "build/Launcher.cs",
-      "sha256": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b"
+      "sha256": "d4f99c177fd8f1b564c41ef08af952ce58c3f3777383e4e5030f815aa4a52445"
     },
     "PUBLIC-VOICE-ASSETS.md": {
       "assembly_source": "outer/PUBLIC-VOICE-ASSETS.md",
@@ -25,7 +25,7 @@
     },
     "PublicModelBootstrap.cs": {
       "assembly_source": "build/PublicModelBootstrap.cs",
-      "sha256": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62"
+      "sha256": "b0dfee1d8112e1ebb117aae89ca406a32746f9b2bb430c23183207510f1cc8e1"
     },
     "README.md": {
       "publication_documentation_added": true
@@ -36,26 +36,27 @@
     },
     "Start.cmd": {
       "assembly_source": "outer/Start.cmd",
-      "sha256": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee"
+      "sha256": "54283e73d97800eac5e186ebffbff2360ba996dd26e952fd661ca989688026aa"
     },
     "THIRD_PARTY_NOTICES.md": {
       "assembly_source": "outer/THIRD_PARTY_NOTICES.md",
-      "sha256": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803"
+      "sha256": "cce0e86f6b13f7467afbda6c419eba1dfe03b5567ce9b7675f38b417324cf5f1"
     },
     "build.py": {
       "assembly_source": "build/build.py",
       "sha256": "6e56ef3615942bb943ae9c7feddcfb446f468bb45102dca865c10b90d59e6d0f"
     },
     "docs/index.html": {
-      "publication_changelog_update": true
+      "publication_documentation_added": true,
+      "verified_site_patch_sha256": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee"
     },
     "installer/Setup.cs": {
       "kind": "installer_source",
-      "sha256": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b"
+      "sha256": "1dd601a1a3ba76d9bc5f7757b4d2a662a8d9e675a7a72d8d07078b23d3f43fa8"
     },
     "installer/Setup.manifest": {
       "kind": "installer_source",
-      "sha256": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f"
+      "sha256": "aceea45b932722fafe2d26f12bd0317e72b67cb9b3bd451af201bafe07c6d1b8"
     },
     "installer/VerifySetup.cs": {
       "kind": "installer_source",
@@ -63,7 +64,7 @@
     },
     "installer/build_setup.py": {
       "kind": "installer_source",
-      "sha256": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682"
+      "sha256": "5cd694ee36d576ec6cc87a436284cd2dc8fd1d807b25d1fdd167926eb1c6025e"
     },
     "new/BrowserAccess.cs": {
       "assembly_source": "payload/BrowserAccess.cs",
@@ -71,11 +72,11 @@
     },
     "new/ExtensionSetup.cs": {
       "assembly_source": "payload/ExtensionSetup.cs",
-      "sha256": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802"
+      "sha256": "f37df874f1bc4bef53e6a197a4b193809c6b0bf3cf9223ec66e093b6fabe8427"
     },
     "new/JARVIS_VERSION.txt": {
       "assembly_source": "payload/JARVIS_VERSION.txt",
-      "sha256": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356"
+      "sha256": "b29d9e9fd0f6669d79450c76c7c9d101437df1129981aa6e770773d4fb24f512"
     },
     "new/JARVIS_commands.txt": {
       "assembly_source": "payload/JARVIS_commands.txt",
@@ -91,15 +92,15 @@
     },
     "new/assets/browser_extension/manifest.json": {
       "assembly_source": "payload/assets/browser_extension/manifest.json",
-      "sha256": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57"
+      "sha256": "1cb2b4f3138f4970881b3d13f7e380c7d438d9d75cc90404135df2f9cf855071"
     },
     "new/assets/browser_extension/native_association.js": {
       "assembly_source": "payload/assets/browser_extension/native_association.js",
-      "sha256": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2"
+      "sha256": "f3056e83ef823807296758f32379327936dcbf30cded08b87e10a40d25688bbc"
     },
     "new/assets/browser_extension/player.js": {
       "assembly_source": "payload/assets/browser_extension/player.js",
-      "sha256": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184"
+      "sha256": "4f5d6f8f4b15b51930f7f863b41be7b9086855009dd4137a15be2056d38fbb69"
     },
     "new/assets/browser_extension/popup.css": {
       "assembly_source": "payload/assets/browser_extension/popup.css",
@@ -111,15 +112,15 @@
     },
     "new/assets/browser_extension/popup.js": {
       "assembly_source": "payload/assets/browser_extension/popup.js",
-      "sha256": "71dfab307c4ad617c51da4fc3f34f2f9a29c406ca96758bbcd4dd686a565b84c"
+      "sha256": "ec7a2fce00f17db6ec4c76f6f4b60a988352ee8f8812e7e3487ce255e555e545"
     },
     "new/assets/browser_extension/worker.js": {
       "assembly_source": "payload/assets/browser_extension/worker.js",
-      "sha256": "9781b2bf8c507558364656d377cb8e101d2644a28a000688be50f9245171956c"
+      "sha256": "feb2e59896cb2b0c3ad8c7c2f2772bc818ce3c42fb5d1580837e09a727c81eb5"
     },
     "new/assets/browser_extension/worker_core.js": {
       "assembly_source": "payload/assets/browser_extension/worker_core.js",
-      "sha256": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620"
+      "sha256": "5f9d547594cc00e01422b88f49e6f81ca8ac235d49e6175949399bdc2ecce3d3"
     },
     "new/assets/connect_browser.ps1": {
       "assembly_source": "payload/assets/connect_browser.ps1",
@@ -183,7 +184,7 @@
     },
     "new/jarvis/action_links.py": {
       "assembly_source": "payload/jarvis/action_links.py",
-      "sha256": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75"
+      "sha256": "f10aaf4868b28be5fa34388f9644c752be3edaaddbd4b60404b75f586284f994"
     },
     "new/jarvis/activity_stats.py": {
       "assembly_source": "payload/jarvis/activity_stats.py",
@@ -267,19 +268,19 @@
     },
     "new/jarvis/browser_bridge.py": {
       "assembly_source": "payload/jarvis/browser_bridge.py",
-      "sha256": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52"
+      "sha256": "28a7546f38fd763625b212c4942996d4f993da4560b8aa4a84433b240707e7e1"
     },
     "new/jarvis/browser_extension_adapter.py": {
       "assembly_source": "payload/jarvis/browser_extension_adapter.py",
-      "sha256": "6414110b33b5d5b712b6d8401dec572c6f02bceb4ab528f12b1d0a0aad38059d"
+      "sha256": "676bb0593bf65a659a93f5b879078be326a8d7be35a55257dd8bfc91cffaa27e"
     },
     "new/jarvis/browser_extension_install.py": {
       "assembly_source": "payload/jarvis/browser_extension_install.py",
-      "sha256": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf"
+      "sha256": "e33320005eff351d4cbf5d955bd235f76ae2270dee6b20975b2d2dd8e1b4e94a"
     },
     "new/jarvis/browser_extension_media.py": {
       "assembly_source": "payload/jarvis/browser_extension_media.py",
-      "sha256": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a"
+      "sha256": "fd6ff3bf42437a9186014ec049d3b45e0ebf3037a8b23ea5e754fb1a4610d758"
     },
     "new/jarvis/browser_preference_correction.py": {
       "assembly_source": "payload/jarvis/browser_preference_correction.py",
@@ -315,7 +316,7 @@
     },
     "new/jarvis/commands.py": {
       "assembly_source": "payload/jarvis/commands.py",
-      "sha256": "4ca4567cd12636a440f16b3ceca49ef8608d3620e41f83a57c78e38cafcc8cc9"
+      "sha256": "fd476a22412bb9a7187fef5e8b854228bb23adcfac05174cbb5df6b65bffbf82"
     },
     "new/jarvis/conditional_reminders.py": {
       "assembly_source": "payload/jarvis/conditional_reminders.py",
@@ -531,7 +532,7 @@
     },
     "new/jarvis/native_authority.py": {
       "assembly_source": "payload/jarvis/native_authority.py",
-      "sha256": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389"
+      "sha256": "1abefe6edfcc8ec266a2c3c55263bbc005ba7eda7970f06903aefbafcece1489"
     },
     "new/jarvis/native_pairing_service.py": {
       "assembly_source": "payload/jarvis/native_pairing_service.py",
@@ -599,7 +600,7 @@
     },
     "new/jarvis/public_qt_setup.py": {
       "assembly_source": "payload/jarvis/public_qt_setup.py",
-      "sha256": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551"
+      "sha256": "41412851cb734bd4a92b89bd8a8587bfeb92edcbe05f796faee774141f81224b"
     },
     "new/jarvis/qt_activity_privacy.py": {
       "assembly_source": "payload/jarvis/qt_activity_privacy.py",
@@ -927,7 +928,7 @@
     },
     "new/jarvis/spn.py": {
       "assembly_source": "payload/jarvis/spn.py",
-      "sha256": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8"
+      "sha256": "6c643016dad929070b406c7988c421036d2901f4573658d97e7433efc8051ff9"
     },
     "new/jarvis/spn_audio_preference.py": {
       "assembly_source": "payload/jarvis/spn_audio_preference.py",
@@ -935,7 +936,7 @@
     },
     "new/jarvis/spn_direct_episode.py": {
       "assembly_source": "payload/jarvis/spn_direct_episode.py",
-      "sha256": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd"
+      "sha256": "da9f46ac6fc8d55e4268722bf6be9e6bba811653673a19ed3d206d5248d4ff1f"
     },
     "new/jarvis/storage/__init__.py": {
       "assembly_source": "payload/jarvis/storage/__init__.py",
@@ -1063,7 +1064,7 @@
     },
     "new/jarvis/youtube.py": {
       "assembly_source": "payload/jarvis/youtube.py",
-      "sha256": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157"
+      "sha256": "66dd308cbbd8891177d13ef4aba82ebd62f3c8750ef90140f18b4849c5dd1ad9"
     },
     "new/jarvis/youtube_followup.py": {
       "assembly_source": "payload/jarvis/youtube_followup.py",
@@ -1071,7 +1072,7 @@
     },
     "new/jarvis/youtube_result_intent.py": {
       "assembly_source": "payload/jarvis/youtube_result_intent.py",
-      "sha256": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8"
+      "sha256": "92f6d6fc882b5b2c55a33c7ec21d3fe4651e47d607b6649e4a33c31dd2ea8f08"
     },
     "new/jarvis/youtube_search_intent.py": {
       "assembly_source": "payload/jarvis/youtube_search_intent.py",
@@ -1090,208 +1091,199 @@
       "sha256": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70"
     },
     "docs/style.css": {
-      "publication_changelog_update": true,
-      "compact_changelog_typography": true
+      "publication_documentation_added": true,
+      "verified_site_patch_sha256": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c"
     },
     "docs/updates.html": {
-      "publication_changelog_update": true
+      "publication_documentation_added": true,
+      "verified_site_patch_sha256": "6e30bddba26325b16508cdcb6054b2f81c7bf3f5e9c4007dc925a65082eb5ba6"
+    },
+    "PublicCacheReuse.cs": {
+      "assembly_source": "build/PublicCacheReuse.cs",
+      "sha256": "ad73e390b62858d319783ef48773083737fb2e427be3719b7adc5da43664c148"
+    },
+    "docs/site.js": {
+      "publication_documentation_added": true,
+      "verified_site_patch_sha256": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c"
     }
   },
   "delta": {
     "Launcher.cs": {
-      "before": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c",
-      "after": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b"
+      "before": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b",
+      "after": "d4f99c177fd8f1b564c41ef08af952ce58c3f3777383e4e5030f815aa4a52445"
+    },
+    "PublicCacheReuse.cs": {
+      "before": null,
+      "after": "ad73e390b62858d319783ef48773083737fb2e427be3719b7adc5da43664c148"
+    },
+    "PublicModelBootstrap.cs": {
+      "before": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62",
+      "after": "b0dfee1d8112e1ebb117aae89ca406a32746f9b2bb430c23183207510f1cc8e1"
     },
     "README.md": {
-      "before": "3402ee8ab8653080456fba0d135118133e1a8c976b268c826e9453161aa13d52",
-      "after": "39d4792cb8c465cd10e9c41669fb0d2b1b936bb677d4cacf26ff9af17186063e"
+      "before": "39d4792cb8c465cd10e9c41669fb0d2b1b936bb677d4cacf26ff9af17186063e",
+      "after": "09f672ffc4a21e9d9131502a9e5f52e855b6fa402db1bfac0c43e96d62ee86cb"
     },
     "Start.cmd": {
-      "before": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213",
-      "after": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee"
+      "before": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee",
+      "after": "54283e73d97800eac5e186ebffbff2360ba996dd26e952fd661ca989688026aa"
     },
     "THIRD_PARTY_NOTICES.md": {
-      "before": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93",
-      "after": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803"
+      "before": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803",
+      "after": "cce0e86f6b13f7467afbda6c419eba1dfe03b5567ce9b7675f38b417324cf5f1"
     },
     "docs/index.html": {
-      "before": "baddad0aaea6391b0152be8b90533fa10ccd600ea704b2ff9efa63ada28930fd",
-      "after": "855893889033fd9013054b593a0bd8fee93c7cb3ac6e1649a118890581615f1b"
+      "before": "855893889033fd9013054b593a0bd8fee93c7cb3ac6e1649a118890581615f1b",
+      "after": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee"
     },
-    "installer/Setup.cs": {
-      "before": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448",
-      "after": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b"
-    },
-    "installer/Setup.manifest": {
-      "before": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1",
-      "after": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f"
-    },
-    "installer/build_setup.py": {
-      "before": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5",
-      "after": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682"
-    },
-    "new/ExtensionSetup.cs": {
-      "before": "65a2c7cf09a669199aede9cb9fc06f16a2a5743ab9ce25e471ce70a174f2c1db",
-      "after": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802"
-    },
-    "new/JARVIS_VERSION.txt": {
-      "before": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501",
-      "after": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356"
-    },
-    "new/assets/browser_extension/manifest.json": {
-      "before": "ba265057359c487cab88fab7285d9e930a8b7aaf79ab932fe7bbc708db0736ce",
-      "after": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57"
-    },
-    "new/assets/browser_extension/native_association.js": {
-      "before": "9e18717ec4fd696c07f22c1611f73fe44da43f3b13537f631899dc9b9c190426",
-      "after": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2"
-    },
-    "new/assets/browser_extension/player.js": {
-      "before": "898ea4dace09b3d8ed3c0c2b4abf48376260bdb67ddf9682175c11679f96d4bf",
-      "after": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184"
-    },
-    "new/assets/browser_extension/worker_core.js": {
-      "before": "e1460addcdbc2dfd453650de39632c129d7d8ba254c6f5686ed887f497ee8c43",
-      "after": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620"
-    },
-    "new/jarvis/action_links.py": {
-      "before": null,
-      "after": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75"
-    },
-    "new/jarvis/assistant_router.py": {
-      "before": "67c78e4c266753a07283b659bad304cf36b3269396b77504cc6505dc84cd7e38",
-      "after": "ec68f6b2c878c991900b1fb7bd2d092cf0d8b4625d63d8bfc372747bbf3c55b4"
-    },
-    "new/jarvis/automatic_memory.py": {
-      "before": "5e6110f993ec5c4a041e00b035d0528695caa811f3be463b4d506d8e216062fc",
-      "after": "4e52e50f4dd45e3f184b0f8e76b3ab694fb3d170dea82ec968e0fc9366972b72"
-    },
-    "new/jarvis/browser_bridge.py": {
-      "before": "e9bd7d67056942f51041b4e0e53a4168d4d751243b643df84d883833b86a5227",
-      "after": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52"
-    },
-    "new/jarvis/browser_extension_install.py": {
-      "before": "714472e55e0416e4b2d23ea1db54d78af28070a6277aa9685885307b94f3873c",
-      "after": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf"
-    },
-    "new/jarvis/browser_extension_media.py": {
-      "before": "0b92545d580a3300a999f3b84f868d5dbf86b4a2f8bf45d0b99a3d51007b5e6f",
-      "after": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a"
-    },
-    "new/jarvis/native_authority.py": {
-      "before": "7444c524b019bbe1204f0b62e1b259c77fe984e8c420f47366378443ed16127f",
-      "after": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389"
-    },
-    "new/jarvis/native_pairing_service.py": {
-      "before": "061a4fe174f99e1192a04ea9816855fefe32b36b073db8038506b4cf9c304036",
-      "after": "6bc32d36e72129bd61d72fac5e2ef33dc6bcb8f262cc03131c49ffb0181bacdb"
-    },
-    "new/jarvis/qt_assistant.py": {
-      "before": "75f60b3072fc5757cb01b94eead5be1d7528e7b9e40729973e55a969493aa4b1",
-      "after": "a160a3563aa4799c8cee18c3170549467a9b5d0e576175dfcf371c29520af6db"
-    },
-    "new/jarvis/qt_browser_extension.py": {
-      "before": "4c7ca1b3774c8e46d6c4c985e02fc9d4d578babcc3958b258522b1a33bcba837",
-      "after": "367354eae6f328e6ce0c1357821412b2e902596dbc06c054c30a9f29561fa3be"
-    },
-    "new/jarvis/qt_reply_feedback.py": {
-      "before": "7909d2fc447d7c4cb4e676316c634c885b0bead74d554dd19c7842c2888ed539",
-      "after": "a3031897f1c880a66bb29fc9d28879792e1e87694ab6ebe73c62eb0f9ed16b5a"
-    },
-    "new/jarvis/qt_ui.py": {
-      "before": "4cf6ea5335150a2f343fadc0e516f037ce841efe29940cc9c97e6c25a42d04a5",
-      "after": "a583322c9006eb88f3957362740681b4a594509b207e519caf8bd1f67be17d59"
-    },
-    "new/jarvis/spn.py": {
-      "before": "a1282f4e1302cb9c423213e6218b58680e26205dfba33d5503023311799cfa54",
-      "after": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8"
-    },
-    "new/jarvis/spn_audio_preference.py": {
-      "before": null,
-      "after": "09fda7444165adb9f3b59456140976c01971e769ab882a3b03dd2478a99e563d"
-    },
-    "new/jarvis/spn_direct_episode.py": {
-      "before": "68f059e6f0554d154cf22b874c9843c599023a536c2ef787d740d74ed35a4fc5",
-      "after": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd"
-    },
-    "new/jarvis/task_cancel.py": {
-      "before": "a02ba2ff7735c60bbd11bad1faeb8bea8ae99875c9cd09a03b4c53cc33d3cf3f",
-      "after": "9eb0ca7775a47177799e18b557470c9e953c7df4e50ccbf87d0550529f9a218e"
-    },
-    "new/jarvis/task_context.py": {
-      "before": "f1ff49387fd6b5cee2319d390091b185d933ded742a9f2b6637d066404e33cc4",
-      "after": "eb922a531f4dc6ec1b9081461a73cd68e04d276a76a9444ec6c5f4e5e7d294ff"
-    },
-    "new/jarvis/youtube.py": {
-      "before": "dc89cacff0123ad2bca21dea7001a3bf70433065edc01fab2751ab68a334efa4",
-      "after": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157"
-    },
-    "new/jarvis/youtube_result_intent.py": {
-      "before": "9097e06e4c1ae41b3309d445e7e8484fa56d5996a608b22cdcc2ee137e78112c",
-      "after": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8"
-    },
-    "new/jarvis/youtube_search_intent.py": {
-      "before": "f34c2721858d27b0ff69e3b5dc5ab8763bed474725b009d285e2d5f044896818",
-      "after": "3c61da6e47771b9319b97209a1a39098b2d33e0161ce0571b6d0f0acbd1f757a"
-    },
-    "new/jarvis/youtube_sequence.py": {
-      "before": "a0f92b82e2bb8523ace4d0bdfda3801bb769a669cda1a65a975623fa65a802f0",
-      "after": "14171276197afb57c7268459632721466c4fca9f87ffc10a30fa178503012651"
-    },
-    "new/main.py": {
-      "before": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891",
-      "after": "ee3d21b27d41f569869e17d29daa1397723b849aa92423e782da09b0b00e39c4"
+    "docs/site.js": {
+      "before": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
+      "after": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c"
     },
     "docs/style.css": {
-      "before": "132106c56ba7a67f5b6e5d19ffd4c07b8ad0b1bb4cbb6ba8a28ba5012e6b2abf",
-      "after": "83c885a0fc98f585ac91a180f7d7c4ef73b50eec7fbd468eebcb902bfe318941"
+      "before": "83c885a0fc98f585ac91a180f7d7c4ef73b50eec7fbd468eebcb902bfe318941",
+      "after": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c"
     },
     "docs/updates.html": {
-      "before": null,
-      "after": "4ac14670d209b05d8ca0bd519ea776aaa6880e23e2ad5a2ca1e013a5d45ce607"
+      "before": "4ac14670d209b05d8ca0bd519ea776aaa6880e23e2ad5a2ca1e013a5d45ce607",
+      "after": "6e30bddba26325b16508cdcb6054b2f81c7bf3f5e9c4007dc925a65082eb5ba6"
+    },
+    "installer/Setup.cs": {
+      "before": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b",
+      "after": "1dd601a1a3ba76d9bc5f7757b4d2a662a8d9e675a7a72d8d07078b23d3f43fa8"
+    },
+    "installer/Setup.manifest": {
+      "before": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f",
+      "after": "aceea45b932722fafe2d26f12bd0317e72b67cb9b3bd451af201bafe07c6d1b8"
+    },
+    "installer/build_setup.py": {
+      "before": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682",
+      "after": "5cd694ee36d576ec6cc87a436284cd2dc8fd1d807b25d1fdd167926eb1c6025e"
+    },
+    "new/ExtensionSetup.cs": {
+      "before": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802",
+      "after": "f37df874f1bc4bef53e6a197a4b193809c6b0bf3cf9223ec66e093b6fabe8427"
+    },
+    "new/JARVIS_VERSION.txt": {
+      "before": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356",
+      "after": "b29d9e9fd0f6669d79450c76c7c9d101437df1129981aa6e770773d4fb24f512"
+    },
+    "new/assets/browser_extension/manifest.json": {
+      "before": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57",
+      "after": "1cb2b4f3138f4970881b3d13f7e380c7d438d9d75cc90404135df2f9cf855071"
+    },
+    "new/assets/browser_extension/native_association.js": {
+      "before": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2",
+      "after": "f3056e83ef823807296758f32379327936dcbf30cded08b87e10a40d25688bbc"
+    },
+    "new/assets/browser_extension/player.js": {
+      "before": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184",
+      "after": "4f5d6f8f4b15b51930f7f863b41be7b9086855009dd4137a15be2056d38fbb69"
+    },
+    "new/assets/browser_extension/popup.js": {
+      "before": "71dfab307c4ad617c51da4fc3f34f2f9a29c406ca96758bbcd4dd686a565b84c",
+      "after": "ec7a2fce00f17db6ec4c76f6f4b60a988352ee8f8812e7e3487ce255e555e545"
+    },
+    "new/assets/browser_extension/worker.js": {
+      "before": "9781b2bf8c507558364656d377cb8e101d2644a28a000688be50f9245171956c",
+      "after": "feb2e59896cb2b0c3ad8c7c2f2772bc818ce3c42fb5d1580837e09a727c81eb5"
+    },
+    "new/assets/browser_extension/worker_core.js": {
+      "before": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620",
+      "after": "5f9d547594cc00e01422b88f49e6f81ca8ac235d49e6175949399bdc2ecce3d3"
+    },
+    "new/jarvis/action_links.py": {
+      "before": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75",
+      "after": "f10aaf4868b28be5fa34388f9644c752be3edaaddbd4b60404b75f586284f994"
+    },
+    "new/jarvis/browser_bridge.py": {
+      "before": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52",
+      "after": "28a7546f38fd763625b212c4942996d4f993da4560b8aa4a84433b240707e7e1"
+    },
+    "new/jarvis/browser_extension_adapter.py": {
+      "before": "6414110b33b5d5b712b6d8401dec572c6f02bceb4ab528f12b1d0a0aad38059d",
+      "after": "676bb0593bf65a659a93f5b879078be326a8d7be35a55257dd8bfc91cffaa27e"
+    },
+    "new/jarvis/browser_extension_install.py": {
+      "before": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf",
+      "after": "e33320005eff351d4cbf5d955bd235f76ae2270dee6b20975b2d2dd8e1b4e94a"
+    },
+    "new/jarvis/browser_extension_media.py": {
+      "before": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a",
+      "after": "fd6ff3bf42437a9186014ec049d3b45e0ebf3037a8b23ea5e754fb1a4610d758"
+    },
+    "new/jarvis/commands.py": {
+      "before": "4ca4567cd12636a440f16b3ceca49ef8608d3620e41f83a57c78e38cafcc8cc9",
+      "after": "fd476a22412bb9a7187fef5e8b854228bb23adcfac05174cbb5df6b65bffbf82"
+    },
+    "new/jarvis/native_authority.py": {
+      "before": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389",
+      "after": "1abefe6edfcc8ec266a2c3c55263bbc005ba7eda7970f06903aefbafcece1489"
+    },
+    "new/jarvis/public_qt_setup.py": {
+      "before": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551",
+      "after": "41412851cb734bd4a92b89bd8a8587bfeb92edcbe05f796faee774141f81224b"
+    },
+    "new/jarvis/spn.py": {
+      "before": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8",
+      "after": "6c643016dad929070b406c7988c421036d2901f4573658d97e7433efc8051ff9"
+    },
+    "new/jarvis/spn_direct_episode.py": {
+      "before": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd",
+      "after": "da9f46ac6fc8d55e4268722bf6be9e6bba811653673a19ed3d206d5248d4ff1f"
+    },
+    "new/jarvis/youtube.py": {
+      "before": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157",
+      "after": "66dd308cbbd8891177d13ef4aba82ebd62f3c8750ef90140f18b4849c5dd1ad9"
+    },
+    "new/jarvis/youtube_result_intent.py": {
+      "before": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8",
+      "after": "92f6d6fc882b5b2c55a33c7ec21d3fe4651e47d607b6649e4a33c31dd2ea8f08"
     }
   },
   "files": {
     ".gitignore": "5ebb2ad099c1ee30318fb97ee58ebea574cc75333f8c09756de5565ab82b1e41",
     "BootstrapForm.cs": "e44b25ead8e8d1be5bafab5f64a1c6dd867296819d6042beffe718d7f606aeda",
-    "Launcher.cs": "e49ba604675d0260b1ec755e12620bc91c0bdd9a7fc4526e1eabe9d60e47769b",
+    "Launcher.cs": "d4f99c177fd8f1b564c41ef08af952ce58c3f3777383e4e5030f815aa4a52445",
     "PUBLIC-VOICE-ASSETS.md": "a630bcbe9e83292c9a23e83e43256e0f1b244dc0b9415bfac63724f10f0e4b15",
     "Payload.cs": "43439f6b379c93a1de1f62053d7b7687feb43c59266c2e8c5ed34fd277747f2a",
-    "PublicModelBootstrap.cs": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62",
-    "README.md": "39d4792cb8c465cd10e9c41669fb0d2b1b936bb677d4cacf26ff9af17186063e",
+    "PublicCacheReuse.cs": "ad73e390b62858d319783ef48773083737fb2e427be3719b7adc5da43664c148",
+    "PublicModelBootstrap.cs": "b0dfee1d8112e1ebb117aae89ca406a32746f9b2bb430c23183207510f1cc8e1",
+    "README.md": "09f672ffc4a21e9d9131502a9e5f52e855b6fa402db1bfac0c43e96d62ee86cb",
     "RestartHandoff.cs": "54a3fa2da1b908b42ae9c479b152033be6b25924d9dd2a793ce2651036817d3d",
-    "Start.cmd": "86a10a5732771f619fe8f0e15f38d33177424a331076df7a84314e19a0234eee",
-    "THIRD_PARTY_NOTICES.md": "709565f0a9f863fb5451dbb92d76a6414817db0d57182abb38a1f088826d9803",
+    "Start.cmd": "54283e73d97800eac5e186ebffbff2360ba996dd26e952fd661ca989688026aa",
+    "THIRD_PARTY_NOTICES.md": "cce0e86f6b13f7467afbda6c419eba1dfe03b5567ce9b7675f38b417324cf5f1",
     "build.py": "6e56ef3615942bb943ae9c7feddcfb446f468bb45102dca865c10b90d59e6d0f",
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
-    "docs/index.html": "855893889033fd9013054b593a0bd8fee93c7cb3ac6e1649a118890581615f1b",
-    "docs/site.js": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
-    "docs/style.css": "83c885a0fc98f585ac91a180f7d7c4ef73b50eec7fbd468eebcb902bfe318941",
-    "installer/Setup.cs": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b",
-    "installer/Setup.manifest": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f",
+    "docs/index.html": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee",
+    "docs/site.js": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c",
+    "docs/style.css": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c",
+    "docs/updates.html": "6e30bddba26325b16508cdcb6054b2f81c7bf3f5e9c4007dc925a65082eb5ba6",
+    "installer/Setup.cs": "1dd601a1a3ba76d9bc5f7757b4d2a662a8d9e675a7a72d8d07078b23d3f43fa8",
+    "installer/Setup.manifest": "aceea45b932722fafe2d26f12bd0317e72b67cb9b3bd451af201bafe07c6d1b8",
     "installer/VerifySetup.cs": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494",
-    "installer/build_setup.py": "4e2c432e7718d770f48b299338e5a283bb01cbc9495c2d1b4655114bfb055682",
+    "installer/build_setup.py": "5cd694ee36d576ec6cc87a436284cd2dc8fd1d807b25d1fdd167926eb1c6025e",
     "native/browser/CredentialTrustStore.cs": "c82c97df71c5af59e8baa70a9b62f741d3b9d577ed9757150797111cbe862edb",
     "native/browser/NativeBrokerHost.cs": "ec645e999b2a31c8f4adb5af2d304dae2f4d6f2108fe6eea6f7c8e6f1fb99661",
     "native/browser/NativeFrame.cs": "a0c5a2fdd45e8e1a659fe35b92f5b88f3506824cc9568962eb0ade9c8fb8e4a3",
     "native/browser/TrustCtl.cs": "d9f907e02609dd7dde4b4d26786a267648f5577670a09d1ab94f157484629732",
     "native/browser/TrustStore.cs": "7e2e0365292d08f3c649ed33a2fe8f49a5bc7d25725431a88b36cecf58c913b1",
     "new/BrowserAccess.cs": "8f1152a2e75c271eddc98ba0c42aa59faf3513cbc9db54d41414eb20e03dfc54",
-    "new/ExtensionSetup.cs": "db5b9bc22fb4c56bf0642345fbd7249820702abfc632bd95e98110d07d1ff802",
-    "new/JARVIS_VERSION.txt": "f5c65d98b6f37a195ecb3436d06eef02e9f5b09a86ea46b21372c1797372f356",
+    "new/ExtensionSetup.cs": "f37df874f1bc4bef53e6a197a4b193809c6b0bf3cf9223ec66e093b6fabe8427",
+    "new/JARVIS_VERSION.txt": "b29d9e9fd0f6669d79450c76c7c9d101437df1129981aa6e770773d4fb24f512",
     "new/JARVIS_commands.txt": "8943819d62644b6e1670b4921a312a89685229b228519ea2660c236b3009ad8c",
     "new/SileroSpeech.cs": "39650c2ef11e17098b5476857900c1ca32b437e61a352aa23dde5e3e0a6e5e4a",
     "new/SpeechSynth.cs": "ba3f508a8e8ce931709268276e72761c822d183f37ae26f8a6170bac0384e14f",
-    "new/assets/browser_extension/manifest.json": "84012e5ce4f0ebd9d9fd7b1aa4ccbf5d441e58dac672f95577b45c5dd1ec7a57",
-    "new/assets/browser_extension/native_association.js": "daa39bda419b8aa5f24d83c19f96785d2a64691b2de16877877a3ab8b7b2e6a2",
-    "new/assets/browser_extension/player.js": "43a48fc7a979089e9057036ddff4c70f75d1a8a4beed4df6257a6aeeca156184",
+    "new/assets/browser_extension/manifest.json": "1cb2b4f3138f4970881b3d13f7e380c7d438d9d75cc90404135df2f9cf855071",
+    "new/assets/browser_extension/native_association.js": "f3056e83ef823807296758f32379327936dcbf30cded08b87e10a40d25688bbc",
+    "new/assets/browser_extension/player.js": "4f5d6f8f4b15b51930f7f863b41be7b9086855009dd4137a15be2056d38fbb69",
     "new/assets/browser_extension/popup.css": "5397894cc18db630641330d3be02a160d315a332ca8e31c379f332f18c3156ef",
     "new/assets/browser_extension/popup.html": "f9d01e6c486a4c8bace227c5b53d6aec45ff200254717590337d1f6b8d86ba31",
-    "new/assets/browser_extension/popup.js": "71dfab307c4ad617c51da4fc3f34f2f9a29c406ca96758bbcd4dd686a565b84c",
-    "new/assets/browser_extension/worker.js": "9781b2bf8c507558364656d377cb8e101d2644a28a000688be50f9245171956c",
-    "new/assets/browser_extension/worker_core.js": "7f4b4eee3f9914c872996c69fb7a661c8f87239d035651bcfa108b5dbe041620",
+    "new/assets/browser_extension/popup.js": "ec7a2fce00f17db6ec4c76f6f4b60a988352ee8f8812e7e3487ce255e555e545",
+    "new/assets/browser_extension/worker.js": "feb2e59896cb2b0c3ad8c7c2f2772bc818ce3c42fb5d1580837e09a727c81eb5",
+    "new/assets/browser_extension/worker_core.js": "5f9d547594cc00e01422b88f49e6f81ca8ac235d49e6175949399bdc2ecce3d3",
     "new/assets/connect_browser.ps1": "5fa42e5f6753dae24c404d0cd9fb004d53f5901351bb89b696e5af5b6c8e6522",
     "new/assets/desktop_actions/JarvisOwnedActions.cs": "37ee719b89b3d96efc6169f2553549c2d0ab9a44f71fc38095dcbf86ef519735",
     "new/assets/desktop_actions/JarvisOwnedActions.manifest": "c7f200ac0ca8ef812d98a9c8f9d2d35cf20461c79242de64bc4674b5adc01adb",
@@ -1308,7 +1300,7 @@
     "new/jarvis/Inter-OFL.txt": "d81cddcf7b3028bef254a2a026c9021495b7526d592558eefb7f8cbf8ea8b60e",
     "new/jarvis/__init__.py": "28cd95b0044dc5abef4eace2cd05d79379c7421e3af7c6eaedf7579bcfc7e330",
     "new/jarvis/action_center.py": "7c8c1e206395cfe258eb2107bd40ccec9dd5990c9f071e443c0f94f0638b101a",
-    "new/jarvis/action_links.py": "d90c5696cd50465d5779e34df4f0e259906d99e6576637b170551f142cf37d75",
+    "new/jarvis/action_links.py": "f10aaf4868b28be5fa34388f9644c752be3edaaddbd4b60404b75f586284f994",
     "new/jarvis/activity_stats.py": "e240f134a86272b270a0296789ee7a85a5ec94b9a1a8710afcd5f0d0af04e7a4",
     "new/jarvis/alarm.py": "724e108ca1b09877ee102992be74a89c9d00121f65965f2500c14bf4597fa705",
     "new/jarvis/api_ai.py": "50f1f86138793c74b170ab7bcf9fa18005b5e8505934cabd7fa2c13ec42f002d",
@@ -1329,10 +1321,10 @@
     "new/jarvis/bootstrap.py": "bdf12794751ce3a64ff3e93d5c0bc1eea4e63da2d02b2ff6142587262a0731b0",
     "new/jarvis/browser.py": "bfa1f5b58e4e22314dd8977d9596d1df17503499dd16e28954dbe5a205be47ad",
     "new/jarvis/browser_assistant.py": "d9be3407a9d7e68bf655bbb413f88676eb4235e5a96e200c1a34e737f3640fb9",
-    "new/jarvis/browser_bridge.py": "dac920f24bd1b185a2d5cc2391bf45b94bcc1a11570b5d0e066278e5ed608a52",
-    "new/jarvis/browser_extension_adapter.py": "6414110b33b5d5b712b6d8401dec572c6f02bceb4ab528f12b1d0a0aad38059d",
-    "new/jarvis/browser_extension_install.py": "a68e35548aaf9bc45e849c072838c05a705a8cc3cb71a0f3b98c364ffec255bf",
-    "new/jarvis/browser_extension_media.py": "6b674d1be5e3c749b09d906f73477480cd39aa2135cceaf67ed8567c0e451f0a",
+    "new/jarvis/browser_bridge.py": "28a7546f38fd763625b212c4942996d4f993da4560b8aa4a84433b240707e7e1",
+    "new/jarvis/browser_extension_adapter.py": "676bb0593bf65a659a93f5b879078be326a8d7be35a55257dd8bfc91cffaa27e",
+    "new/jarvis/browser_extension_install.py": "e33320005eff351d4cbf5d955bd235f76ae2270dee6b20975b2d2dd8e1b4e94a",
+    "new/jarvis/browser_extension_media.py": "fd6ff3bf42437a9186014ec049d3b45e0ebf3037a8b23ea5e754fb1a4610d758",
     "new/jarvis/browser_preference_correction.py": "00ef500605575257d5bef40d779ab6ec10197d969e81ef1d693b3274367ded99",
     "new/jarvis/browser_sessions.py": "ae4f0580e092ba313a6a554e0baad771ef10f65b8620a20dc93521578642a4fd",
     "new/jarvis/browser_setup.py": "07d40ae8f729efe76a9701b56983b5d9843593acf252f97b87c5e2cff41cdea7",
@@ -1341,7 +1333,7 @@
     "new/jarvis/clock_intent.py": "e802bfc4eb96d9af6277f998910ad5af517cf9352ecd25f9de74569279c9e6ec",
     "new/jarvis/command_aliases.py": "47a0d0fa49bf07c18f7be9d4c42f947a9257f9541cc091b205eea8b961f6c570",
     "new/jarvis/command_catalog.py": "a6f19216043a42939110a871eadb332eca1c6b7ea25aaf768dead97c5fce3af5",
-    "new/jarvis/commands.py": "4ca4567cd12636a440f16b3ceca49ef8608d3620e41f83a57c78e38cafcc8cc9",
+    "new/jarvis/commands.py": "fd476a22412bb9a7187fef5e8b854228bb23adcfac05174cbb5df6b65bffbf82",
     "new/jarvis/conditional_reminders.py": "a2164cedf779de4ed0f7a9320b0b373cd5b4a700ca19b005cb2effd3ffbd82f0",
     "new/jarvis/conversation.py": "c0700909a2f33554a77bdb2b92413c61b11452c09ad31a5bef5f999b2118b329",
     "new/jarvis/core/__init__.py": "7425ea9f4c5df3252311883f0960f46960198692c70ddb9e4fea66a92e0aa4c4",
@@ -1395,7 +1387,7 @@
     "new/jarvis/memory_projects.py": "1df22341974a1225e0ab8cb1779e0732d7a4093b07d82bf4f7ce803e33ca190c",
     "new/jarvis/missed_count.py": "93a32e96c920c964968779928e951edd9414a5376d712eef5aec46f7a6c98434",
     "new/jarvis/mixed_plan_runtime.py": "bf7a7e236a376565a4d576ebd2af222e77432c4bf8ae9330e14c1985d3c387d7",
-    "new/jarvis/native_authority.py": "23238177e8b3425a9afef8d61f358b94954442be8e67c9213d2f4b6f70afc389",
+    "new/jarvis/native_authority.py": "1abefe6edfcc8ec266a2c3c55263bbc005ba7eda7970f06903aefbafcece1489",
     "new/jarvis/native_pairing_service.py": "6bc32d36e72129bd61d72fac5e2ef33dc6bcb8f262cc03131c49ffb0181bacdb",
     "new/jarvis/native_pipe.py": "b5f9e46dc47d0f12e43045f1c6ce800f7212635c4ca280bd04e07d431dd3d513",
     "new/jarvis/native_single_intent.py": "c127f4f4d757df904aff8f4331a2b43ce0cc94ee213bfc73e5b3e19adc92bc5b",
@@ -1412,7 +1404,7 @@
     "new/jarvis/profile_owner.py": "f5f6f781e3d5a4d4cb7f86f20f27dc8f9ee3970bb760e794b21c65abb44fc430",
     "new/jarvis/project_status_correction.py": "27433da29495919d26166319a82476ca77ebff898bf9352bf5c5701593dc9663",
     "new/jarvis/public_eugene_cache.py": "e9c33761e6b5d13f728f96d6e841f0018229141787db8f1bee747336ebf6bc30",
-    "new/jarvis/public_qt_setup.py": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551",
+    "new/jarvis/public_qt_setup.py": "41412851cb734bd4a92b89bd8a8587bfeb92edcbe05f796faee774141f81224b",
     "new/jarvis/qt_activity_privacy.py": "9c3e55531cca2b422242295bbaded3744458e36170ac3df657863afd45d44122",
     "new/jarvis/qt_ambient_dashboard.py": "9ac0567ba1e457c01c7a35ab7865acd057b4e80fd3d9385708b8f70ca25875db",
     "new/jarvis/qt_ambient_sheen.py": "4c1fab8def0a7fd382757d9b68411707e2b4a431576eb217a46e1b5faecf32f5",
@@ -1494,9 +1486,9 @@
     "new/jarvis/semantic_memory.py": "acc110fd9dbc219217c0a4b72dca67a17ece8412d4ccb72ba3b3fef6e47bb03c",
     "new/jarvis/silero_tts.py": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708",
     "new/jarvis/skydive_context.py": "69b53f162f3a7e003871078e0e894985efe3566690bb6babf51f83ca20d6c3a2",
-    "new/jarvis/spn.py": "3435be54f2d346a6062cabf623c82afdbeb7d1b0fbd721f5f9d71319adec91e8",
+    "new/jarvis/spn.py": "6c643016dad929070b406c7988c421036d2901f4573658d97e7433efc8051ff9",
     "new/jarvis/spn_audio_preference.py": "09fda7444165adb9f3b59456140976c01971e769ab882a3b03dd2478a99e563d",
-    "new/jarvis/spn_direct_episode.py": "c4075271c239c4cf482e57572c88f7a308da145450a03389469427c760f905fd",
+    "new/jarvis/spn_direct_episode.py": "da9f46ac6fc8d55e4268722bf6be9e6bba811653673a19ed3d206d5248d4ff1f",
     "new/jarvis/storage/__init__.py": "76938cc7f1e7d0643f56626bd90c6cab7019e47b326f16c6d84a929e54c1f573",
     "new/jarvis/storage/database.py": "d478096002710e52fd2dc03023cdd33709f7e0cd2a1f1df6b6b7ea4bbb6d81ef",
     "new/jarvis/sysmon.py": "aac1dc83dae0c97d11c45d3cc462fdbcaf428f16a8efb71889140738c464c03c",
@@ -1528,16 +1520,16 @@
     "new/jarvis/window_intent.py": "645544d9cf6445cf67398fc7792035488fd9a4c7aeb250f6d85b5456a843189d",
     "new/jarvis/windows_publisher.py": "af9dbcb34f4748b64a361663de2c05ac4efe36546bc27b5d5784588aa63d3b15",
     "new/jarvis/workflows.py": "64de36dfe67807438675cdab09de4fdddf09df435b0aa49d7b1c503799ac5ef3",
-    "new/jarvis/youtube.py": "dc045391f8b19a92a604634fcfd1389bde5f37ac7e8a24263280e5b257fde157",
+    "new/jarvis/youtube.py": "66dd308cbbd8891177d13ef4aba82ebd62f3c8750ef90140f18b4849c5dd1ad9",
     "new/jarvis/youtube_followup.py": "c40f331783b3c0cc15b03f13b9567af1b503ee9bce620baf6a5a7b74961879ad",
-    "new/jarvis/youtube_result_intent.py": "49a41a6020220cffc56489003030bb9d963e366bf2009e7fbe548727ee45c3e8",
+    "new/jarvis/youtube_result_intent.py": "92f6d6fc882b5b2c55a33c7ec21d3fe4651e47d607b6649e4a33c31dd2ea8f08",
     "new/jarvis/youtube_search_intent.py": "3c61da6e47771b9319b97209a1a39098b2d33e0161ce0571b6d0f0acbd1f757a",
     "new/jarvis/youtube_sequence.py": "14171276197afb57c7268459632721466c4fca9f87ffc10a30fa178503012651",
     "new/main.py": "ee3d21b27d41f569869e17d29daa1397723b849aa92423e782da09b0b00e39c4",
     "new/requirements.txt": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70",
     "requirements-dev.txt": "9a5a3352131e90962cb39f30d13db29f07e7e6b90f1a0bf78d2f9e9ca3a0cfd8",
     "scripts/check_source.py": "ffbd5db65fb06e7e983ce1b5d715cd2cac0ab2be890237ecdee246d4c1d11d1b",
-    "third_party/Freefall-LICENSE.txt": "478c053283805560aff36c87c89b64974a3eec03c20d5f02030a45e08aeacf49",
-    "docs/updates.html": "4ac14670d209b05d8ca0bd519ea776aaa6880e23e2ad5a2ca1e013a5d45ce607"
-  }
+    "third_party/Freefall-LICENSE.txt": "478c053283805560aff36c87c89b64974a3eec03c20d5f02030a45e08aeacf49"
+  },
+  "site_patch_manifest_sha256": "3c60b60e452092a00bdcac8aaca232819ea7e368a4005d6c3ca1d3be95f4c462"
 }

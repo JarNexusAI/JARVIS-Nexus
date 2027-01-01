@@ -39,6 +39,10 @@ def phrase(raw):
 
 def intent(raw,session):
     value=phrase(raw)
+    from . import spn_direct_episode as aliases
+    if aliases.fast_step_direction(raw) is not None:
+        with session.lock:
+            if session.player is not None or session.link_lost:return "episode_step"
     if value in _EXACT:return _EXACT[value]
     if value in ("следующая серия","следующий эпизод","предыдущая серия","предыдущий эпизод","прошлая серия","прошлый эпизод"):
         with session.lock:
@@ -59,7 +63,7 @@ def intent(raw,session):
         if isinstance(match,aliases.ContextMediaAlias):
             with session.lock:
                 if session.player is not None or session.link_lost:
-                    return match.action if match.action in ("play","fullscreen") else "clarify"
+                    return match.action if match.action in ("play","pause","fullscreen","exitFullscreen") else "clarify"
 
 _EXTERNAL_FINAL={
     "pause":"Пауза подтверждена.",
@@ -140,7 +144,10 @@ def dispatch(raw,cmd,source,ticket,*,session,collision,pending,closed,answer,ste
                 prior=session.player.target
                 peer=session.peer
                 deadline=session.player_until
-            alias="следующий эпизод" if phrase(raw).startswith("следующ") else "предыдущий эпизод"
+            from . import spn_direct_episode as aliases
+            direction=aliases.fast_step_direction(raw)
+            if direction is None:direction=1 if phrase(raw).startswith("\u0441\u043b\u0435\u0434\u0443\u044e\u0449") else -1
+            alias="следующий эпизод" if direction>0 else "предыдущий эпизод"
             if collision(alias):
                 answer(_MISSING)
                 return True

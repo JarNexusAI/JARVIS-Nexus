@@ -4,16 +4,17 @@
 'use strict';
 const BASE='http://127.0.0.1:47822',KEY='jarvis.paired-window.v1',ALARM='jarvis.opt-in.poll.v1';
 const ID=/^[A-Za-z0-9_-]{1,96}$/,TOKEN=/^[A-Za-z0-9_-]{16,96}$/,CODE=/^[A-Za-z0-9_-]{32}$/;
-const MEDIA=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu','playCenter']);
+const MEDIA=new Set(['probe','play','pause','toggle','seek','restart','volume','mute','unmute','speed','subtitles','fullscreen','exitFullscreen','audioTrack','audioMenu','playCenter','resumeProbe','resumeSaved']);
 const STATUS=new Set(['ok','unsupported','manual_required','unavailable','unknown','stale']);
 const YT=new Set(['youtube.com','www.youtube.com','m.youtube.com']);
 const SPN=new Set(['supernatural-spn.com','www.supernatural-spn.com']);
-const CDN='player.cdnvideohub.com';
+const CDN='player.cdnvideohub.com', LOSTFILM='plplayer.online';
+function lostfilmFrame(u,raw){return u.hostname===LOSTFILM&&u.protocol==='https:'&&(!u.port||u.port==='443')&&!u.hash&&!/[\u0000-\u0020\u007f\\]/.test(raw);}
 function cdnFrame(u,raw){
  // Only the observed series route shape. No query decoding or source extraction.
  return u.hostname===CDN&&/^https:\/\/player\.cdnvideohub\.com(?::443)?\/s2\/[a-z]\d\.\d{2}\.\d{3}\/[a-z]{5}\/$/.test(raw.split(/[?#]/,1)[0])&&!u.hash;
 }
-const VK=new Set(['vk.com','vkvideo.ru','www.vkvideo.ru',CDN]);
+const VK=new Set(['vk.com','vkvideo.ru','www.vkvideo.ru',CDN,LOSTFILM]);
 const VK_PERMISSIONS=['webNavigation','scripting'];
 const FAIL=(code)=>{const e=new Error(code);e.jarvisCode=code;throw e;};
 const isInt=(n)=>Number.isSafeInteger(n)&&n>=0;
@@ -52,7 +53,7 @@ const SEARCH_STATUS=new Set(['not_found','ambiguous','manual_required','unavaila
   const duplicate=new Set(r.rows.map(x=>x.videoId)).size!==r.rows.length||new Set(r.rows.map(x=>x.title.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase())).size!==r.rows.length;
   return r.confirmable===(!r.limited&&!duplicate);
  }
-function providerUrl(raw,hostname=null){const u=parsed(raw);return !!u&&u.protocol==='https:'&&(!u.port||u.port==='443')&&VK.has(u.hostname)&&(!hostname||u.hostname===hostname)&&(u.hostname===CDN?cdnFrame(u,raw):u.pathname==='/video_ext.php');}
+function providerUrl(raw,hostname=null){const u=parsed(raw);return !!u&&u.protocol==='https:'&&(!u.port||u.port==='443')&&VK.has(u.hostname)&&(!hostname||u.hostname===hostname)&&(u.hostname===CDN?cdnFrame(u,raw):u.hostname===LOSTFILM?lostfilmFrame(u,raw):u.pathname==='/video_ext.php');}
 // Only same episode on the two exact HTTPS SPN hosts is an accepted alias.
 // Never confuse a redirect to a different episode, login, or an unknown site.
 function seriesIdentity(raw){const u=parsed(raw);if(!u||u.protocol!=='https:'||(u.port&&u.port!=='443')||!SPN.has(u.hostname)||u.search||u.hash)return null;
@@ -79,6 +80,8 @@ function validArgs(op,a){
  const anchor=['windowId','tabId','expectedUrl'];let valid=false;
  switch(op){
   case 'current':return exact(a,[]);
+  case 'youtubeSelectCurrentOrdinal':
+   return exact(a,['windowId','tabId','anchorKey','index'])&&isInt(a.windowId)&&isInt(a.tabId)&&typeof a.anchorKey==='string'&&TOKEN.test(a.anchorKey)&&Number.isSafeInteger(a.index)&&a.index>=1&&a.index<=10;
   case 'youtubeNew':
    return exact(a,['windowId','tabId','anchorKey','url'])&&isInt(a.windowId)&&isInt(a.tabId)
     &&typeof a.anchorKey==='string'&&TOKEN.test(a.anchorKey)&&safeTarget(a.url)
@@ -90,6 +93,7 @@ function validArgs(op,a){
   case 'navigate':case 'new':valid=exact(a,[...anchor,'url'])&&safeTarget(a.url);break;
   case 'activate':case 'close':valid=exact(a,anchor);break;
   case 'spnFocus':valid=exact(a,anchor)&&spnPageIdentity(a.expectedUrl)!==null;break;
+  case 'spnEpisodeList':valid=exact(a,anchor)&&!!seriesIdentity(a.expectedUrl);break;
   case 'windowFullscreen':valid=exact(a,[...anchor,'enabled'])&&typeof a.enabled==='boolean';break;
   case 'youtubeSelect':case 'youtubeRemember':valid=exact(a,[...anchor,'query'])&&typeof a.query==='string'&&searchQuery(a.expectedUrl)===a.query;break;
    case 'youtubeListContext':case 'youtubeSelectListed':
@@ -108,13 +112,13 @@ function validArgs(op,a){
   case 'media':
    valid=exact(a,[...anchor,'action'],['documentId','value'])&&MEDIA.has(a.action);
    if(!valid)return false;
-   if(a.action==='probe'){if(has(a,'value')||(has(a,'documentId')&&(typeof a.documentId!=='string'||!ID.test(a.documentId))))return false;}
+   if(a.action==='probe'||a.action==='resumeProbe'){if(has(a,'value')||(has(a,'documentId')&&(typeof a.documentId!=='string'||!ID.test(a.documentId))))return false;}
    else if(typeof a.documentId!=='string'||!ID.test(a.documentId))return false;
    if(a.action==='seek')valid=typeof a.value==='number'&&Number.isFinite(a.value)&&a.value!==0&&Math.abs(a.value)<=600;
    else if(a.action==='volume')valid=typeof a.value==='number'&&Number.isFinite(a.value)&&a.value>=0&&a.value<=1;
    else if(a.action==='speed')valid=typeof a.value==='number'&&Number.isFinite(a.value)&&a.value>=.5&&a.value<=2;
    else if(a.action==='subtitles')valid=typeof a.value==='boolean';
-   else if(a.action==='audioMenu'||a.action==='playCenter')valid=!!seriesIdentity(a.expectedUrl)&&!has(a,'value');
+   else if(a.action==='audioMenu'||a.action==='playCenter'||a.action==='resumeProbe'||a.action==='resumeSaved')valid=!!seriesIdentity(a.expectedUrl)&&!has(a,'value');
    else if(a.action==='audioTrack')valid=!!seriesIdentity(a.expectedUrl)&&typeof a.value==='string'&&(a.value==='next'||/^name:[a-zа-я0-9][a-zа-я0-9 -]{0,63}$/u.test(a.value));
    else valid=!has(a,'value');break;
   default:return false;
@@ -122,7 +126,7 @@ function validArgs(op,a){
  return valid&&isInt(a.windowId)&&isInt(a.tabId)&&typeof a.expectedUrl==="string"&&(['youtubeSelect','youtubeRemember','youtubeSelectOrdinal','youtubeSelectContext','youtubeListContext','youtubeSelectListed'].includes(op)||exposed(a.expectedUrl)===a.expectedUrl);
 }
 const LABEL_RE=/^[a-zа-я0-9][a-zа-я0-9 -]{0,63}$/u;
-const MEDIA_REASON_STATUS={embedded_start_unconfirmed:'unknown',embedded_start_available:'unavailable',embedded_start_required:'unavailable',player_missing:'unavailable',player_ambiguous:'unavailable',player_not_ready:'unavailable',ad_active:'unavailable',challenge_unverified:'unavailable',provider_missing:'unavailable',provider_ambiguous:'unavailable',provider_unavailable:'unavailable',provider_permission:'provider_required',autoplay_blocked:'unsupported',fullscreen_blocked:'unsupported',fullscreen_unavailable:'unsupported',audio_unavailable:'unsupported',audio_not_found:'unsupported'};
+const MEDIA_REASON_STATUS={lostfilm_video_missing:'unavailable',lostfilm_play_unconfirmed:'unknown',resume_available:'unavailable',resume_required:'unavailable',resume_unconfirmed:'unknown',embedded_start_unconfirmed:'unknown',embedded_start_available:'unavailable',embedded_start_required:'unavailable',embedded_start_no_control:'unavailable',embedded_start_shadow_unavailable:'unavailable',embedded_start_shadow_wrapper_missing:'unavailable',embedded_start_structure:'unavailable',embedded_start_hidden:'unavailable',embedded_start_occluded:'unavailable',embedded_start_ambiguous:'unavailable',player_missing:'unavailable',player_ambiguous:'unavailable',player_not_ready:'unavailable',ad_active:'unavailable',challenge_unverified:'unavailable',provider_missing:'unavailable',provider_ambiguous:'unavailable',provider_unavailable:'unavailable',provider_permission:'provider_required',autoplay_blocked:'unsupported',fullscreen_blocked:'unsupported',fullscreen_unavailable:'unsupported',audio_unavailable:'unsupported',audio_not_found:'unsupported'};
 function mediaResult(reply){if(!exact(reply,['status'],['state','reason'])||!STATUS.has(reply.status))FAIL('INVALID_MEDIA_REPLY');const out={status:reply.status};if(has(reply,'reason')){if(typeof reply.reason!=='string'||!Object.prototype.hasOwnProperty.call(MEDIA_REASON_STATUS,reply.reason)||MEDIA_REASON_STATUS[reply.reason]!==reply.status)FAIL('INVALID_MEDIA_REPLY');out.reason=reply.reason;}
  if(has(reply,'state')){const s=reply.state;const bools=['paused','ended','muted','captions','fullscreen'];const nums=['currentTime','duration','volume','rate'];if(!exact(s,[...bools,...nums,'captionTracks'],['audioSelection','audioControl','startPhase'])||!bools.every(k=>typeof s[k]==='boolean')||!nums.every(k=>s[k]===null||(typeof s[k]==='number'&&Number.isFinite(s[k])&&s[k]>=0))||!isInt(s.captionTracks)||s.captionTracks>1000||(s.volume!==null&&s.volume>1))FAIL('INVALID_MEDIA_REPLY');out.state=Object.assign({},s);if(has(s,'startPhase')&&(reply.status!=='ok'||!['center-watch','center-video','clicked-paused','clicked-playing'].includes(s.startPhase)||s.ended||s.paused!==(s.startPhase!=='clicked-playing')))FAIL('INVALID_MEDIA_REPLY');if(has(s,'audioControl')&&(reply.status!=='ok'||!['chip','chip-ready'].includes(s.audioControl)))FAIL('INVALID_MEDIA_REPLY');if(has(s,'audioSelection')){const a=s.audioSelection;if(reply.status!=='ok'||!exact(a,['mode','before','after','count','label'])||!['tracks','menu'].includes(a.mode)||!isInt(a.count)||a.count<2||a.count>32||!isInt(a.before)||a.before>=a.count||!isInt(a.after)||a.after>=a.count||typeof a.label!=='string'||!LABEL_RE.test(a.label))FAIL('INVALID_MEDIA_REPLY');out.state.audioSelection={...a};}}
  if(reply.status==='ok'&&!out.state)FAIL('INVALID_MEDIA_REPLY');return out;}
@@ -144,7 +148,7 @@ function createController(api,options={}){
   if(row.url===null&&typeof tab.url==='string'&&tab.url&&tab.status==='complete'&&!tab.pendingUrl){
    const key=random();
    if(typeof key==='string'&&TOKEN.test(key)){
-    hiddenAnchor={c,id:tab.id,url:tab.url,key,expires:now()+15000};
+    hiddenAnchor={c,id:tab.id,url:tab.url,key,expires:now()+15000,attention};
     row.anchorKey=key;
    }
   }
@@ -230,7 +234,7 @@ function createController(api,options={}){
    return {status:'found',...publicTab(verified)};
   }finally{if(hiddenAnchor===proof)hiddenAnchor=null;}
  }
- const docs=new Map(),grants=new Map(),startOnly=new WeakSet(),centerOnly=new WeakSet(),playFollowup=new WeakSet();let providerDiscovery=null,providerPin=null,approvedPlayer=null;
+ const docs=new Map(),grants=new Map(),startOnly=new WeakSet(),centerOnly=new WeakSet(),playFollowup=new WeakSet(),resumeOnly=new WeakSet();let providerDiscovery=null,providerPin=null,approvedPlayer=null;
  const sessionStore=api.storage.session;
  function validPair(p){return (exact(p,['clientId','session','windowId','expiresAt','seen','version','protocol'])||exact(p,['clientId','session','windowId','expiresAt','seen','version','protocol','native'])&&p.native===true)&&p.version===extensionVersion()&&p.protocol===PROTOCOL&&VERSION.test(p.version)&&TOKEN.test(p.clientId)&&TOKEN.test(p.session)&&isInt(p.windowId)&&Number.isFinite(p.expiresAt)&&p.expiresAt>now()&&Array.isArray(p.seen)&&p.seen.length<=2048&&p.seen.every(i=>typeof i==='string'&&ID.test(i))&&new Set(p.seen).size===p.seen.length;}
  async function request(route,body,timeout=3000){
@@ -246,10 +250,11 @@ function createController(api,options={}){
  const POLL_IDLE_MS=400,POLL_AFTER_CONFIRMED_MS=50;
  function schedule(ms=POLL_IDLE_MS){if(!auto||!connection||timer!==null)return;timer=setTimeout(()=>{timer=null;void pollOnce();},ms);}
  async function load(){if(loading)return loading;loading=(async()=>{try{const data=await sessionStore.get(KEY);if(validPair(data[KEY])){connection=data[KEY];let w;try{w=await api.windows.get(connection.windowId);}catch(_){}if(!w||w.id!==connection.windowId||w.type!=='normal'||w.incognito){await drop('Связанное окно недоступно',true);return;}last='Подключено к выбранному окну';await arm();}else if(data[KEY])await sessionStore.remove(KEY);}catch(_){connection=null;last='Локальное хранилище недоступно';}})();return loading;}
- async function revokeProvider(){approvedPlayer=null;providerDiscovery=null;providerPin=null;
+ function clearProviderProof(){approvedPlayer=null;providerDiscovery=null;providerPin=null;}
+ async function revokeProvider(){clearProviderProof();
   if(api.permissions&&api.permissions.remove){for(const hostname of VK){try{await api.permissions.remove({origins:[`https://${hostname}/*`]});}catch(_){}}try{await api.permissions.remove({permissions:VK_PERMISSIONS});}catch(_){}}
  }
- async function drop(message,notify=false,reconnect=true){if(dropping)return;dropping=true;const prior=connection;pairEpoch++;connection=null;hiddenAnchor=null;searchContext=null;watchAttestation=null;viewingPin=null;restoreWindowState=null;docs.clear();grants.clear();last=message;try{await revokeProvider();if(timer!==null){clearTimeout(timer);timer=null;}try{await api.alarms.clear(ALARM);}catch(_){}
+ async function drop(message,notify=false,reconnect=true){if(dropping){if(!reconnect)await revokeProvider();return;}dropping=true;const prior=connection;pairEpoch++;connection=null;hiddenAnchor=null;searchContext=null;watchAttestation=null;viewingPin=null;restoreWindowState=null;docs.clear();grants.clear();last=message;try{if(reconnect)clearProviderProof();else await revokeProvider();if(timer!==null){clearTimeout(timer);timer=null;}try{await api.alarms.clear(ALARM);}catch(_){}
   // Clear in-memory authority before any optional network or storage operation.
   try{await sessionStore.set({[KEY]:{revoked:true}});await sessionStore.remove(KEY);}catch(_){}
   if(notify&&prior){try{await request('/disconnect',{clientId:prior.clientId,session:prior.session});}catch(_){}}
@@ -274,17 +279,28 @@ function createController(api,options={}){
    await delay(80);
   }FAIL('UNKNOWN_RESULT');
  }
- async function pair(code,windowId,tabId,nativeClient=null){await load();if(connection&&now()>=connection.expiresAt)await drop('Срок подключения истёк',true);if(pairing||dropping||connection)FAIL('ALREADY_CONNECTED');if(typeof code!=='string'||!CODE.test(code)||!isInt(windowId)||!isInt(tabId))FAIL('INVALID_PAIRING');pairing=true;const epoch=++pairEpoch;
-  try{const w=await api.windows.get(windowId),t=await api.tabs.get(tabId);if(!w||w.id!==windowId||w.type!=='normal'||w.incognito||!t||t.id!==tabId||t.windowId!==windowId||t.incognito||!t.active)FAIL('WRONG_WINDOW');
-   if(epoch!==pairEpoch)FAIL('PAIRING_CANCELLED');const clientId=nativeClient===null?random():nativeClient;if(typeof clientId!=='string'||!TOKEN.test(clientId))FAIL('INVALID_CLIENT');const version=extensionVersion();if(!version||nativeClient!==null&&version!=='1.0.18')FAIL('PAIR_VERSION_UNAVAILABLE');const payload={code,clientId,version,protocol:PROTOCOL};if(nativeClient!==null){payload.windowId=windowId;payload.tabId=tabId;}const r=await request('/pair',payload);if(exact(r,['error','expectedVersion','protocol'])&&r.error==='VERSION_MISMATCH')FAIL('PAIR_VERSION_MISMATCH');if(!exact(r,['session','expiresIn','version','protocol'])||r.version!==version||r.protocol!==PROTOCOL||typeof r.session!=='string'||!TOKEN.test(r.session)||!Number.isInteger(r.expiresIn)||r.expiresIn<1||r.expiresIn>28800)FAIL('INVALID_PAIR_RESPONSE');
+ async function autoPairScope(windowId,selection,focusEpoch){
+  if(!selection)return;
+  const windows=await api.windows.getAll({populate:false,windowTypes:['normal']});
+  if(attention!==focusEpoch||!Array.isArray(windows)||windows.some(w=>w&&w.incognito===true&&w.focused===true))FAIL('WRONG_WINDOW');
+  const eligible=windows.filter(w=>w&&w.type==='normal'&&w.incognito===false&&isInt(w.id));
+  const focused=eligible.filter(w=>w.focused===true);
+  if(selection==='sole'&&eligible.length===1&&eligible[0].id===windowId)return;
+  if(selection==='focused'&&eligible.length>1&&focused.length===1&&focused[0].id===windowId)return;
+  FAIL('WRONG_WINDOW');
+ }
+ async function pair(code,windowId,tabId,nativeClient=null,selection=null){await load();if(connection&&now()>=connection.expiresAt)await drop('Срок подключения истёк',true);if(pairing||dropping||connection)FAIL('ALREADY_CONNECTED');if(typeof code!=='string'||!CODE.test(code)||!isInt(windowId)||!isInt(tabId))FAIL('INVALID_PAIRING');pairing=true;const epoch=++pairEpoch,focusEpoch=attention;
+  try{const w=await api.windows.get(windowId),t=await api.tabs.get(tabId);if(!w||w.id!==windowId||w.type!=='normal'||w.incognito||!t||t.id!==tabId||t.windowId!==windowId||t.incognito||!t.active||selection&&(w.incognito!==false||t.incognito!==false||selection==='focused'&&w.focused!==true||attention!==focusEpoch))FAIL('WRONG_WINDOW');
+   await autoPairScope(windowId,selection,focusEpoch);
+   if(epoch!==pairEpoch)FAIL('PAIRING_CANCELLED');const clientId=nativeClient===null?random():nativeClient;if(typeof clientId!=='string'||!TOKEN.test(clientId))FAIL('INVALID_CLIENT');const version=extensionVersion();if(!version||nativeClient!==null&&version!=='1.0.22')FAIL('PAIR_VERSION_UNAVAILABLE');const payload={code,clientId,version,protocol:PROTOCOL};if(nativeClient!==null){payload.windowId=windowId;payload.tabId=tabId;}const r=await request('/pair',payload);if(exact(r,['error','expectedVersion','protocol'])&&r.error==='VERSION_MISMATCH')FAIL('PAIR_VERSION_MISMATCH');if(!exact(r,['session','expiresIn','version','protocol'])||r.version!==version||r.protocol!==PROTOCOL||typeof r.session!=='string'||!TOKEN.test(r.session)||!Number.isInteger(r.expiresIn)||r.expiresIn<1||r.expiresIn>28800)FAIL('INVALID_PAIR_RESPONSE');
    const fresh={clientId,session:r.session,windowId,expiresAt:now()+r.expiresIn*1000,seen:[],version,protocol:PROTOCOL};if(nativeClient!==null)fresh.native=true;
    // Recheck the exact pairing anchor after the remote exchange before enabling.
-   try{const t2=await api.tabs.get(tabId),w2=await api.windows.get(windowId);if(epoch!==pairEpoch||!t2||t2.id!==tabId||t2.windowId!==windowId||!t2.active||t2.incognito||!w2||w2.id!==windowId||w2.incognito||w2.type!=='normal')FAIL('WRONG_WINDOW');await sessionStore.set({[KEY]:fresh});if(epoch!==pairEpoch){await sessionStore.remove(KEY);FAIL('PAIRING_CANCELLED');}}
+   try{const t2=await api.tabs.get(tabId),w2=await api.windows.get(windowId);if(epoch!==pairEpoch||!t2||t2.id!==tabId||t2.windowId!==windowId||!t2.active||t2.incognito||!w2||w2.id!==windowId||w2.incognito||w2.type!=='normal'||selection&&(w2.incognito!==false||t2.incognito!==false||selection==='focused'&&w2.focused!==true||attention!==focusEpoch))FAIL('WRONG_WINDOW');await autoPairScope(windowId,selection,focusEpoch);await sessionStore.set({[KEY]:fresh});try{if(epoch!==pairEpoch||selection&&attention!==focusEpoch)FAIL('PAIRING_CANCELLED');await autoPairScope(windowId,selection,focusEpoch);if(epoch!==pairEpoch)FAIL('PAIRING_CANCELLED');}catch(e){const stored=await sessionStore.get(KEY);if(stored[KEY]&&stored[KEY].session===fresh.session)await sessionStore.remove(KEY);throw e;}}
    catch(e){try{await request('/disconnect',{clientId,session:r.session});}catch(_){}throw e;}
    connection=fresh;last='Подключено к выбранному окну';await arm();return state();
   }catch(e){last=e&&e.jarvisCode==='PAIR_VERSION_MISMATCH'?'Версия расширения не совпадает с JARVIS. Обновите расширение и подключитесь снова.':'Подключение не подтверждено';throw e;}finally{pairing=false;}
  }
- async function pairNative(g){if(!exact(g,['ticket','clientId','windowId','tabId'])||typeof g.ticket!=='string'||!CODE.test(g.ticket)||typeof g.clientId!=='string'||!TOKEN.test(g.clientId)||!isInt(g.windowId)||!isInt(g.tabId))FAIL('INVALID_PAIRING');return pair(g.ticket,g.windowId,g.tabId,g.clientId);}
+ async function pairNative(g,selection=null){if(selection!==null&&!['sole','focused'].includes(selection))FAIL('INVALID_PAIRING');if(!exact(g,['ticket','clientId','windowId','tabId'])||typeof g.ticket!=='string'||!CODE.test(g.ticket)||typeof g.clientId!=='string'||!TOKEN.test(g.clientId)||!isInt(g.windowId)||!isInt(g.tabId))FAIL('INVALID_PAIRING');return pair(g.ticket,g.windowId,g.tabId,g.clientId,selection);}
  function state(){const valid=!!connection&&now()<connection.expiresAt;return {connected:valid,windowId:valid?connection.windowId:null,provider:valid&&providerPin&&providerPin.doc?providerPin.hostname:null,version:valid?connection.version:extensionVersion(),protocol:PROTOCOL,message:connection&&!valid?'Срок подключения истёк':last};}
  async function disconnect(){await load();await drop('Не подключено',true,false);return state();}
  async function register(msg,sender){await load();const c=connection;if(!c||!exact(msg,['type','documentKey','url'])||msg.type!=='jarvis.media.register.v1'||!sender||sender.id!==api.runtime.id||typeof sender.documentId!=='string'||!ID.test(sender.documentId)||typeof msg.documentKey!=='string'||!TOKEN.test(msg.documentKey)||sender.url!==msg.url||!sender.tab||sender.tab.windowId!==c.windowId||(sender.documentLifecycle&&sender.documentLifecycle!=='active'))return {ok:false};
@@ -317,8 +333,8 @@ function createController(api,options={}){
   if(!api.webNavigation||!api.webNavigation.getAllFrames)FAIL('PROVIDER_PERMISSION_REQUIRED');
   const frames=await api.webNavigation.getAllFrames({tabId:pin.tabId});guard(c,deadline);if(!Array.isArray(frames))FAIL('PROVIDER_UNAVAILABLE');
   const tops=frames.filter(f=>f&&f.frameId===0&&f.parentFrameId===-1&&f.url===pin.topUrl&&f.documentId===pin.topDocumentId&&f.documentLifecycle==='active'&&!f.errorOccurred);
-  const candidates=frames.filter(f=>f&&f.parentFrameId===0&&f.frameId!==0&&providerUrl(f.url)&&typeof f.documentId==='string'&&ID.test(f.documentId)&&f.documentLifecycle==='active'&&!f.errorOccurred);
-  if(pin.hostname===CDN&&candidates.length===1&&candidates[0].parentDocumentId!==pin.topDocumentId)FAIL('STALE_PROVIDER_DOCUMENT');
+  const candidates=frames.filter(f=>f&&f.parentFrameId===0&&f.frameId!==0&&providerUrl(f.url,pin.hostname===LOSTFILM?LOSTFILM:null)&&typeof f.documentId==='string'&&ID.test(f.documentId)&&f.documentLifecycle==='active'&&!f.errorOccurred);
+  if([CDN,LOSTFILM].includes(pin.hostname)&&candidates.length===1&&candidates[0].parentDocumentId!==pin.topDocumentId)FAIL('STALE_PROVIDER_DOCUMENT');
   if(tops.length!==1||candidates.length!==1||!providerUrl(candidates[0].url,pin.hostname))FAIL('PROVIDER_AMBIGUOUS_OR_UNAVAILABLE');
   const frame=candidates[0];if(pin.documentId&&(frame.documentId!==pin.documentId||frame.frameId!==pin.frameId||frame.url!==pin.frameUrl))FAIL('STALE_PROVIDER_DOCUMENT');
   // Independently bind the webNavigation frame to the one visible iframe.
@@ -343,29 +359,36 @@ function createController(api,options={}){
   let reply;try{reply=await api.tabs.sendMessage(a.tabId,{type:'jarvis.media.provider.v1',expectedUrl:a.expectedUrl},{documentId:top.documentId});}catch(_){reply={status:'unavailable'};}
   await mediaDocGuard(c,a,top,deadline);
   if(!exact(reply,['status'],['hostname','reason']))return {status:'unavailable'};
-  if(reply.status==='ok'&&VK.has(reply.hostname)&&(reply.hostname!==CDN||seriesIdentity(a.expectedUrl)))return reply;
+  if(reply.status==='ok'&&VK.has(reply.hostname)&&(![CDN,LOSTFILM].includes(reply.hostname)||seriesIdentity(a.expectedUrl)))return reply;
   return {status:['manual_required','stale'].includes(reply.status)?reply.status:'unavailable',...(['provider_missing','provider_ambiguous','challenge_unverified'].includes(reply.reason)&&reply.status==='unavailable'?{reason:reply.reason}:{})};
  }
- async function enableProvider(hostname,automatic=null,limit=Infinity){await load();const c=connection,discovery=providerDiscovery;
-  if(!c||!discovery||discovery.hostname!==hostname||!VK.has(hostname)||now()>=discovery.expiresAt){if(!automatic)await revokeProvider();FAIL('PROVIDER_DISCOVERY_EXPIRED');}
+ async function enableProvider(hostname,automatic=null,limit=Infinity,readOnlyReattach=false){await load();const c=connection,discovery=providerDiscovery;
+  if(!c||!discovery||discovery.hostname!==hostname||!VK.has(hostname)||now()>=discovery.expiresAt){if(!automatic)clearProviderProof();FAIL('PROVIDER_DISCOVERY_EXPIRED');}
   if(automatic&&(approvedPlayer!==automatic||automatic.tabId!==discovery.tabId||automatic.hostname!==hostname))FAIL('STALE_PROVIDER_DOCUMENT');
   const deadline=Math.min(discovery.expiresAt,now()+6000,limit);try{
    const top=docs.get(discovery.tabId);if(!top||top.documentId!==discovery.topDocumentId||top.url!==discovery.topUrl)FAIL('STALE_PROVIDER_DOCUMENT');
    const frame=await verifyProvider(c,discovery,deadline);guard(c,deadline);
    if(providerDiscovery!==discovery||(automatic&&approvedPlayer!==automatic))FAIL('STALE_PROVIDER_DOCUMENT');
-   if(hostname===CDN&&automatic&&automatic.topDocumentId===discovery.topDocumentId&&automatic.documentId!==frame.documentId)FAIL('STALE_PROVIDER_DOCUMENT');
+   if(!readOnlyReattach&&[CDN,LOSTFILM].includes(hostname)&&automatic&&automatic.topDocumentId===discovery.topDocumentId&&automatic.documentId!==frame.documentId)FAIL('STALE_PROVIDER_DOCUMENT');
    const pin={...discovery,frameId:frame.frameId,documentId:frame.documentId,frameUrl:frame.url,doc:null};providerPin=pin;
    if(!api.scripting||!api.scripting.executeScript)FAIL('PROVIDER_PERMISSION_REQUIRED');
    const injected=await api.scripting.executeScript({target:{tabId:pin.tabId,documentIds:[pin.documentId]},files:['player.js']});guard(c,deadline);
    if(!Array.isArray(injected)||injected.length!==1||injected[0].documentId!==pin.documentId||injected[0].frameId!==pin.frameId)FAIL('PROVIDER_UNAVAILABLE');
    await verifyProvider(c,pin,deadline);guard(c,deadline);
    const reply=await api.tabs.sendMessage(pin.tabId,{type:'jarvis.media.identify.v1',expectedUrl:pin.frameUrl},{documentId:pin.documentId});guard(c,deadline);await verifyProvider(c,pin,deadline);
-   if(providerDiscovery!==discovery||(automatic&&approvedPlayer!==automatic)||providerPin!==pin||!reply||reply.status!=='ok'||!pin.doc)FAIL('PROVIDER_UNAVAILABLE');approvedPlayer={tabId:pin.tabId,hostname,topDocumentId:pin.topDocumentId,documentId:pin.documentId};return {status:'connected',hostname};
+   if(providerDiscovery!==discovery||(automatic&&approvedPlayer!==automatic)||providerPin!==pin||!reply||reply.status!=='ok'||!pin.doc)FAIL('PROVIDER_UNAVAILABLE');
+   let ready;
+   if(hostname===LOSTFILM&&!automatic&&!readOnlyReattach){
+    const observed=await askMedia(c,{windowId:pin.windowId,tabId:pin.tabId,expectedUrl:pin.topUrl,action:'probe'},pin.doc,deadline);
+    ready=observed.status==='ok';
+    if(providerPin!==pin||providerDiscovery!==discovery)FAIL('STALE_PROVIDER_DOCUMENT');
+   }
+   approvedPlayer={tabId:pin.tabId,hostname,topDocumentId:pin.topDocumentId,documentId:pin.documentId};return {status:'connected',hostname,...(ready===undefined?{}:{ready})};
   }catch(e){if(automatic){
     // Reattachment is read-only. Preserve the already explicit, exact-tab
     // grant on transient frame replacement; never request new permission.
     if(connection===c&&approvedPlayer===automatic){providerPin=null;providerDiscovery=null;}
-   }else await revokeProvider();throw e;}
+   }else if(connection===c&&providerDiscovery===discovery)clearProviderProof();throw e;}
  }
  async function mediaDocGuard(c,a,doc,deadline){await tabExact(c,a,deadline,true);guard(c,deadline);
   if(doc.provider){const pin=providerPin;if(!pin||pin.doc!==doc||pin.topUrl!==a.expectedUrl)FAIL('STALE_DOCUMENT');await verifyProvider(c,pin,deadline);}
@@ -376,6 +399,7 @@ function createController(api,options={}){
   guard(c,deadline);let response;try{response=await api.tabs.sendMessage(a.tabId,msg,{documentId:doc.documentId});}catch(_){FAIL('UNKNOWN_MEDIA_RESULT');}
   guard(c,deadline);await mediaDocGuard(c,a,doc,deadline);const result=mediaResult(response);
    const proof=result.state?.audioSelection,control=result.state?.audioControl,phase=result.state?.startPhase;
+   if(result.reason==='resume_available'&&(a.action!=='resumeProbe'||!doc.provider||parsed(doc.url)?.hostname!==CDN))FAIL('INVALID_MEDIA_REPLY');
    if(phase&&(!doc.provider||parsed(doc.url)?.hostname!==CDN||
        (a.action==="probe"?!["center-watch","center-video"].includes(phase):
         a.action==="playCenter"?!["clicked-paused","clicked-playing"].includes(phase):
@@ -393,9 +417,50 @@ function createController(api,options={}){
   const until=Math.min(now()+ms,deadline-700);
   for(;;){
    const result=await askMedia(c,a,doc,deadline);
-   if(result.status!=='unavailable'||['embedded_start_required','embedded_start_available'].includes(result.reason)||['player_ambiguous','provider_ambiguous','challenge_unverified'].includes(result.reason)||(result.reason==='ad_active'&&seriesIdentity(a.expectedUrl))||now()>=until)return result;
+   if(result.status!=='unavailable'||['embedded_start_required','embedded_start_available','embedded_start_structure','embedded_start_hidden','embedded_start_occluded','embedded_start_ambiguous','resume_required','resume_available'].includes(result.reason)||['player_ambiguous','provider_ambiguous','challenge_unverified'].includes(result.reason)||(result.reason==='ad_active'&&seriesIdentity(a.expectedUrl))||now()>=until)return result;
    await delay(300);
   }
+ }
+ // A fresh explicit ordinal may refer to the currently displayed result page
+ // even if the desktop's previous volatile search receipt is absent/expired.
+ // The original query and URL remain inside the worker; only exact selected
+ // watch target and status may be returned. No new search or tab is allowed.
+ async function selectCurrentOrdinal(c,a,deadline){
+  const proof=hiddenAnchor;
+  if(!proof||proof.c!==c||proof.id!==a.tabId||proof.key!==a.anchorKey||a.windowId!==c.windowId||
+     now()>=proof.expires||proof.attention!==attention)return {status:'stale'};
+  const query=searchQuery(proof.url);
+  if(query===null){if(hiddenAnchor===proof)hiddenAnchor=null;return {status:'not_found'};}
+  const target={windowId:a.windowId,tabId:a.tabId,expectedUrl:proof.url};
+  const valid=()=>{guard(c,deadline);return hiddenAnchor===proof&&proof.attention===attention&&now()<proof.expires;};
+  let sent=false;
+  try{
+   await tabExact(c,target,deadline,true);
+   if(!valid())return {status:'stale'};
+   const doc=await identifyTop(c,target,deadline);
+   if(!valid()||doc.kind!=='youtube-search')return {status:'stale'};
+   const common={documentKey:doc.documentKey,expectedUrl:proof.url,query,deadlineMs:deadline,selectorKind:'ordinal',selector:a.index};
+   // Use the exact live rendered result snapshot twice, and re-read it in
+   // the same content document immediately before the single navigation.
+   let match;try{match=await api.tabs.sendMessage(a.tabId,{type:'jarvis.youtube.searchCandidate.v1',...common},{documentId:doc.documentId});}catch(_){return {status:'unavailable'};}
+   await tabExact(c,target,deadline,true);
+   if(!valid()||docs.get(a.tabId)!==doc)return {status:'stale'};
+   if(exact(match,['status'])&&SEARCH_STATUS.has(match.status))return {status:match.status};
+   if(!exact(match,['status','videoId'])||match.status!=='ok'||typeof match.videoId!=='string'||!/^[A-Za-z0-9_-]{11}$/.test(match.videoId))FAIL('INVALID_SEARCH_REPLY');
+   const watch='https://www.youtube.com/watch?v='+match.videoId;
+   // Consume authority before sending; any later failure is uncertain, not
+   // permission for retry. Tab update during navigation clears old receipts.
+   if(!valid())return {status:'stale'};
+   hiddenAnchor=null;searchContext=null;sent=true;
+   let selection;
+   try{selection=await api.tabs.sendMessage(a.tabId,{type:'jarvis.youtube.selectResult.v1',...common,videoId:match.videoId},{documentId:doc.documentId});}catch(_){selection=null;}
+   guard(c,deadline);
+   if(exact(selection,['status'])&&SEARCH_STATUS.has(selection.status)&&selection.status!=='unknown')return {status:selection.status};
+   const verified=await committed(c,a.tabId,a.windowId,watch,deadline,proof.url);
+   if(verified.active!==true||verified.url!==watch||proof.attention!==attention)FAIL('UNKNOWN_RESULT');
+   return {status:'opened',windowId:verified.windowId,tabId:verified.tabId,url:verified.url,active:true,videoId:match.videoId};
+  }catch(e){if(sent)throw e;return {status:'stale'};}
+  finally{if(hiddenAnchor===proof)hiddenAnchor=null;}
  }
  async function execute(c,op,a,deadline){guard(c,deadline);if(!validArgs(op,a))FAIL('INVALID_REQUEST');
   if(op==='current'||op==='tabs'){
@@ -404,6 +469,7 @@ function createController(api,options={}){
    if(op==='current'){if(list.length!==1||list[0].active!==true)FAIL('AMBIGUOUS_ACTIVE_TAB');return currentTab(c,list[0]);}
    return {windowId,tabs:list.slice().sort((x,y)=>(x.index-y.index)||(x.id-y.id)).map(publicTab)};
   }
+  if(op==='youtubeSelectCurrentOrdinal')return selectCurrentOrdinal(c,a,deadline);
   if(op==='youtubeNew')return openYoutubeSeparately(c,a,deadline);
   if(op==='spnNew')return openSpnSeparately(c,a,deadline);
   if(op==='spnFind')return findSpnSeparately(c,a,deadline);
@@ -543,6 +609,19 @@ function createController(api,options={}){
    try{await api.tabs.get(a.tabId);}catch(e){absent=/No tab with id|Invalid tab ID/i.test(String(e&&e.message||e));}
    guard(c,deadline);if(!absent)FAIL('UNKNOWN_RESULT');invalidate(a.tabId);return {windowId:a.windowId,tabId:a.tabId,closed:true};
   }
+  if(op==='spnEpisodeList'){
+   // Exact active top episode only; a list action must never navigate or create tabs.
+   const top=await identifyTop(c,a,deadline);await mediaDocGuard(c,a,top,deadline);
+   if(top.kind!=='media'||top.provider||!seriesIdentity(top.url))FAIL('STALE_DOCUMENT');
+   const message={type:'jarvis.spn.episodeList.v1',expectedUrl:a.expectedUrl,documentKey:top.documentKey,deadlineMs:deadline};
+   guard(c,deadline);let reply;
+   try{reply=await api.tabs.sendMessage(a.tabId,message,{documentId:top.documentId});}
+   catch(_){return {status:'unknown'};}
+   await mediaDocGuard(c,a,top,deadline);
+   // No DOM data, path, or untrusted error detail traverses the bridge.
+   if(!exact(reply,['status'])||!['opened','already_open','unavailable','manual_required','unknown','stale'].includes(reply.status))FAIL('INVALID_EPISODE_LIST_REPLY');
+   return {status:reply.status};
+  }
   if(op==='spnFocus'){
    // Explicit SPN open/start only. Never focus on media probes. The
    // browser's focus state is verified; no always-on-top or size changes.
@@ -586,7 +665,8 @@ function createController(api,options={}){
   }
   if(op==='media'){
    if(!mediaUrl(a.expectedUrl))FAIL('UNSUPPORTED_MEDIA_SITE');let doc,result;
-   if(a.action==='probe'){
+   if(a.action==='probe'||a.action==='resumeProbe'){
+    const priorGrant=grants.get(a.tabId);if(priorGrant&&resumeOnly.has(priorGrant)){resumeOnly.delete(priorGrant);grants.delete(a.tabId);}
     const top=await identifyTop(c,a,deadline);doc=top;result=await askMedia(c,a,top,deadline);
     const episode=seriesIdentity(a.expectedUrl);
     const approval=approvedPlayer;
@@ -619,12 +699,18 @@ function createController(api,options={}){
        }
        if(result.status==='unavailable'&&!['player_ambiguous','ad_active','challenge_unverified'].includes(result.reason)){
         if(found.status==='manual_required'||found.status==='stale')result={status:found.status};
-        else if(found.status==='unavailable'&&found.reason==='provider_ambiguous')result={status:'unavailable',reason:'provider_ambiguous'};
+        else if(found.status==='unavailable'&&['provider_ambiguous','provider_missing','challenge_unverified'].includes(found.reason))result={status:'unavailable',reason:found.reason};
         else if(found.status==='ok'){
-         if(!eligible||approvedPlayer!==approval||found.hostname!==approval.hostname)result={status:'provider_required',reason:'provider_permission'};
-         else try{
-          providerDiscovery=discoveryFor(c,a,top,found.hostname);
-          await enableProvider(found.hostname,approval,deadline);
+          // Browser-origin consent persists across transport failures, service-worker
+          // restart and ordinary episode navigation. It is not a media action grant:
+          // independently attest the active top, selected visible provider and exact
+          // committed child before adding a fresh document-bound probe receipt.
+          if(!(await providerPermission(found.hostname)))result={status:'provider_required',reason:'provider_permission'};
+          else try{
+           guard(c,deadline);
+           const priorApproval=eligible&&approvedPlayer===approval&&found.hostname===approval.hostname?approval:null;
+           providerDiscovery=discoveryFor(c,a,top,found.hostname);
+           await enableProvider(found.hostname,priorApproval,deadline,true);
           guard(c,deadline);
           const pin=providerPin;
           if(!pin||!pin.doc||pin.topDocumentId!==top.documentId||pin.topUrl!==a.expectedUrl)FAIL('STALE_PROVIDER_DOCUMENT');
@@ -639,23 +725,30 @@ function createController(api,options={}){
      }
     }else if(result.status==='unavailable'&&!(episode&&result.reason==='ad_active')&&!['player_ambiguous','challenge_unverified'].includes(result.reason))result=await waitForVideo(c,a,top,deadline,3300);
     if(a.documentId&&a.documentId!==doc.documentId)FAIL('STALE_DOCUMENT');
+    if(result.status==='ok'&&a.action==='resumeProbe')FAIL('INVALID_MEDIA_REPLY');
     if(result.status==='ok'){
-     startOnly.delete(doc);playFollowup.delete(doc);centerOnly.delete(doc);
+     resumeOnly.delete(doc);startOnly.delete(doc);playFollowup.delete(doc);centerOnly.delete(doc);
      if(["center-watch","center-video"].includes(result.state?.startPhase))centerOnly.add(doc);
      grants.set(a.tabId,doc);
     }
-    else if(result.status==='unavailable'&&result.reason==='embedded_start_available'&&!result.state
+    else if(a.action==='probe'&&result.status==='unavailable'&&result.reason==='embedded_start_available'&&!result.state
        &&episode&&doc.provider&&providerPin&&providerPin.doc===doc&&providerPin.hostname===CDN){
       // Receipt from exact already-approved CDN child; play only, one use.
-      centerOnly.delete(doc);playFollowup.delete(doc);startOnly.add(doc);grants.set(a.tabId,doc);
+      resumeOnly.delete(doc);centerOnly.delete(doc);playFollowup.delete(doc);startOnly.add(doc);grants.set(a.tabId,doc);
+    }
+    else if(a.action==='resumeProbe'&&result.status==='unavailable'&&result.reason==='resume_available'&&!result.state&&episode&&doc.provider&&providerPin&&providerPin.doc===doc&&providerPin.hostname===CDN){
+     startOnly.delete(doc);centerOnly.delete(doc);playFollowup.delete(doc);resumeOnly.add(doc);grants.set(a.tabId,doc);
     }
    }else{doc=grants.get(a.tabId);if(!doc||doc.documentId!==a.documentId||doc.windowId!==a.windowId||(!doc.provider&&doc.url!==a.expectedUrl)||(doc.provider&&doc.topUrl!==a.expectedUrl))FAIL('STALE_DOCUMENT');
-    const initial=startOnly.has(doc),follow=playFollowup.has(doc),center=centerOnly.has(doc);
+    const initial=startOnly.has(doc),follow=playFollowup.has(doc),center=centerOnly.has(doc),resume=resumeOnly.has(doc);
+    if(resume){resumeOnly.delete(doc);grants.delete(a.tabId);if(a.action!=='resumeSaved')FAIL('STALE_DOCUMENT');}
+    if(a.action==='resumeSaved'&&!resume)FAIL('STALE_DOCUMENT');
     centerOnly.delete(doc);
     if(initial||follow){startOnly.delete(doc);playFollowup.delete(doc);grants.delete(a.tabId);if(a.action!=='play')FAIL('STALE_DOCUMENT');}
     if(a.action==='playCenter'&&(!center||initial||follow))FAIL('STALE_DOCUMENT');
     if(a.action==='playCenter')grants.delete(a.tabId);
     result=await askMedia(c,a,doc,deadline);
+    if(a.action==='resumeSaved'&&result.status==='ok'&&(result.state.paused||result.state.ended||!(result.state.currentTime>5)))FAIL('INVALID_MEDIA_REPLY');
     if(result.state?.startPhase==="clicked-paused"){
      if(!(initial&&a.action==="play"||center&&a.action==="playCenter")||follow)FAIL("INVALID_MEDIA_REPLY");
      playFollowup.add(doc);grants.set(a.tabId,doc);

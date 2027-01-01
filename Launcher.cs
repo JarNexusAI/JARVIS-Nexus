@@ -185,7 +185,7 @@ class StartWindow : Form {
     readonly object logGate=new object();
     public StartWindow(string mode,string source,RestartHandoff handoff=null){
         requestedMode=mode; modeSource=source; restartHandoff=handoff;
-        Text="JARVIS   •   0.1.14.4";
+        Text="JARVIS   •   0.1.14.8";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedSingle; MaximizeBox=false;
@@ -345,15 +345,15 @@ class StartWindow : Form {
         string args="-I -B \""+script+"\" --root \""+launcherDirectory+"\" --allow-download";
         Process process=null;bool started=false,settled=false;publicQtSetupActive=true;
         try{
-            Report(49,"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 Qt","\u041f\u0435\u0440\u0432\u044b\u0439 \u0437\u0430\u043f\u0443\u0441\u043a: \u043e\u0444\u0438\u0446\u0438\u0430\u043b\u044c\u043d\u044b\u0435 \u043f\u0430\u043a\u0435\u0442\u044b PySide6. \u0417\u0430\u043a\u0440\u044b\u0442\u0438\u0435 \u043e\u043a\u043d\u0430 \u043e\u0442\u043c\u0435\u043d\u044f\u0435\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443.");
+            Report(49,"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 Qt","\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044b\u0445 \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u043e\u0432. \u0417\u0430\u043a\u0440\u044b\u0442\u0438\u0435 \u043e\u043a\u043d\u0430 \u043e\u0442\u043c\u0435\u043d\u044f\u0435\u0442 \u043f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0443.");
             process=Spawn(py,args,true,startImmediately:false);if(!process.Start())throw OwnershipError(null);started=true;
             DataReceivedEventHandler progress=delegate(object sender,DataReceivedEventArgs e){
                 if(String.IsNullOrEmpty(e.Data)||e.Data.Length>256)return;
-                var m=System.Text.RegularExpressions.Regex.Match(e.Data,@"^\{\s*""phase""\s*:\s*""(qt_download|qt_extract|qt_ready)""\s*,\s*""done""\s*:\s*(\d{1,12})\s*,\s*""total""\s*:\s*(\d{1,12})\s*\}$");
+                var m=System.Text.RegularExpressions.Regex.Match(e.Data,@"^\{\s*""phase""\s*:\s*""(qt_download|qt_extract|qt_reuse|qt_ready)""\s*,\s*""done""\s*:\s*(\d{1,12})\s*,\s*""total""\s*:\s*(\d{1,12})\s*\}$");
                 long done,total;if(!m.Success||!Int64.TryParse(m.Groups[2].Value,out done)||!Int64.TryParse(m.Groups[3].Value,out total)||done<0||total<0||done>total||total>500L*1024*1024)return;
                 if(m.Groups[1].Value=="qt_ready"){Report(82,"Qt \u0433\u043e\u0442\u043e\u0432","\u0426\u0435\u043b\u043e\u0441\u0442\u043d\u043e\u0441\u0442\u044c \u0438\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430 \u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u0430.");return;}
                 int fraction=total==0?0:(int)(100L*done/total);
-                string title=m.Groups[1].Value=="qt_download"?"\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 Qt":"\u0420\u0430\u0441\u043f\u0430\u043a\u043e\u0432\u043a\u0430 \u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 Qt";
+                string title=m.Groups[1].Value=="qt_download"?"\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 Qt":m.Groups[1].Value=="qt_reuse"?"\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0438 \u043f\u0435\u0440\u0435\u043d\u043e\u0441 Qt":"\u0420\u0430\u0441\u043f\u0430\u043a\u043e\u0432\u043a\u0430 \u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 Qt";
                 Report(50+fraction*30/100,title,(done/(1024.0*1024)).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+" / "+(total/(1024.0*1024)).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+" MB");
             };
             process.OutputDataReceived+=progress;process.ErrorDataReceived+=delegate(object sender,DataReceivedEventArgs e){};
@@ -621,9 +621,9 @@ class StartWindow : Form {
         // The actual Qwen/TinyASR runtime retains its full hash checks.
         if(PublicModelBootstrap.NeedsSetup(Path.GetDirectoryName(Application.ExecutablePath)))
             throw new InvalidOperationException("Downloaded model cache changed. Run JARVIS again to verify setup.");
-        AppendLog(DateTime.Now+" JARVIS 0.1.14.4 requested="+requestedMode+" source="+modeSource+"\r\n");
+        AppendLog(DateTime.Now+" JARVIS 0.1.14.8 requested="+requestedMode+" source="+modeSource+"\r\n");
         var asm=Assembly.GetExecutingAssembly();
-        dir=Path.Combine(root,"versions","0.1.14.4-"+asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0,10));
+        dir=Path.Combine(root,"versions","0.1.14.8-"+asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0,10));
         Report(4,"Подготовка приложения","Проверка файлов JARVIS");
         dir=Payload.Ensure(asm,dir,Report);
         Report(48,"Проверка Python 3.12","Библиотеки интерфейса и звука");

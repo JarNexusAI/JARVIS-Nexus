@@ -268,11 +268,37 @@ internal static class PublicModelBootstrap {
             for(int i=0;i<NoticeNames.Length;i++)if(!NoticeMatch(root,i))throw new InvalidDataException("Pinned TinyASR notice verification failed.");
         }finally{if(ExistsOrdinary(archive))File.Delete(archive);}
     }
+    internal static string LocalCacheRoot(){
+        string local=Environment.GetEnvironmentVariable("LOCALAPPDATA");
+        return String.IsNullOrWhiteSpace(local)?Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData):local;
+    }
     internal static void Ensure(string launcherDirectory,IProgress<BootstrapProgress> progress,CancellationToken cancel){
+        EnsureCore(launcherDirectory,Assets,LocalCacheRoot(),OpenHttps,progress,cancel);
+    }
+    // Test fixture uses the same lock, reuse, verification, fallback, and receipt entry point with small pinned model data.
+    internal static void EnsureCore(string launcherDirectory,Asset[] assets,string localAppData,OpenResponse open,IProgress<BootstrapProgress> progress,CancellationToken cancel){
         string root=SafeRoot(launcherDirectory),lockPath=Target(root,Lock);ExistsOrdinary(lockPath);
         using(var own=new FileStream(lockPath,FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None)){
+            // First-run only: discover prior app-owned versions, never scan elsewhere.
+            // Verify each absent component before considering any network transfer.
+            var prior=PublicCacheReuse.Roots(root,localAppData);
+            if(prior.Count>0){
+                long expected=0,baseBytes=0;foreach(var item in assets)expected+=item.Size;
+                for(int i=0;i<assets.Length;i++){
+                    cancel.ThrowIfCancellationRequested();var item=assets[i];string target=Target(root,item.Relative);int ordinal=i+1;long start=baseBytes;EnsureParent(target);var reuseWatch=Stopwatch.StartNew();long last=-500;
+                    if(!ExistsOrdinary(target))PublicCacheReuse.TryReuse(prior,root,item.Relative,item.Size,item.Sha,cancel,n=>{
+                        if(progress==null||(reuseWatch.ElapsedMilliseconds-last<250&&n<item.Size))return;last=reuseWatch.ElapsedMilliseconds;
+                        progress.Report(new BootstrapProgress{Filename=Path.GetFileName(item.Relative),FileIndex=ordinal,FileCount=assets.Length,FileBytes=n,FileTotal=item.Size,TotalBytes=start+n,TotalExpected=expected,Status="Проверка SHA-256"});
+                    });
+                    baseBytes+=item.Size;
+                }
+                for(int i=0;i<NoticeNames.Length;i++){
+                    cancel.ThrowIfCancellationRequested();string relative="TinyASR/upstream-notices/"+NoticeNames[i];string path=Target(root,relative);EnsureParent(path);
+                    if(!ExistsOrdinary(path))PublicCacheReuse.TryReuse(prior,root,relative,NoticeSizes[i],NoticeHashes[i],cancel,null);
+                }
+            }
             long requiredSpace=0;
-            foreach(var asset in Assets){
+            foreach(var asset in assets){
                 string target=Target(root,asset.Relative);bool present=ExistsOrdinary(target);
                 if(asset.Relative.EndsWith("/tinyasr-cli.exe",StringComparison.Ordinal)){
                     bool allNotices=true;
@@ -281,18 +307,18 @@ internal static class PublicModelBootstrap {
                 }else if(!present)requiredSpace+=asset.Size-PartialSize(target+".jarvis-download.part",asset.Size);
             }
             CheckSpace(root,requiredSpace);
-            long total=0,done=0;foreach(var a in Assets)total+=a.Size;
-            for(int index=0;index<Assets.Length;index++){
-                cancel.ThrowIfCancellationRequested();var a=Assets[index];string name=Path.GetFileName(a.Relative);int ordinal=index+1;long start=done,lastBytes=-1;
+            long total=0,done=0;foreach(var a in assets)total+=a.Size;
+            for(int index=0;index<assets.Length;index++){
+                cancel.ThrowIfCancellationRequested();var a=assets[index];string name=Path.GetFileName(a.Relative);int ordinal=index+1;long start=done,lastBytes=-1;
                 var watch=Stopwatch.StartNew();long lastNotify=-500;bool previousVerification=false;
                 Action<long,bool> report=(bytes,verification)=>{if(progress==null)return;long ms=watch.ElapsedMilliseconds;if(ms-lastNotify<250&&bytes<a.Size&&verification==previousVerification)return;
                     double speed=!verification&&!previousVerification&&lastBytes>=0&&ms>lastNotify&&bytes>=lastBytes?(bytes-lastBytes)*1000.0/(ms-lastNotify):0;
                     lastNotify=ms;lastBytes=bytes;previousVerification=verification;
-                    progress.Report(new BootstrapProgress{Filename=name,FileIndex=ordinal,FileCount=Assets.Length,FileBytes=Math.Min(a.Size,bytes),FileTotal=a.Size,TotalBytes=start+Math.Min(a.Size,bytes),TotalExpected=total,BytesPerSecond=speed,Status=verification?"\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 SHA-256":""});};
-                report(0,false);if(a.Relative.EndsWith("/tinyasr-cli.exe",StringComparison.Ordinal))EnsureEngine(root,a,OpenHttps,cancel,report);else EnsureFile(root,a,OpenHttps,cancel,report);
+                    progress.Report(new BootstrapProgress{Filename=name,FileIndex=ordinal,FileCount=assets.Length,FileBytes=Math.Min(a.Size,bytes),FileTotal=a.Size,TotalBytes=start+Math.Min(a.Size,bytes),TotalExpected=total,BytesPerSecond=speed,Status=verification?"\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 SHA-256":""});};
+                report(0,false);if(a.Relative.EndsWith("/tinyasr-cli.exe",StringComparison.Ordinal))EnsureEngine(root,a,open,cancel,report);else EnsureFile(root,a,open,cancel,report);
                 done+=a.Size;report(a.Size,true);
             }
-            cancel.ThrowIfCancellationRequested();WriteReceipt(root,Assets);
+            cancel.ThrowIfCancellationRequested();WriteReceipt(root,assets);
         }
     }
 }

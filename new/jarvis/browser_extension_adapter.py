@@ -351,6 +351,31 @@ def list_youtube_context(tab,query,context_key):
     return status,result["listKey"],tuple(result["items"]),result["limited"],result["confirmable"]
 
 
+def select_current_youtube_ordinal(index,*,before_send,cancelled):
+    """Fresh current DOM selection; query and original URL stay worker-local."""
+    if type(index) is not int or not 1<=index<=10 or not callable(before_send) or cancelled is None:
+        raise ExtensionUnavailable("Invalid current ordinal admission")
+    before_send()
+    tab,key=_current_with_proof()
+    before_send()
+    if tab.get("url") is not None or not isinstance(key,str) or not re.fullmatch(r"[A-Za-z0-9_-]{16,96}",key):
+        return "not_found",None
+    args=dict(windowId=tab["windowId"],tabId=tab["tabId"],anchorKey=key,index=index)
+    browser_bridge.validate_command("youtubeSelectCurrentOrdinal",args)
+    result=_request("youtubeSelectCurrentOrdinal",before_send=before_send,cancelled=cancelled,**args)
+    if not isinstance(result,dict):raise ExtensionUnavailable("Invalid selection reply")
+    status=result.get("status")
+    if status in ("not_found","ambiguous","manual_required","stale","unsupported","unavailable","unknown") and set(result)=={"status"}:
+        return status,None
+    if status=="opened" and set(result)=={"status","windowId","tabId","url","active","videoId"}:
+        vid=result.get("videoId")
+        if (type(result["windowId"]) is int and type(result["tabId"]) is int and result["windowId"]==tab["windowId"]
+                and result["tabId"]==tab["tabId"] and result["active"] is True and isinstance(vid,str)
+                and re.fullmatch(r"[A-Za-z0-9_-]{11}",vid) and result["url"]=="https://www.youtube.com/watch?v="+vid):
+            return status,_tab(result)
+    raise ExtensionUnavailable("Invalid current ordinal result")
+
+
 def select_youtube_listed(tab,query,context_key,list_key,index):
     """Only the explicit index of the exact worker-pinned list revision."""
     return _select_youtube(tab,query,"youtubeSelectListed",contextKey=context_key,listKey=list_key,index=index)
