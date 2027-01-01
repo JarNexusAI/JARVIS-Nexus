@@ -1090,7 +1090,8 @@
       "sha256": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70"
     },
     "docs/style.css": {
-      "publication_changelog_update": true
+      "publication_changelog_update": true,
+      "compact_changelog_typography": true
     },
     "docs/updates.html": {
       "publication_changelog_update": true
@@ -1242,8 +1243,8 @@
       "after": "ee3d21b27d41f569869e17d29daa1397723b849aa92423e782da09b0b00e39c4"
     },
     "docs/style.css": {
-      "before": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517",
-      "after": "132106c56ba7a67f5b6e5d19ffd4c07b8ad0b1bb4cbb6ba8a28ba5012e6b2abf"
+      "before": "132106c56ba7a67f5b6e5d19ffd4c07b8ad0b1bb4cbb6ba8a28ba5012e6b2abf",
+      "after": "83c885a0fc98f585ac91a180f7d7c4ef73b50eec7fbd468eebcb902bfe318941"
     },
     "docs/updates.html": {
       "before": null,
@@ -1267,7 +1268,7 @@
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
     "docs/index.html": "855893889033fd9013054b593a0bd8fee93c7cb3ac6e1649a118890581615f1b",
     "docs/site.js": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
-    "docs/style.css": "132106c56ba7a67f5b6e5d19ffd4c07b8ad0b1bb4cbb6ba8a28ba5012e6b2abf",
+    "docs/style.css": "83c885a0fc98f585ac91a180f7d7c4ef73b50eec7fbd468eebcb902bfe318941",
     "installer/Setup.cs": "2387fb1c294eb537f841292b4bb51b6fc5dae49da46d58f8836cede2f8d3f17b",
     "installer/Setup.manifest": "577c4de5573544c4cbb4db69e62c9ff9cfa87666fd8162e19cfc6f107c77b64f",
     "installer/VerifySetup.cs": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494",
