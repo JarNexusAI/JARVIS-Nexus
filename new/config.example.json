@@ -1,0 +1,43 @@
+{
+  "wake_words": [
+    "\u0434\u0436\u0430\u0440\u0432\u0438\u0441"
+  ],
+  "aliases": {
+    "\u044e\u0442\u0443\u0431": "youtube",
+    "\u0433\u0443\u0433\u043b": "google",
+    "\u0441\u0442\u0438\u043c": "steam",
+    "\u0434\u0438\u0441\u043a\u043e\u0440\u0434": "discord",
+    "\u0442\u0435\u043b\u0435\u0433\u0440\u0430\u043c": "telegram"
+  },
+  "sites": {
+    "youtube": "https://www.youtube.com",
+    "google": "https://www.google.com",
+    "discord": "https://discord.com/app",
+    "telegram": "https://web.telegram.org"
+  },
+  "apps": {
+    "steam": "Steam",
+    "discord": "Discord",
+    "telegram": "Telegram"
+  },
+  "browser_fullscreen_on_navigation": false,
+  "phrase_end_silence_ms": 3000,
+  "phrase_end_mode": "adaptive",
+  "tinyasr_language": "ru",
+  "tinyasr_threads": 2,
+  "tinyasr_offline": true,
+  "routines": {
+    "work_apps": {
+      "sites": [],
+      "apps": []
+    },
+    "work_sites": {
+      "sites": [],
+      "apps": []
+    },
+    "wake": {
+      "sites": [],
+      "apps": []
+    }
+  }
+}

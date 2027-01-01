@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "JARVIS • Браузер",
+  "version": "1.0.17",
+  "minimum_chrome_version": "120",
+  "description": "Подключение выбранного окна Edge / Chrome к локальному JARVIS по одноразовому коду.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "JARVIS — браузер"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://supernatural-spn.com/episodes/*",
+        "https://www.supernatural-spn.com/episodes/*",
+        "https://youtube.com/*",
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "player.js"
+      ],
+      "all_frames": false,
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http://127.0.0.1:47822"
+  },
+  "optional_permissions": [
+    "webNavigation",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://vk.com/*",
+    "https://vkvideo.ru/*",
+    "https://www.vkvideo.ru/*",
+    "https://player.cdnvideohub.com/*"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqy1RubKTIBpxggoxiSalH4NEpUbcFUWkdUdbNBXDN1AJWHvCvvlFuKH/kWPTXLQVyLRzOvDybWCziIIbhFcyC14LW3c0G+2JOg72T+tCQVx2UIVaV00JO8+EXYdbt+Qj+VDn957H1Nsy2Z+sCKn31s0fVC3txpuHs3TTDG+u+we05Z+oKUEhB4K31Y87jasljJsSf84Q8Zjcva/lfIVcsrNYc/bMhAUym+lYUbyP74b5Smav+E08GGUZVhqOvdjVGEg1JWisLp0tWei9WeXZESbhcztdRf1MYsdhGACkdzXWf+fG300DiLNXXMnITeUxhO6glwDr/AiOLk/iti+g1QIDAQAB"
+}
