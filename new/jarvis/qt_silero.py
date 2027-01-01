@@ -2,7 +2,7 @@
 import threading
 from PySide6.QtCore import Signal, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QSizePolicy
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QSizePolicy, QCheckBox
 from . import silero_tts, voice
 from .eugene_assets import EUGENE_TOKEN, EUGENE_NAME
 
@@ -24,7 +24,7 @@ class SileroPanel(QWidget):
         label=QLabel("Синтез речи"); label.setObjectName("fieldCaption"); layout.addWidget(label)
         # Stack the mode field above voice/save. A long combo label must not
         # expand the entire Settings page beyond a narrow supported window.
-        self.backend=QComboBox(); self.backend.addItem("Записи / Windows","legacy"); self.backend.addItem("Eugene (Silero, локально)","silero")
+        self.backend=QComboBox(); self.backend.addItem("Eugene (Silero, локально)","silero")
         self.backend.setAccessibleName("Режим синтеза речи")
         self.speaker=QComboBox(); self.speaker.setAccessibleName("Голос Silero")
         for widget in (self.backend,self.speaker):
@@ -33,6 +33,14 @@ class SileroPanel(QWidget):
             widget.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
             widget.setMinimumWidth(0)
         layout.addWidget(self.backend)
+        self.terms=QCheckBox("Принимаю некоммерческие условия")
+        self.terms.setToolTip("Личное некоммерческое использование; CC BY-NC-SA 4.0.")
+        layout.addWidget(self.terms)
+        self.license_button=QPushButton("Условия лицензии Silero")
+        self.license_button.clicked.connect(lambda *_:QDesktopServices.openUrl(QUrl(silero_tts.LICENSE_URL)))
+        layout.addWidget(self.license_button)
+        self.text_only=QPushButton("Только текст (отключить озвучку)")
+        self.text_only.clicked.connect(self.disable_voice);layout.addWidget(self.text_only)
         row=QHBoxLayout(); row.setSpacing(6); layout.addLayout(row)
         row.addWidget(self.speaker,1)
         self.apply=QPushButton("Сохранить"); self.apply.setObjectName("pill"); row.addWidget(self.apply)
@@ -40,21 +48,23 @@ class SileroPanel(QWidget):
         self.check=QPushButton("Проверить голоса"); self.install=QPushButton("Silero: установить")
         for button in (self.check,self.install): button.setObjectName("pill"); links.addWidget(button)
         warm=QHBoxLayout(); warm.setSpacing(6); layout.addLayout(warm)
-        self.prewarm=QPushButton("Подготовить голос"); self.prewarm.setObjectName("pill")
+        self.prewarm=QPushButton("Подготовить готовые фразы"); self.prewarm.setObjectName("pill")
         self.cancel_warm=QPushButton("Отмена"); self.cancel_warm.setObjectName("pill")
-        self.prewarm.setToolTip("Без звука. Загружает выбранный Silero по вашему запросу; движок закрывается через 2 минуты бездействия.")
+        self.prewarm.setToolTip("Без звука. Локально подготавливает известные фразы Jar после установки Eugene. Можно отменить; уже готовые фразы сохранятся.")
         warm.addWidget(self.prewarm,1);warm.addWidget(self.cancel_warm);self.cancel_warm.hide()
         self.message=QLabel(); self.message.setWordWrap(True); self.message.setObjectName("secondary"); layout.addWidget(self.message)
         saved=self.read()
+        self.terms.setChecked(saved.get("token")==EUGENE_TOKEN)
         self.backend.setCurrentIndex(max(0,self.backend.findData(saved["backend"])))
         self.speaker.addItem("Сначала проверьте голоса",None)
-        self.message.setText("Silero требует официальный SAPI5 v5.6 (русский), локальный синтез без облака. Установка по ссылке; личное некоммерческое использование. Системные сигналы сохраняются.")
+        self.message.setText("Eugene: официальный русский SAPI5 v5.6, CC BY-NC-SA 4.0. Установите с сайта, затем проверьте голос и подтвердите условия. До этого ответы текстовые.")
         if saved["backend"]=="silero":
             if saved.get("token")==EUGENE_TOKEN:
                 self.message.setText("Eugene выбран. Проверьте наличие голоса. Автоматического перехода на другой голос нет.")
             else:
-                self.message.setText("Сохранённый голос больше недоступен в JARVIS. Выберите Eugene или старые записи и сохраните.")
+                self.message.setText("До установки и активации Eugene ответы показываются текстом.")
         self.backend.currentIndexChanged.connect(self.update_buttons)
+        self.terms.toggled.connect(self.update_buttons)
         self.speaker.currentIndexChanged.connect(self.update_buttons)
         self.check.clicked.connect(self.refresh)
         self.install.clicked.connect(lambda *_:self.open_release())
@@ -68,10 +78,10 @@ class SileroPanel(QWidget):
     def update_buttons(self,*_):
         silero=self.backend.currentData()=="silero"
         self.speaker.setEnabled(silero and not self._scanning)
-        self.apply.setEnabled(not self._scanning and (not silero or self.speaker.currentData()==EUGENE_TOKEN and (EUGENE_TOKEN,EUGENE_NAME) in self._voices))
+        self.apply.setEnabled(self.terms.isChecked() and not self._scanning and silero and self.speaker.currentData()==EUGENE_TOKEN and (EUGENE_TOKEN,EUGENE_NAME) in self._voices)
         self.check.setEnabled(not self._scanning and self._prepare_ticket is None)
         saved=self.read()
-        self.prewarm.setEnabled(silero and saved.get("backend")=="silero" and saved.get("token")==EUGENE_TOKEN
+        self.prewarm.setEnabled(self.terms.isChecked() and silero and saved.get("backend")=="silero" and saved.get("token")==EUGENE_TOKEN
                                 and self.speaker.currentData() in (None,saved.get("token"))
                                 and not self._scanning and self._prepare_ticket is None)
         self.cancel_warm.setVisible(self._prepare_ticket is not None)
@@ -83,7 +93,7 @@ class SileroPanel(QWidget):
             self.message.setText("Подготовка недоступна: дождитесь окончания речи или сохраните голос.")
             return
         self._prepare_ticket=ticket
-        self.message.setText("Готовим выбранный голос без звука…");self.update_buttons()
+        self.message.setText("Готовим фиксированные фразы Jar локально, без звука…");self.update_buttons()
         def work():
             try: result=self.prepare(ticket)
             except Exception: result="unavailable"
@@ -100,8 +110,9 @@ class SileroPanel(QWidget):
 
     def finish_prepare(self,result):
         self._prepare_ticket=None
-        self.message.setText({"ready":"Голос подготовлен. Движок закроется через 2 минуты бездействия.",
-                              "cancelled":"Подготовка отменена; новая речь не заблокирована.",
+        self.message.setText({"ready":"Готовые фразы подготовлены и сохранены локально.",
+                              "cancelled":"Подготовка отменена. Уже готовые фразы сохранены.",
+                              "partial":"Часть фраз подготовлена. Проверьте свободное место; готовые фразы сохранены.",
                               "unavailable":"Не удалось подготовить Silero. Проверьте установленный голос."}.get(result,"Подготовка не подтверждена."))
         self.update_buttons()
 
@@ -132,8 +143,17 @@ class SileroPanel(QWidget):
         else:self.message.setText("Не удалось проверить Silero. Убедитесь, что русская версия SAPI5 установлена.")
         self.update_buttons()
 
+    def disable_voice(self):
+        if self._prepare_ticket is not None:self._prepare_ticket.event.set()
+        try:self.save({"backend":"silero","token":""})
+        except Exception:
+            self.message.setText("Не удалось отключить голос.");return
+        self.terms.setChecked(False)
+        self.message.setText("Озвучка отключена; ответы видны в чате и облаке.")
+        self.update_buttons()
+
     def commit(self):
-        if not self.apply.isEnabled():return
+        if not self.apply.isEnabled() or not self.terms.isChecked():return
         chosen={"backend":self.backend.currentData()}
         if chosen["backend"]=="silero":
             if self.speaker.currentData()!=EUGENE_TOKEN or (EUGENE_TOKEN,EUGENE_NAME) not in self._voices:return

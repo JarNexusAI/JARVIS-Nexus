@@ -180,10 +180,12 @@ class StartWindow : Form {
     Panel fill=new Panel();
     string root=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA"),"Jarvis");
     string dir,log,portablePython;
+    volatile bool publicQtSetupActive;
+    readonly CancellationTokenSource publicQtSetupCancel=new CancellationTokenSource();
     readonly object logGate=new object();
     public StartWindow(string mode,string source,RestartHandoff handoff=null){
         requestedMode=mode; modeSource=source; restartHandoff=handoff;
-        Text="JARVIS   •   0.1.14.2";
+        Text="JARVIS   •   0.1.14.3";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedSingle; MaximizeBox=false;
@@ -198,8 +200,12 @@ class StartWindow : Form {
         detail.SetBounds(30,132,450,49);detail.ForeColor=Color.LightSteelBlue; detail.AutoEllipsis=true;
         detail.Font=new Font("Segoe UI",9);
         Controls.AddRange(new Control[]{title,stage,track,detail});
+        FormClosing+=delegate(object sender,FormClosingEventArgs e){
+            if(publicQtSetupActive){e.Cancel=true;publicQtSetupCancel.Cancel();stage.Text="\u041e\u0442\u043c\u0435\u043d\u0430 \u043f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0438 Qt";detail.Text="\u0414\u043e\u0436\u0434\u0438\u0442\u0435\u0441\u044c \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0438\u044f \u0437\u0430\u0434\u0430\u0447\u0438.";}
+        };
         Shown+=async delegate {
             try {await Task.Run((Action)Launch);}
+            catch(OperationCanceledException){MessageBox.Show(this,"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u043e\u0442\u043c\u0435\u043d\u0435\u043d\u0430. \u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u0435 JARVIS \u0441\u043d\u043e\u0432\u0430.",Text,MessageBoxButtons.OK,MessageBoxIcon.Information);}
             catch(Exception ex){MessageBox.Show(this,ex.Message+"\n\nЖурнал: "+log,Text,MessageBoxButtons.OK,MessageBoxIcon.Error);}
             Close();
         };
@@ -329,6 +335,45 @@ class StartWindow : Form {
             TryAppendLog(e.Message+"\r\n");return false;
         }finally{
             if(p!=null){try{p.Dispose();}catch(Exception){}}
+        }
+    }
+    void PreparePublicQt(string py,string launcherDirectory){
+        string sidecar=Path.Combine(launcherDirectory,"qt-runtime-6.8.3");
+        if(PortablePython.Present(sidecar))return; // existing ChooseUi still fully verifies it
+        string script=Path.Combine(dir,"jarvis","public_qt_setup.py");
+        if(!File.Exists(script))throw new InvalidOperationException("Public Qt preparer is absent from the verified payload.");
+        string args="-I -B \""+script+"\" --root \""+launcherDirectory+"\" --allow-download";
+        Process process=null;bool started=false,settled=false;publicQtSetupActive=true;
+        try{
+            Report(49,"\u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 Qt","\u041f\u0435\u0440\u0432\u044b\u0439 \u0437\u0430\u043f\u0443\u0441\u043a: \u043e\u0444\u0438\u0446\u0438\u0430\u043b\u044c\u043d\u044b\u0435 \u043f\u0430\u043a\u0435\u0442\u044b PySide6. \u0417\u0430\u043a\u0440\u044b\u0442\u0438\u0435 \u043e\u043a\u043d\u0430 \u043e\u0442\u043c\u0435\u043d\u044f\u0435\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443.");
+            process=Spawn(py,args,true,startImmediately:false);if(!process.Start())throw OwnershipError(null);started=true;
+            DataReceivedEventHandler progress=delegate(object sender,DataReceivedEventArgs e){
+                if(String.IsNullOrEmpty(e.Data)||e.Data.Length>256)return;
+                var m=System.Text.RegularExpressions.Regex.Match(e.Data,@"^\{\s*""phase""\s*:\s*""(qt_download|qt_extract|qt_ready)""\s*,\s*""done""\s*:\s*(\d{1,12})\s*,\s*""total""\s*:\s*(\d{1,12})\s*\}$");
+                long done,total;if(!m.Success||!Int64.TryParse(m.Groups[2].Value,out done)||!Int64.TryParse(m.Groups[3].Value,out total)||done<0||total<0||done>total||total>500L*1024*1024)return;
+                if(m.Groups[1].Value=="qt_ready"){Report(82,"Qt \u0433\u043e\u0442\u043e\u0432","\u0426\u0435\u043b\u043e\u0441\u0442\u043d\u043e\u0441\u0442\u044c \u0438\u043d\u0442\u0435\u0440\u0444\u0435\u0439\u0441\u0430 \u043f\u0440\u043e\u0432\u0435\u0440\u0435\u043d\u0430.");return;}
+                int fraction=total==0?0:(int)(100L*done/total);
+                string title=m.Groups[1].Value=="qt_download"?"\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 Qt":"\u0420\u0430\u0441\u043f\u0430\u043a\u043e\u0432\u043a\u0430 \u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 Qt";
+                Report(50+fraction*30/100,title,(done/(1024.0*1024)).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+" / "+(total/(1024.0*1024)).ToString("0.0",System.Globalization.CultureInfo.InvariantCulture)+" MB");
+            };
+            process.OutputDataReceived+=progress;process.ErrorDataReceived+=delegate(object sender,DataReceivedEventArgs e){};
+            process.BeginOutputReadLine();process.BeginErrorReadLine();
+            var timer=Stopwatch.StartNew();
+            while(!process.WaitForExit(200)){
+                if(publicQtSetupCancel.IsCancellationRequested||timer.Elapsed>TimeSpan.FromMinutes(12)){
+                    // Only our dedicated, no-child stdlib installer process.
+                    try{process.Kill();}catch(InvalidOperationException){}
+                    if(!process.WaitForExit(5000))throw OwnershipError(null);
+                    settled=true;
+                    if(publicQtSetupCancel.IsCancellationRequested)throw new OperationCanceledException();
+                    throw new IOException("\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 Qt \u043d\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u043b\u0430\u0441\u044c. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0441\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u0438 \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435 \u0437\u0430\u043f\u0443\u0441\u043a.");
+                }
+            }
+            process.WaitForExit();settled=true;
+            if(process.ExitCode!=0||!PortablePython.Present(sidecar))throw new IOException("\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u0438\u0442\u044c Qt. \u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u0441\u043e\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u0438 \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e\u0435 \u043c\u0435\u0441\u0442\u043e, \u043f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u0435 \u0437\u0430\u043f\u0443\u0441\u043a.");
+        }finally{
+            publicQtSetupActive=false;
+            if(process!=null){if(started&&!settled&&!ConfirmedExit(process))throw OwnershipError(null);process.Dispose();}
         }
     }
     bool Ready(string py){
@@ -572,32 +617,22 @@ class StartWindow : Form {
         }
     }
     void LaunchExclusive(){
-        AppendLog(DateTime.Now+" JARVIS 0.1.14.2 requested="+requestedMode+" source="+modeSource+"\r\n");
+        // Public package model receipt is only a startup performance hint.
+        // The actual Qwen/TinyASR runtime retains its full hash checks.
+        if(PublicModelBootstrap.NeedsSetup(Path.GetDirectoryName(Application.ExecutablePath)))
+            throw new InvalidOperationException("Downloaded model cache changed. Run JARVIS again to verify setup.");
+        AppendLog(DateTime.Now+" JARVIS 0.1.14.3 requested="+requestedMode+" source="+modeSource+"\r\n");
         var asm=Assembly.GetExecutingAssembly();
-        dir=Path.Combine(root,"versions","0.1.14.2-"+asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0,10));
+        dir=Path.Combine(root,"versions","0.1.14.3-"+asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0,10));
         Report(4,"Подготовка приложения","Проверка файлов JARVIS");
         dir=Payload.Ensure(asm,dir,Report);
         Report(48,"Проверка Python 3.12","Библиотеки интерфейса и звука");
         portablePython=PortablePython.Resolve(Path.GetDirectoryName(Application.ExecutablePath),dir);
-        var py=portablePython??Path.Combine(root,"venv312","Scripts","python.exe");
+        if(portablePython==null)throw new InvalidOperationException("Public archive is incomplete; extract the full portable runtime.");
+        var py=portablePython;
+        PreparePublicQt(py,Path.GetDirectoryName(Application.ExecutablePath));
         UiChoice choice;
-        if(portablePython!=null){
-            // A complete archive is authoritative. Never repair or fall back
-            // to a user's existing interpreter when its pinned sidecar fails.
-            if(!TryReadyAndChoice(py,out choice))throw new InvalidOperationException("Portable Python dependency probe failed. Re-extract the complete archive.");
-        }else if(!TryReadyAndChoice(py,out choice)){
-            var env=Path.Combine(root,"venv046");
-            py=Path.Combine(env,"Scripts","python.exe");
-            if(!TryReadyAndChoice(py,out choice)){
-                Report(58,"Подготовка окружения Python","Настройка отдельного окружения JARVIS");
-                string args="-m venv \""+env+"\"";
-                if(!File.Exists(py)&&!Run("py.exe","-3.12-64 "+args)&&!Run(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","Python","Python312","python.exe"),args))
-                    throw new Exception("Для запуска нужен Python 3.12 x64 с модулем venv.");
-                Report(70,"Загрузка библиотек","Подключение к PyPI");
-                if(!Run(py,"-m pip install --disable-pip-version-check --no-input -r requirements.txt")||!Ready(py))
-                    throw new Exception("Не удалось установить библиотеки. Проверьте соединение и журнал.");
-            }
-        }
+        if(!TryReadyAndChoice(py,out choice))throw new InvalidOperationException("Portable Python dependency probe failed. Re-extract the complete archive.");
         Report(90,"Выбор интерфейса","Проверка доступного графического окружения");
         // In sequential mode or after repair, no speculative choice exists.
         // The repair branch still performs the original full Ready check.
@@ -624,20 +659,8 @@ class StartWindow : Form {
     }
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
-        try {
-            var desktop=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            var link=Path.Combine(desktop,"JARVIS Nexus.lnk");
-            var shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-            var flags=System.Reflection.BindingFlags.InvokeMethod;
-            var shortcut=shell.GetType().InvokeMember("CreateShortcut",flags,null,shell,new object[]{link});
-            var exe=Application.ExecutablePath;
-            var current=(string)shortcut.GetType().InvokeMember("TargetPath",System.Reflection.BindingFlags.GetProperty,null,shortcut,null);
-            if(!File.Exists(link)||Path.GetFileName(current).StartsWith("JARVIS_0.",StringComparison.OrdinalIgnoreCase)){
-                foreach(var pair in new[]{new[]{"TargetPath",exe},new[]{"WorkingDirectory",Path.GetDirectoryName(exe)},new[]{"IconLocation",exe+",0"},new[]{"Arguments","--ui=auto"}})
-                    shortcut.GetType().InvokeMember(pair[0],System.Reflection.BindingFlags.SetProperty,null,shortcut,new object[]{pair[1]});
-                shortcut.GetType().InvokeMember("Save",flags,null,shortcut,null);
-            }
-        } catch(Exception err){System.Diagnostics.Trace.WriteLine(err.Message);}
+        // Portable launch never creates or rewrites a Desktop shortcut.
+        // The separately consented public Setup wrapper owns installation.
         string source;
         try{
             string mode=RequestMode(args,Environment.GetEnvironmentVariable("JARVIS_UI_BACKEND"),out source);
@@ -645,6 +668,15 @@ class StartWindow : Form {
 #if !JARVIS_VERIFIED_RESTART_HANDOFF
             if(handoff!=null)throw new InvalidOperationException("\u0411\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u044b\u0439 \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a \u0432 \u044d\u0442\u043e\u0439 \u0441\u0431\u043e\u0440\u043a\u0435 \u0435\u0449\u0451 \u043d\u0435 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0451\u043d.");
 #endif
+            string launcherDirectory=Path.GetDirectoryName(Application.ExecutablePath);
+            PublicModelBootstrap.RequirePackage(launcherDirectory);
+            if(PublicModelBootstrap.NeedsSetup(launcherDirectory)){
+                using(var setup=new BootstrapForm((progress,cancel)=>PublicModelBootstrap.Ensure(launcherDirectory,progress,cancel))){
+                    if(setup.ShowDialog()!=DialogResult.OK)return;
+                }
+                if(PublicModelBootstrap.NeedsSetup(launcherDirectory))
+                    throw new InvalidOperationException("Model setup was not completed. Retry without launching JARVIS.");
+            }
             Application.Run(new StartWindow(mode,source,handoff));
         }catch(ArgumentException ex){
             MessageBox.Show(ex.Message,"JARVIS",MessageBoxButtons.OK,MessageBoxIcon.Error);

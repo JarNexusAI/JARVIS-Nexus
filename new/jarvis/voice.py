@@ -19,26 +19,13 @@ GENERATED_VOICE = data_path("voice")
 GENERATED_VOICE.mkdir(parents=True, exist_ok=True)
 
 def voice_files(pattern):
-    found = []
-    seen_folders = set()
-    for folder in RESOURCE_VOICE_DIRS + [GENERATED_VOICE]:
-        # Source installs may list the exact same resource path twice.
-        # Retain folder/path order; never cache results across calls.
-        folder_key = str(folder)
-        if folder_key in seen_folders:
-            continue
-        seen_folders.add(folder_key)
-        for path in glob.glob(str(folder / pattern)):
-            if path not in found:
-                found.append(path)
-    return found
+    """Public distribution intentionally does not load legacy recordings."""
+    return []
+
 
 def voice_file(name):
-    for folder in RESOURCE_VOICE_DIRS:
-        resource = folder / name
-        if resource.is_file():
-            return resource
-    return GENERATED_VOICE / name
+    return GENERATED_VOICE.parent / "legacy_voice_disabled" / name
+
 
 # ---------- длинные ответы, которые можно прервать ----------
 LONG = 160                       # длиннее — это уже чтение
@@ -160,8 +147,8 @@ def read_long(text, *, request=None, voice_profile=None):
             _require_eugene(profile)
             # Only a complete exact fixed app phrase may use a verified asset;
             # never substitute a clip for a dynamic tail or individual chunk.
-            from .eugene_assets import verified_static_wav
-            try:asset=verified_static_wav(text,profile,resource_root=RESOURCE_ROOT)
+            from .public_eugene_cache import verified_local_wav
+            try:asset=verified_local_wav(GENERATED_VOICE.parent/"eugene_prepared_v1",text,profile)
             except Exception:asset=None  # invalid/missing asset -> same live Eugene
             if stop_event.is_set() or profile != speech_profile():return
             if asset is not None:
@@ -304,7 +291,8 @@ def _load_voice_catalog():
                 return {}
     return {}
 
-VOICE_CATALOG_BY_KEY = _load_voice_catalog()
+VOICE_CATALOG_BY_KEY = {}  # No legacy source MP3 or recording metadata in public distribution.
+_PUBLIC_FIXED_KEY_TEXT = {'yt_action': 'Выполняю команду YouTube.', 'yt_found_error': 'Нашёл видео, но не смог открыть его в браузере JARVIS.', 'rps_start': 'Давайте! Камень, ножницы или бумага?', 'rps_cancel': 'Хорошо, игру отменяю.', 'discord_focus_error': 'Не смог активировать окно Discord.', 'mic_already_off': 'Микрофон уже выключен.', 'mic_already_on': 'Микрофон уже включён.', 'mic_button_error': 'Не нашёл кнопку микрофона в Discord. Проверьте, что открыто окно звонка.', 'mic_state_error': 'Не смог подтвердить состояние микрофона в Discord. Проверьте значок микрофона.', 'browser_none': 'Открытых окон браузера не найдено.'}
 REQUIRED_RECORDED_KEYS = frozenset(VOICE_CATALOG_BY_KEY)
 _MISSING_RECORDED_WARNINGS = set()
 VOICE_CATALOG_PROBLEMS = set()
@@ -347,26 +335,9 @@ def validate_voice_catalog():
     return {"total": len(VOICE_CATALOG_BY_KEY), "missing": missing, "invalid": invalid}
 
 def play(key, *, request=None):
-    """Play the recorded phrase in a cancellable speech session."""
-    text = VOICE_CATALOG_BY_KEY.get(key, {}).get("text", "")
-    selected=speech_profile()
-    if selected["backend"]=="silero":
-        # A requested Eugene voice must never play a legacy recorded phrase.
-        # Existing catalog text is the exact fixed source; unknown keys are
-        # not guessed (caller can give its normal generic acknowledgement).
-        try:_require_eugene(selected)
-        except silero_tts.Unavailable as exc:
-            print("[voice]",str(exc));return False
-        if not text:text=_WAKE_ACKS.get(key,"")
-        if not text and key=="cancel":text="Отменено."
-        if not text:return False
-        try:read_long(text,request=request,voice_profile=selected)
-        except (tts_worker.SpeechCancelled,tts_worker.SpeechProcessUnreaped,silero_tts.Unavailable,OSError):return False
-        return True
-    with _speech_session(text, request) as stop_event:
-        if stop_event.is_set() or selected!=speech_profile():
-            return True
-        return _play_recorded(key)
+    """A fixed ready acknowledgement only; explicit read_long remains live Eugene."""
+    plan=prepare_recorded_key(key)
+    return play_prepared_reply(plan,request=request) if plan is not None else False
 
 
 def _play_recorded(key):
@@ -1127,7 +1098,7 @@ def _ready_stamp(path):
 
 
 def _ready_key_text(key):
-    value=VOICE_CATALOG_BY_KEY.get(key,{}).get("text", "") or _WAKE_ACKS.get(key, "")
+    value=_PUBLIC_FIXED_KEY_TEXT.get(key,"") or _WAKE_ACKS.get(key, "")
     if not value and key=="cancel":value="\u041e\u0442\u043c\u0435\u043d\u0438\u043b."
     return _ready_text(value)
 
@@ -1143,8 +1114,8 @@ def _ready_bank_paths(key):
 
 
 def _ready_eugene(text,profile):
-    from .eugene_assets import verified_static_wav
-    path=verified_static_wav(text,profile,resource_root=RESOURCE_ROOT)
+    from .public_eugene_cache import verified_local_wav
+    path=verified_local_wav(GENERATED_VOICE.parent/"eugene_prepared_v1",text,profile)
     stamp=_ready_stamp(path) if path is not None else None
     return ReadyReply(text,_profile_pin(profile),"eugene",None,Path(path),stamp) if stamp else None
 
@@ -1172,18 +1143,7 @@ def prepare_recorded_reply(text, *, private=False):
     if text is None:return None
     try:
         profile=speech_profile()
-        if profile["backend"]=="silero":return _ready_eugene(text,profile)
-        # Preserve exact catalog priority, not broad legacy prefix matching.
-        for key,entry in VOICE_CATALOG_BY_KEY.items():
-            if _ready_text(entry.get("text"))==text:
-                ready=_ready_bank(key,text,profile)
-                if ready:return ready
-        # Exact available numeric token, no partial sign/word tails.
-        if re.fullmatch(r"\d{1,2}",text):
-            path=voice_file("w_"+text+".wav");stamp=_ready_stamp(path)
-            if stamp:return ReadyReply(text,_profile_pin(profile),"number",None,Path(path),stamp)
-        path=_ready_cache_path(text);stamp=_ready_stamp(path)
-        return ReadyReply(text,_profile_pin(profile),"cache",None,path,stamp) if stamp else None
+        return _ready_eugene(text,profile) if profile.get("backend")=="silero" else None
     except Exception:return None
 
 
@@ -1215,17 +1175,9 @@ def _ready_current(plan):
     try:
         profile=speech_profile()
         if _profile_pin(profile)!=plan.profile:return False
-        if plan.source=="eugene":
-            from .eugene_assets import verified_static_wav
-            if verified_static_wav(plan.text,profile,resource_root=RESOURCE_ROOT)!=plan.path:return False
-        elif profile["backend"]!="legacy":return False
-        elif plan.source=="bank":
-            if _ready_key_text(plan.key)!=plan.text or plan.path not in map(Path,_ready_bank_paths(plan.key)):return False
-        elif plan.source=="number":
-            if not re.fullmatch(r"\d{1,2}",plan.text) or voice_file("w_"+plan.text+".wav")!=plan.path:return False
-        elif plan.source=="cache":
-            if _ready_cache_path(plan.text)!=plan.path:return False
-        else:return False
+        if plan.source!="eugene":return False
+        from .public_eugene_cache import verified_local_wav
+        if verified_local_wav(GENERATED_VOICE.parent/"eugene_prepared_v1",plan.text,profile)!=plan.path:return False
         return _ready_stamp(plan.path)==plan.stamp
     except Exception:return False
 
@@ -1249,7 +1201,7 @@ def play_prepared_reply(plan, *, request=None):
     except Exception:return False
 
 
-EUGENE_RESELECT="Silero: доступен только Eugene. Выберите Eugene или прежние записи в настройках."
+EUGENE_RESELECT="Silero: установите и выберите Eugene в настройках, подтвердив некоммерческие условия."
 
 
 def _require_eugene(profile):
@@ -1305,49 +1257,28 @@ def abandon_silero_prepare(ticket):
 
 
 def prepare_silero(ticket):
-    """Warm the exact current local engine using a fixed, never-played phrase."""
+    """Prepare exact fixed app replies locally, silently and cancellably."""
     with _reading_state_lock:
-        if _silero_prepare_ticket is not ticket or ticket.started:
-            return "cancelled"
-        ticket.started = True
-    selected = {"backend":"silero","token":ticket.token}
-    folder = None
-    quarantine = False
+        if _silero_prepare_ticket is not ticket or ticket.started:return "cancelled"
+        ticket.started=True
+    selected={"backend":"silero","token":ticket.token}
+    cancelled=lambda:ticket.event.is_set() or speech_profile()!=selected
     try:
-        if ticket.event.is_set() or speech_profile() != selected:
-            return "cancelled"
+        if cancelled():return "cancelled"
         _require_eugene(selected)
-        folder = tempfile.mkdtemp(prefix="jarvis_silero_prepare_")
-        path = Path(folder) / "prepare.wav"
-        synth("Готово.", path, cancel_event=ticket.event, voice_profile=selected)
-        tts_worker.check_cancel(ticket.event)
-        if speech_profile() != selected:
-            return "cancelled"
-        if not _valid_synth_wav(path):
-            return "unavailable"
-        return "ready"
-    except tts_worker.SpeechCancelled:
-        return "cancelled"
-    except tts_worker.SpeechProcessUnreaped:
-        quarantine = True
-        return "unavailable"
-    except (OSError, RuntimeError):
-        return "unavailable"
-    finally:
-        if folder is not None and not quarantine:
-            try:
-                (Path(folder)/"prepare.wav").unlink(missing_ok=True)
-                os.rmdir(folder)
-            except OSError:
-                pass
-        elif quarantine:
-            print("Speech child exit unconfirmed; temporary WAV directory retained.")
-        _finish_silero_prepare(ticket)
+        from . import public_eugene_cache
+        def render(text,path):
+            if cancelled():raise tts_worker.SpeechCancelled("Voice profile changed")
+            synth(text,path,cancel_event=ticket.event,voice_profile=selected)
+        return public_eugene_cache.prepare_bank(GENERATED_VOICE.parent/"eugene_prepared_v1",selected,render,cancelled)
+    except tts_worker.SpeechCancelled:return "cancelled"
+    except (OSError,RuntimeError):return "unavailable"
+    finally:_finish_silero_prepare(ticket)
 
 
 def set_speech_profile(value):
     chosen = silero_tts.profile(value)
-    if chosen["backend"] == "silero":_require_eugene(chosen)
+    if chosen.get("token"):_require_eugene(chosen)
     setopt(silero_tts.PREF_KEY, chosen)
     if speech_profile() != chosen:
         raise RuntimeError("Speech profile was not confirmed")
@@ -1511,7 +1442,8 @@ def numbers():
             w.setparams(params)
             w.writeframes(b"".join(frames))
 
-numbers()
+
+# Public build never assembles or loads prior voice WAVs.
 
 # Fail visibly at startup instead of silently substituting Windows TTS for fixed prompts.
 VOICE_CATALOG_VALIDATION = validate_voice_catalog()

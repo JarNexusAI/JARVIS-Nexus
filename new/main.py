@@ -203,11 +203,18 @@ try:
         settings = {}
 except (OSError, ValueError, TypeError):
     settings = {}
-try:
-    mics = microphones()
-except Exception:
-    traceback.print_exc()
-    mics = {}
+# Explicit isolated public QA only: no device enumeration or listener.
+# Ordinary launches retain the exact original microphone startup.
+_PUBLIC_SMOKE_NO_MIC = all(os.environ.get(key)=="1" for key in (
+    "JARVIS_QT_SMOKE","JARVIS_SMOKE_SILENT","JARVIS_PUBLIC_SMOKE_NO_MIC"))
+if _PUBLIC_SMOKE_NO_MIC:
+    mics={}
+else:
+    try:
+        mics = microphones()
+    except Exception:
+        traceback.print_exc()
+        mics = {}
 mic = settings.get("mic") if settings.get("mic") in mics else next(iter(mics), "")
 ear, test_until, load_error = None, 0, "ещё загружаются"
 diagnostics_module.set_recognition_provider(lambda: getattr(globals().get("ear"), "backend", None))
@@ -3080,7 +3087,10 @@ from jarvis.optional_services import start_optional_services
 start_optional_services(_event_automation_action,deferred_handler=_deferred_automation_action)
 
 count(); meter()
-threading.Thread(target=work, daemon=True).start()
+if not _PUBLIC_SMOKE_NO_MIC:
+    threading.Thread(target=work, daemon=True).start()
+else:
+    ui.loading("Тестовый текстовый режим",1)
 try:
     ui.root.mainloop()
 finally:

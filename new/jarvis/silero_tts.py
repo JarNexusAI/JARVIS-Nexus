@@ -7,7 +7,8 @@ from . import tts_worker
 
 RELEASE_URL = "https://github.com/snakers4/silero-models/releases/tag/v5.6"
 PREF_KEY = "tts_profile"
-DEFAULT = {"backend": "legacy"}
+DEFAULT = {"backend": "silero", "token": ""}
+LICENSE_URL = "https://github.com/snakers4/silero-models/blob/v5.6/LICENSE"
 NOTICE = "Silero: выбранный голос недоступен. Проверьте установленный Silero TTS в настройках."
 _silero_worker = tts_worker.SpeechWorker(idle_seconds=120., timeout=90., startup_timeout=12.)
 import atexit
@@ -21,7 +22,8 @@ def profile(value):
         # Preserve explicit intent even when settings were corrupted: never
         # silently revert to system speech.
         token = value.get("token")
-        return {"backend":"silero", "token": token if isinstance(token,str) and 0<len(token)<=512 else ""}
+        from .eugene_assets import EUGENE_TOKEN
+        return {"backend":"silero", "token": token if token==EUGENE_TOKEN else ""}
     return dict(DEFAULT)
 
 def installed(root, *, run=subprocess.run):

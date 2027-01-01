@@ -1,17 +1,198 @@
 {
-  "release": "0.1.14.2",
+  "release": "0.1.14.3",
   "extension": "1.0.17",
-  "scope": "sanitized source-only derivative; no general first-party license; no user profile/assets/binaries/models",
-  "candidate_payload_leaves_verified": 252,
+  "scope": "public source-only snapshot, sanitized; no general first-party license; no user profile/binaries/models/media/QA logs",
+  "base_public_commit": "3f384b91e3787af0d99829cfb51981dd6f499b04",
+  "base_source_manifest_sha256": "0054a703784bb36ac038e64110dafa2994888ff033965f4e63bf793950b87170",
+  "assembled_candidate_manifest_sha256": "db5ea6741b58f1b3504387d85155b567da508dc2ec8d2ddbabee65859443ecaa",
+  "candidate_status": "corrected public source and compiled/packaged setup verified; live first-launch test pending",
+  "origin": {
+    "Launcher.cs": {
+      "assembly_source": "build/Launcher.cs",
+      "sha256": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c"
+    },
+    "PublicModelBootstrap.cs": {
+      "assembly_source": "build/PublicModelBootstrap.cs",
+      "sha256": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62"
+    },
+    "BootstrapForm.cs": {
+      "assembly_source": "build/BootstrapForm.cs",
+      "sha256": "e44b25ead8e8d1be5bafab5f64a1c6dd867296819d6042beffe718d7f606aeda"
+    },
+    "new/jarvis/public_eugene_cache.py": {
+      "assembly_source": "payload/jarvis/public_eugene_cache.py",
+      "sha256": "e9c33761e6b5d13f728f96d6e841f0018229141787db8f1bee747336ebf6bc30"
+    },
+    "new/jarvis/silero_tts.py": {
+      "assembly_source": "payload/jarvis/silero_tts.py",
+      "sha256": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708"
+    },
+    "new/jarvis/voice.py": {
+      "assembly_source": "payload/jarvis/voice.py",
+      "sha256": "bfad454c366e00da44b7d17f90652aac340854912ff286cab3c1de9be3e0bd97"
+    },
+    "new/jarvis/qt_silero.py": {
+      "assembly_source": "payload/jarvis/qt_silero.py",
+      "sha256": "2bf35fbeb3306961b0cff5f52c4a0b72515549c8d6287534e3eac663e06478be"
+    },
+    "new/jarvis/public_qt_setup.py": {
+      "assembly_source": "payload/jarvis/public_qt_setup.py",
+      "sha256": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551"
+    },
+    "new/main.py": {
+      "assembly_source": "payload/main.py",
+      "sha256": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891"
+    },
+    "new/JARVIS_VERSION.txt": {
+      "assembly_source": "payload/JARVIS_VERSION.txt",
+      "sha256": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501"
+    },
+    "new/config.example.json": {
+      "assembly_source": "payload/config.json",
+      "sha256": "0801fbbcfe2489be277a24d45e4e72bf168c71ce242ad52730ceeed50f793fd0"
+    },
+    "README.md": {
+      "assembly_source": "outer/README.md",
+      "sha256": "5ac5a507ee5f52fd0f7a71f0799e3e2952d051f8690fa1731e7e55e89218b277",
+      "publication_documentation_added": true,
+      "publication_link_transfer": true
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "assembly_source": "outer/THIRD_PARTY_NOTICES.md",
+      "sha256": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93"
+    },
+    "PUBLIC-VOICE-ASSETS.md": {
+      "assembly_source": "outer/PUBLIC-VOICE-ASSETS.md",
+      "sha256": "a630bcbe9e83292c9a23e83e43256e0f1b244dc0b9415bfac63724f10f0e4b15"
+    },
+    "Start.cmd": {
+      "assembly_source": "outer/Start.cmd",
+      "sha256": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213"
+    },
+    "installer/Setup.cs": {
+      "kind": "installer_source",
+      "sha256": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448"
+    },
+    "installer/Setup.manifest": {
+      "kind": "installer_source",
+      "sha256": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1"
+    },
+    "installer/build_setup.py": {
+      "kind": "installer_source",
+      "sha256": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5"
+    },
+    "installer/VerifySetup.cs": {
+      "kind": "installer_source",
+      "sha256": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494"
+    },
+    "docs/index.html": {
+      "publication_link_transfer": true
+    }
+  },
+  "delta": {
+    "Launcher.cs": {
+      "before": "68227c31f2d68d87ccf4fbeb50cd73833c785ff6af45bf290aa92debb496c673",
+      "after": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c"
+    },
+    "README.md": {
+      "before": "69cce53006cb6312202d2240053e4a69cd9e758a322d58c432f71ce17ec3cb93",
+      "after": "914ed127c831c284b658bc2ec5a46dd8b1360757eedd23e2ec981ac4a57ed0f2"
+    },
+    "Start.cmd": {
+      "before": "3994980bd1d01879f4176b158a288e4e14cb61566cafe5353cce0e6fe579b1be",
+      "after": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "before": "b3ace20cfd23a0d786236441f48614285aef44e9ed4d83cd0096d3e00253339f",
+      "after": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93"
+    },
+    "docs/index.html": {
+      "before": "b98ae181a8c53d1779d711e1a35c26a2a4c12a1bbca70b3121e213a931e93022",
+      "after": "6770a529322424ee0e6d5d243bfafef390fc9fa31494e33a9e41cc3ed576a930"
+    },
+    "new/JARVIS_VERSION.txt": {
+      "before": "36f2be343488412375a58f0507d8114ef129272819d2195cbccf0a745da381af",
+      "after": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501"
+    },
+    "new/jarvis/qt_silero.py": {
+      "before": "b1968669b727d9cd7b7b81b46da4dc3c399e870a1cf248e111fbe733dd6e2441",
+      "after": "2bf35fbeb3306961b0cff5f52c4a0b72515549c8d6287534e3eac663e06478be"
+    },
+    "new/jarvis/silero_tts.py": {
+      "before": "5ae0fce1b48b7180a01d39f285b6c64cf8417f96c0c09efd55c52a6adaafecd7",
+      "after": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708"
+    },
+    "new/jarvis/voice.py": {
+      "before": "8bf3f46bf269b105fc4c430f05b28bbd870daf9a2bdf985b48b05de8b90070a0",
+      "after": "bfad454c366e00da44b7d17f90652aac340854912ff286cab3c1de9be3e0bd97"
+    },
+    "new/main.py": {
+      "before": "6362618960201112f7028c4fe123bd432fb0f3a9dd32bf60243a4436339c995d",
+      "after": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891"
+    },
+    "PublicModelBootstrap.cs": {
+      "before": null,
+      "after": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62"
+    },
+    "BootstrapForm.cs": {
+      "before": null,
+      "after": "e44b25ead8e8d1be5bafab5f64a1c6dd867296819d6042beffe718d7f606aeda"
+    },
+    "new/jarvis/public_eugene_cache.py": {
+      "before": null,
+      "after": "e9c33761e6b5d13f728f96d6e841f0018229141787db8f1bee747336ebf6bc30"
+    },
+    "new/jarvis/public_qt_setup.py": {
+      "before": null,
+      "after": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551"
+    },
+    "PUBLIC-VOICE-ASSETS.md": {
+      "before": null,
+      "after": "a630bcbe9e83292c9a23e83e43256e0f1b244dc0b9415bfac63724f10f0e4b15"
+    },
+    "installer/Setup.cs": {
+      "before": null,
+      "after": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448"
+    },
+    "installer/Setup.manifest": {
+      "before": null,
+      "after": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1"
+    },
+    "installer/build_setup.py": {
+      "before": null,
+      "after": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5"
+    },
+    "installer/VerifySetup.cs": {
+      "before": null,
+      "after": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494"
+    },
+    "docs/site.js": {
+      "before": "0c76eadad981f5c7264625689a458702bde342daf904e1a028a3a245fe4bdbb7",
+      "after": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6"
+    }
+  },
   "files": {
     ".gitignore": "5ebb2ad099c1ee30318fb97ee58ebea574cc75333f8c09756de5565ab82b1e41",
-    "Launcher.cs": "68227c31f2d68d87ccf4fbeb50cd73833c785ff6af45bf290aa92debb496c673",
+    "BootstrapForm.cs": "e44b25ead8e8d1be5bafab5f64a1c6dd867296819d6042beffe718d7f606aeda",
+    "Launcher.cs": "bdd8455b62e7404fa1ce6e707aee0b6bac271cf265839575660a2eb9553e879c",
+    "PUBLIC-VOICE-ASSETS.md": "a630bcbe9e83292c9a23e83e43256e0f1b244dc0b9415bfac63724f10f0e4b15",
     "Payload.cs": "43439f6b379c93a1de1f62053d7b7687feb43c59266c2e8c5ed34fd277747f2a",
-    "README.md": "69cce53006cb6312202d2240053e4a69cd9e758a322d58c432f71ce17ec3cb93",
+    "PublicModelBootstrap.cs": "38efcfe226eccec26cd51809af2186cf483b37de74d4269249709d8efb7cee62",
+    "README.md": "914ed127c831c284b658bc2ec5a46dd8b1360757eedd23e2ec981ac4a57ed0f2",
     "RestartHandoff.cs": "54a3fa2da1b908b42ae9c479b152033be6b25924d9dd2a793ce2651036817d3d",
-    "Start.cmd": "3994980bd1d01879f4176b158a288e4e14cb61566cafe5353cce0e6fe579b1be",
-    "THIRD_PARTY_NOTICES.md": "b3ace20cfd23a0d786236441f48614285aef44e9ed4d83cd0096d3e00253339f",
+    "Start.cmd": "32cbf964d85176dae336a35a35d0f18aca9a971dca0436c5e762b713a5b90213",
+    "THIRD_PARTY_NOTICES.md": "b76d213134c0843b86067ecce90cb4259ac69ba310039f8c33b87da9fd394f93",
     "build.py": "6e56ef3615942bb943ae9c7feddcfb446f468bb45102dca865c10b90d59e6d0f",
+    "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
+    "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
+    "docs/index.html": "6770a529322424ee0e6d5d243bfafef390fc9fa31494e33a9e41cc3ed576a930",
+    "docs/site.js": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
+    "docs/style.css": "e11f0d691f6852165ae0c751b34271e33c3d612108378193ee7e9f477c5c13c7",
+    "installer/Setup.cs": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448",
+    "installer/Setup.manifest": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1",
+    "installer/VerifySetup.cs": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494",
+    "installer/build_setup.py": "ee50424c07299180412bdb308e8ec8130ad6e7db77ab0c0ea90c7c315aaaf6b5",
     "native/browser/CredentialTrustStore.cs": "c82c97df71c5af59e8baa70a9b62f741d3b9d577ed9757150797111cbe862edb",
     "native/browser/NativeBrokerHost.cs": "ec645e999b2a31c8f4adb5af2d304dae2f4d6f2108fe6eea6f7c8e6f1fb99661",
     "native/browser/NativeFrame.cs": "a0c5a2fdd45e8e1a659fe35b92f5b88f3506824cc9568962eb0ade9c8fb8e4a3",
@@ -19,7 +200,7 @@
     "native/browser/TrustStore.cs": "7e2e0365292d08f3c649ed33a2fe8f49a5bc7d25725431a88b36cecf58c913b1",
     "new/BrowserAccess.cs": "8f1152a2e75c271eddc98ba0c42aa59faf3513cbc9db54d41414eb20e03dfc54",
     "new/ExtensionSetup.cs": "65a2c7cf09a669199aede9cb9fc06f16a2a5743ab9ce25e471ce70a174f2c1db",
-    "new/JARVIS_VERSION.txt": "36f2be343488412375a58f0507d8114ef129272819d2195cbccf0a745da381af",
+    "new/JARVIS_VERSION.txt": "e8a5e922861b3be3bc0119d4fdaf47f4190854ed1254d54b6f5b87b2c322c501",
     "new/JARVIS_commands.txt": "8943819d62644b6e1670b4921a312a89685229b228519ea2660c236b3009ad8c",
     "new/SileroSpeech.cs": "39650c2ef11e17098b5476857900c1ca32b437e61a352aa23dde5e3e0a6e5e4a",
     "new/SpeechSynth.cs": "ba3f508a8e8ce931709268276e72761c822d183f37ae26f8a6170bac0384e14f",
@@ -149,6 +330,8 @@
     "new/jarvis/privacy_metadata.py": "8449a10cc6827be9212504437ed1fb5798fea70bdaa0a574d8e5773694d9111a",
     "new/jarvis/profile_owner.py": "f5f6f781e3d5a4d4cb7f86f20f27dc8f9ee3970bb760e794b21c65abb44fc430",
     "new/jarvis/project_status_correction.py": "27433da29495919d26166319a82476ca77ebff898bf9352bf5c5701593dc9663",
+    "new/jarvis/public_eugene_cache.py": "e9c33761e6b5d13f728f96d6e841f0018229141787db8f1bee747336ebf6bc30",
+    "new/jarvis/public_qt_setup.py": "a762edb3bc8968df8c8ac6fd397b58bd806417c4927a368bb834605ac7076551",
     "new/jarvis/qt_activity_privacy.py": "9c3e55531cca2b422242295bbaded3744458e36170ac3df657863afd45d44122",
     "new/jarvis/qt_ambient_dashboard.py": "9ac0567ba1e457c01c7a35ab7865acd057b4e80fd3d9385708b8f70ca25875db",
     "new/jarvis/qt_ambient_sheen.py": "4c1fab8def0a7fd382757d9b68411707e2b4a431576eb217a46e1b5faecf32f5",
@@ -200,7 +383,7 @@
     "new/jarvis/qt_seasonal_snow.py": "ad5f7bfe935c2766f20a47babbc831ddbc7f70c103d401dc197f3c3a1d1d8c62",
     "new/jarvis/qt_sections.py": "4a79ada3877d6bf076d41cfc16199bc820c568948516aac790b8a1be242193e2",
     "new/jarvis/qt_sidebar_profile.py": "80f4c90e4089d06532e886f32b2c515b35cff433b27d6a01bcc4e01d833ea8a2",
-    "new/jarvis/qt_silero.py": "b1968669b727d9cd7b7b81b46da4dc3c399e870a1cf248e111fbe733dd6e2441",
+    "new/jarvis/qt_silero.py": "2bf35fbeb3306961b0cff5f52c4a0b72515549c8d6287534e3eac663e06478be",
     "new/jarvis/qt_task_card.py": "33436bfe3fbfeff4a4716100674e6332278208a90377a9b79e5456fb7441ae97",
     "new/jarvis/qt_task_stop.py": "fc283466a7484e9cc74847da22f2990a4ceb3f028ae22f01b88705bc53d76f5d",
     "new/jarvis/qt_ui.py": "4cf6ea5335150a2f343fadc0e516f037ce841efe29940cc9c97e6c25a42d04a5",
@@ -228,7 +411,7 @@
     "new/jarvis/search_computer.py": "f2f52164b63a397ab7c15b521e6a5948d336725c684b372723f6f25df4165d2a",
     "new/jarvis/semantic_alias.py": "270fd3dfbe2a4ff7424e51c4f339e53fbb0bb7c3fd2f21ccfcb65a670f1938c0",
     "new/jarvis/semantic_memory.py": "acc110fd9dbc219217c0a4b72dca67a17ece8412d4ccb72ba3b3fef6e47bb03c",
-    "new/jarvis/silero_tts.py": "5ae0fce1b48b7180a01d39f285b6c64cf8417f96c0c09efd55c52a6adaafecd7",
+    "new/jarvis/silero_tts.py": "6f13a95ba2c7306ef302e083508a264339c79b456827dad3a7e3970609cde708",
     "new/jarvis/skydive_context.py": "69b53f162f3a7e003871078e0e894985efe3566690bb6babf51f83ca20d6c3a2",
     "new/jarvis/spn.py": "a1282f4e1302cb9c423213e6218b58680e26205dfba33d5503023311799cfa54",
     "new/jarvis/spn_direct_episode.py": "68f059e6f0554d154cf22b874c9843c599023a536c2ef787d740d74ed35a4fc5",
@@ -255,7 +438,7 @@
     "new/jarvis/vision_observation.py": "6c4b206a21f4ffda83c303be85530e7683a870f1d512ecf2077acb8d9ab8d5f2",
     "new/jarvis/vision_ocr.py": "36bbb4adcd645424bddecbeafc97bc218dd609d69b23cb8e16359d7ee9747bb8",
     "new/jarvis/vision_reader.py": "1d358cd8ace5944566a2dc44d425a1a693d0fbc786afa323f323b3df86cee32d",
-    "new/jarvis/voice.py": "8bf3f46bf269b105fc4c430f05b28bbd870daf9a2bdf985b48b05de8b90070a0",
+    "new/jarvis/voice.py": "bfad454c366e00da44b7d17f90652aac340854912ff286cab3c1de9be3e0bd97",
     "new/jarvis/volume_restore.py": "0f70c0a9f45fc7a3052c071f1bbea98816faab6bc6ce619cf4d439ab7285a4c2",
     "new/jarvis/watchlist.py": "6ba41a2c69567a4c2e2602f1f1c70717a9f1ad36df8d1e7fa60ff38ab576063e",
     "new/jarvis/win32.py": "929e851d77ab1b4dcfe95f61c57b041f22e37adcece4a7dad2f21e7c4edfc9eb",
@@ -268,37 +451,10 @@
     "new/jarvis/youtube_result_intent.py": "9097e06e4c1ae41b3309d445e7e8484fa56d5996a608b22cdcc2ee137e78112c",
     "new/jarvis/youtube_search_intent.py": "f34c2721858d27b0ff69e3b5dc5ab8763bed474725b009d285e2d5f044896818",
     "new/jarvis/youtube_sequence.py": "a0f92b82e2bb8523ace4d0bdfda3801bb769a669cda1a65a975623fa65a802f0",
-    "new/main.py": "6362618960201112f7028c4fe123bd432fb0f3a9dd32bf60243a4436339c995d",
+    "new/main.py": "c0689362aaf01519d56c02dc5e9863cbe9ca0117181bc6ffa3997b3b2a2e4891",
     "new/requirements.txt": "1ebe59716651f3c8fa5411cdce9f7078be85e6e4652d53626a8f3a0d9c36ae70",
     "requirements-dev.txt": "9a5a3352131e90962cb39f30d13db29f07e7e6b90f1a0bf78d2f9e9ca3a0cfd8",
     "scripts/check_source.py": "ffbd5db65fb06e7e983ce1b5d715cd2cac0ab2be890237ecdee246d4c1d11d1b",
     "third_party/Freefall-LICENSE.txt": "478c053283805560aff36c87c89b64974a3eec03c20d5f02030a45e08aeacf49"
-  },
-  "publication_only_changes": {
-    "README.md": {
-      "previous_sha256": "ff2338b88c0b9a56afefe4de30d8d957cd969adcd317e205ae65ac56d380d655",
-      "sha256": "69cce53006cb6312202d2240053e4a69cd9e758a322d58c432f71ce17ec3cb93"
-    },
-    "new/JARVIS_commands.txt": {
-      "previous_sha256": "c22bc5c94393a3cbee85289e1ea10830fe3852f8bd7dfe29955214253fa48632",
-      "sha256": "8943819d62644b6e1670b4921a312a89685229b228519ea2660c236b3009ad8c"
-    },
-    "new/config.example.json": {
-      "previous_sha256": "c76d072c20b63b32480aa695fbf54401f570e6fd8d48326fccd0d50e174796c8",
-      "sha256": "0801fbbcfe2489be277a24d45e4e72bf168c71ce242ad52730ceeed50f793fd0"
-    },
-    "new/jarvis/commands.py": {
-      "previous_sha256": "1c7b6e712bb5432e31422a6cf35208b13b728d52292c20393a3388e416d7286f",
-      "sha256": "4ca4567cd12636a440f16b3ceca49ef8608d3620e41f83a57c78e38cafcc8cc9"
-    },
-    "new/jarvis/voice.py": {
-      "previous_sha256": "c06e10fec1014d1f0aa0a8731dce19be176a7b23a99f7f61a2d56b20bb534a32",
-      "sha256": "8bf3f46bf269b105fc4c430f05b28bbd870daf9a2bdf985b48b05de8b90070a0"
-    },
-    "new/main.py": {
-      "previous_sha256": "b1fae366b57573f0499f9c045148bb8a4497ad3b1e8a306a488151e14ceadfba",
-      "sha256": "6362618960201112f7028c4fe123bd432fb0f3a9dd32bf60243a4436339c995d"
-    }
-  },
-  "candidate_payload_leaves_unchanged": 248
+  }
 }
