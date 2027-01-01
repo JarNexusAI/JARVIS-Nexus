@@ -47,18 +47,16 @@
   const frame = document.querySelector("[data-mascot-carousel]");
   if (!frame) return;
   const viewport = frame.querySelector("[data-mascot-viewport]");
-  const controls = frame.querySelector("[data-mascot-controls]");
-  const pause = frame.querySelector("[data-mascot-pause]");
   const status = frame.querySelector("[data-mascot-status]");
   const slides = Array.from(viewport.querySelectorAll("[data-mascot]"));
-  const dots = Array.from(controls.querySelectorAll("[data-mascot-index]"));
-  if (slides.length !== 6 || slides.length !== dots.length || !pause || !status) return;
+  const labels = ["Сфера", "Облако", "Шестиугольник", "Треугольник", "Лягушка", "Сердце"];
+  if (slides.length !== labels.length || !status) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let active = 0, timer = 0, settle = 0, manualPause = false;
   let visible = true, gesture = null;
   const stop = () => { clearTimeout(timer); timer = 0; };
   // Autoplay continues when the pointer or keyboard focus is over the carousel.
-  // Reduced motion uses instant transitions, with the same explicit pause control.
+  // Reduced motion uses instant transitions; Space provides a keyboard-only accessible pause.
   const autoplay = () => !manualPause && gesture === null && visible && !document.hidden;
   const schedule = () => {
     stop();
@@ -91,17 +89,18 @@
         incoming.dataset.motion = "in-" + suffix;
         settle = setTimeout(clearMotion, 460);
       }
-      dots.forEach((dot, i) => {
-        if (i === active) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
-      });
-      if (announce) status.textContent = dots[active].getAttribute("aria-label");
+      if (announce) status.textContent = labels[active];
     }
     schedule();
   };
-  dots.forEach((dot, i) => dot.addEventListener("click", () => move(i, i < active ? -1 : 1, true)));
   viewport.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    if (e.key === " ") {
+      e.preventDefault();
+      manualPause = !manualPause;
+      frame.classList.toggle("is-paused", manualPause);
+      status.textContent = manualPause ? "Автосмена приостановлена" : "Автосмена продолжается";
+      if (manualPause) stop(); else schedule();
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault(); const n = e.key === "ArrowLeft" ? -1 : 1;
       move(active + n, n, true);
     } else if (e.key === "Home" || e.key === "End") {
@@ -124,19 +123,10 @@
   });
   viewport.addEventListener("pointercancel", () => { gesture = null; schedule(); });
   viewport.addEventListener("lostpointercapture", () => { if (gesture) { gesture = null; schedule(); }});
-  pause.addEventListener("click", () => {
-    manualPause = !manualPause;
-    const label = manualPause ? "Продолжить автосмену" : "Приостановить автосмену";
-    pause.setAttribute("aria-label", label); pause.title = label;
-    pause.firstElementChild.textContent = manualPause ? "▶" : "Ⅱ";
-    frame.classList.toggle("is-paused", manualPause);
-    if (manualPause) stop(); else schedule();
-  });
   document.addEventListener("visibilitychange", schedule);
   reduce.addEventListener("change", () => { clearMotion(); schedule(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(entries => {
     visible = entries.some(entry => entry.isIntersecting); schedule();
   }, {threshold:.2}).observe(frame);
-  controls.hidden = false;
   clearMotion(); schedule();
 })();
