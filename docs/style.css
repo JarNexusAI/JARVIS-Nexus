@@ -282,4 +282,4 @@ h2{font-size:clamp(35px,4.1vw,56px);font-weight:710;letter-spacing:-.052em;line-
 .mascot-dot:focus-visible,.mascot-pause:focus-visible{outline:1px solid #d3c7ff;outline-offset:-1px}
 .mascot-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mascot-carousel.is-paused .mascot-art,.mascot-carousel.is-paused .mascot-gaze,.mascot-carousel.is-paused .orb,.mascot-carousel.is-paused .orb-eye,.mascot-carousel.is-paused .mascot-eye{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.mascot-carousel .mascot-slide,.mascot-carousel .mascot-art,.mascot-carousel .mascot-gaze,.mascot-carousel .orb,.mascot-carousel .orb-eye,.mascot-carousel .mascot-eye{animation:none!important;transform:none!important}.mascot-carousel .mascot-pause{display:none}}
+@media(prefers-reduced-motion:reduce){.mascot-carousel .mascot-slide,.mascot-carousel .mascot-art,.mascot-carousel .mascot-gaze,.mascot-carousel .orb,.mascot-carousel .orb-eye,.mascot-carousel .mascot-eye{animation:none!important;transform:none!important}}

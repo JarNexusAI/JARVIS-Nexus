@@ -55,12 +55,14 @@
   if (slides.length !== 6 || slides.length !== dots.length || !pause || !status) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let active = 0, timer = 0, settle = 0, manualPause = false;
-  let hovered = false, focused = false, visible = true, gesture = null;
+  let visible = true, gesture = null;
   const stop = () => { clearTimeout(timer); timer = 0; };
-  const autoplay = () => !manualPause && !reduce.matches && !hovered && !focused && visible && !document.hidden;
+  // Autoplay continues when the pointer or keyboard focus is over the carousel.
+  // Reduced motion uses instant transitions, with the same explicit pause control.
+  const autoplay = () => !manualPause && gesture === null && visible && !document.hidden;
   const schedule = () => {
     stop();
-    if (autoplay()) timer = setTimeout(() => move(active + 1, 1, false), 6200);
+    if (autoplay()) timer = setTimeout(() => move(active + 1, 1, false), 4500);
   };
   const clearMotion = () => {
     clearTimeout(settle);
@@ -121,6 +123,7 @@
     } else schedule();
   });
   viewport.addEventListener("pointercancel", () => { gesture = null; schedule(); });
+  viewport.addEventListener("lostpointercapture", () => { if (gesture) { gesture = null; schedule(); }});
   pause.addEventListener("click", () => {
     manualPause = !manualPause;
     const label = manualPause ? "Продолжить автосмену" : "Приостановить автосмену";
@@ -129,10 +132,6 @@
     frame.classList.toggle("is-paused", manualPause);
     if (manualPause) stop(); else schedule();
   });
-  frame.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { hovered = true; stop(); }});
-  frame.addEventListener("pointerleave", () => { hovered = false; schedule(); });
-  frame.addEventListener("focusin", () => { focused = true; stop(); });
-  frame.addEventListener("focusout", e => { if (!frame.contains(e.relatedTarget)) { focused = false; schedule(); }});
   document.addEventListener("visibilitychange", schedule);
   reduce.addEventListener("change", () => { clearMotion(); schedule(); });
   if ("IntersectionObserver" in window) new IntersectionObserver(entries => {

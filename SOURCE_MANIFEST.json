@@ -2,10 +2,10 @@
   "release": "0.1.14.8",
   "extension": "1.0.22",
   "scope": "public source-only snapshot, sanitized; no general first-party license; no user profile/binaries/models/media/QA logs",
-  "base_public_commit": "8b1db2eac2977b8765a24899da73ef7c36e5fe58",
-  "base_source_manifest_sha256": "68a808a75c2a072f12ea4a575c5f1389839f89a5e366dbe1f6ca6aef76e70206",
+  "base_public_commit": "a2ab9e6593c24409724dbfd1d94bbfd8446fbdbb",
+  "base_source_manifest_sha256": "69b18d12ddc705f8055fb4c2a08bffb941dea54c20f7e0eeb1ae0e5b7dd30330",
   "assembled_candidate_manifest_sha256": "7d6cecba789b2c1a8ec806c49ebae96eb12992097e21c68b76b45d871a4d8083",
-  "candidate_status": "unchanged verified 0.1.14.8 binary release; website mascot carousel tested in isolated Edge on four viewports, pointer and touch swipes, blink/wink, pause and reduced-motion fallback",
+  "candidate_status": "unchanged verified 0.1.14.8 release; website carousel full automatic cycle verified in actual isolated Edge while hovered and keyboard-focused, explicit pause/resume and reduced motion",
   "origin": {
     "BootstrapForm.cs": {
       "assembly_source": "build/BootstrapForm.cs",
@@ -48,7 +48,7 @@
     },
     "docs/index.html": {
       "publication_documentation_added": true,
-      "verified_site_mascot_patch_sha256": "08292265f24de33719087fcf5084239afa462cabdb168de6fe1b7c772c6f031f"
+      "verified_site_mascot_autoplay_patch_sha256": "b7c32fda59c86a8725d23a1ae01ddccf492e755fbf1e51823c4034d4aa0d2d4f"
     },
     "installer/Setup.cs": {
       "kind": "installer_source",
@@ -1092,7 +1092,7 @@
     },
     "docs/style.css": {
       "publication_documentation_added": true,
-      "verified_site_mascot_patch_sha256": "6084d8ae14f8bd07d4b9a1ef2f0fdcf9861efeefcf4d15683f0680b55dc1d5ac"
+      "verified_site_mascot_autoplay_patch_sha256": "497e5227a72e58a6e6b23eeea3752f1a8a9fafc55f69fc454c65d8bd12143bc6"
     },
     "docs/updates.html": {
       "publication_documentation_added": true,
@@ -1104,21 +1104,21 @@
     },
     "docs/site.js": {
       "publication_documentation_added": true,
-      "verified_site_mascot_patch_sha256": "d9924fac29297d538d2144a8499217c518e4ec5ee2e67598fc47171cb24d9445"
+      "verified_site_mascot_autoplay_patch_sha256": "f1faa73b912d736cf097bba240350c593e3b6c4923b70869339ea319dd3cfa78"
     }
   },
   "delta": {
     "docs/index.html": {
-      "before": "37fe2bce899ae80e5c2159aa2d9bca88ee39455811cbc4bbb46ca8063564c4ee",
-      "after": "08292265f24de33719087fcf5084239afa462cabdb168de6fe1b7c772c6f031f"
+      "before": "08292265f24de33719087fcf5084239afa462cabdb168de6fe1b7c772c6f031f",
+      "after": "b7c32fda59c86a8725d23a1ae01ddccf492e755fbf1e51823c4034d4aa0d2d4f"
     },
     "docs/style.css": {
-      "before": "e8c4813a1930cef8be5a6b9b6a94365dc976d5e4532032ba0619f280580d4c0c",
-      "after": "6084d8ae14f8bd07d4b9a1ef2f0fdcf9861efeefcf4d15683f0680b55dc1d5ac"
+      "before": "6084d8ae14f8bd07d4b9a1ef2f0fdcf9861efeefcf4d15683f0680b55dc1d5ac",
+      "after": "497e5227a72e58a6e6b23eeea3752f1a8a9fafc55f69fc454c65d8bd12143bc6"
     },
     "docs/site.js": {
-      "before": "835c1cb0d1ee46059de72ff189c2ba8c11c813ae77b62409c7f2510540e43e8c",
-      "after": "d9924fac29297d538d2144a8499217c518e4ec5ee2e67598fc47171cb24d9445"
+      "before": "d9924fac29297d538d2144a8499217c518e4ec5ee2e67598fc47171cb24d9445",
+      "after": "f1faa73b912d736cf097bba240350c593e3b6c4923b70869339ea319dd3cfa78"
     }
   },
   "files": {
@@ -1137,9 +1137,9 @@
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
-    "docs/index.html": "08292265f24de33719087fcf5084239afa462cabdb168de6fe1b7c772c6f031f",
-    "docs/site.js": "d9924fac29297d538d2144a8499217c518e4ec5ee2e67598fc47171cb24d9445",
-    "docs/style.css": "6084d8ae14f8bd07d4b9a1ef2f0fdcf9861efeefcf4d15683f0680b55dc1d5ac",
+    "docs/index.html": "b7c32fda59c86a8725d23a1ae01ddccf492e755fbf1e51823c4034d4aa0d2d4f",
+    "docs/site.js": "f1faa73b912d736cf097bba240350c593e3b6c4923b70869339ea319dd3cfa78",
+    "docs/style.css": "497e5227a72e58a6e6b23eeea3752f1a8a9fafc55f69fc454c65d8bd12143bc6",
     "docs/updates.html": "6e30bddba26325b16508cdcb6054b2f81c7bf3f5e9c4007dc925a65082eb5ba6",
     "installer/Setup.cs": "1dd601a1a3ba76d9bc5f7757b4d2a662a8d9e675a7a72d8d07078b23d3f43fa8",
     "installer/Setup.manifest": "aceea45b932722fafe2d26f12bd0317e72b67cb9b3bd451af201bafe07c6d1b8",
@@ -1412,5 +1412,6 @@
     "third_party/Freefall-LICENSE.txt": "478c053283805560aff36c87c89b64974a3eec03c20d5f02030a45e08aeacf49"
   },
   "site_patch_manifest_sha256": "3c60b60e452092a00bdcac8aaca232819ea7e368a4005d6c3ca1d3be95f4c462",
-  "site_mascot_patch_manifest_sha256": "268c481bae389a549101725d6532f4faeb343aa50d2804bdb43343feb3e4bf93"
+  "site_mascot_patch_manifest_sha256": "268c481bae389a549101725d6532f4faeb343aa50d2804bdb43343feb3e4bf93",
+  "site_mascot_autoplay_patch_sha256": "ac2b09b84be0f5f78ee025c772b15b5bf3cdebe1af96df8f5a5875bffcdab564"
 }
