@@ -14,6 +14,5 @@
   if (!repository) return;
   const url = "https://github.com/" + repository.split("/").map(encodeURIComponent).join("/") + "/releases";
   document.querySelectorAll("[data-release-link]").forEach((link) => { link.href = url; });
-  const note = document.getElementById("release-note");
-  if (note) note.textContent = "Публичная сборка пока не размещена. Следите за GitHub Releases.";
+  // Never rewrite pinned installer links or the release notice.
 })();
