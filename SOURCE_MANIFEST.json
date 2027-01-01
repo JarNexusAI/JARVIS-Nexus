@@ -7,7 +7,7 @@
     ".gitignore": "5ebb2ad099c1ee30318fb97ee58ebea574cc75333f8c09756de5565ab82b1e41",
     "Launcher.cs": "68227c31f2d68d87ccf4fbeb50cd73833c785ff6af45bf290aa92debb496c673",
     "Payload.cs": "43439f6b379c93a1de1f62053d7b7687feb43c59266c2e8c5ed34fd277747f2a",
-    "README.md": "581424b284559c9d7631bea466059042b417001d6fdb876bf0e5c9d9bec85056",
+    "README.md": "69cce53006cb6312202d2240053e4a69cd9e758a322d58c432f71ce17ec3cb93",
     "RestartHandoff.cs": "54a3fa2da1b908b42ae9c479b152033be6b25924d9dd2a793ce2651036817d3d",
     "Start.cmd": "3994980bd1d01879f4176b158a288e4e14cb61566cafe5353cce0e6fe579b1be",
     "THIRD_PARTY_NOTICES.md": "b3ace20cfd23a0d786236441f48614285aef44e9ed4d83cd0096d3e00253339f",
@@ -277,7 +277,7 @@
   "publication_only_changes": {
     "README.md": {
       "previous_sha256": "ff2338b88c0b9a56afefe4de30d8d957cd969adcd317e205ae65ac56d380d655",
-      "sha256": "581424b284559c9d7631bea466059042b417001d6fdb876bf0e5c9d9bec85056"
+      "sha256": "69cce53006cb6312202d2240053e4a69cd9e758a322d58c432f71ce17ec3cb93"
     },
     "new/JARVIS_commands.txt": {
       "previous_sha256": "c22bc5c94393a3cbee85289e1ea10830fe3852f8bd7dfe29955214253fa48632",

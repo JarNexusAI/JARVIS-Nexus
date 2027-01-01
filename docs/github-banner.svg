@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="360" viewBox="0 0 1440 360" role="img" aria-labelledby="title desc">
+  <title id="title">JARVIS Nexus</title>
+  <desc id="desc">Твой голос. Твои правила. Твой Jar. Персональный помощник для Windows.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0d13"/>
+      <stop offset="0.55" stop-color="#10141f"/>
+      <stop offset="1" stop-color="#17192b"/>
+    </linearGradient>
+    <radialGradient id="ambient">
+      <stop offset="0" stop-color="#8797f2" stop-opacity=".25"/>
+      <stop offset=".42" stop-color="#727fdb" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#5a69bb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx=".28" cy=".20" r=".92" fx=".28" fy=".20">
+      <stop offset="0" stop-color="#f1f4ff"/>
+      <stop offset=".24" stop-color="#c9dbff"/>
+      <stop offset=".55" stop-color="#8da8ec"/>
+      <stop offset=".82" stop-color="#746ac9"/>
+      <stop offset="1" stop-color="#4a488c"/>
+    </radialGradient>
+    <radialGradient id="sheen" cx=".28" cy=".20" r=".85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".42"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#b5a3ff" stop-opacity=".08"/>
+    </radialGradient>
+    <linearGradient id="echo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a1bcff" stop-opacity=".55"/>
+      <stop offset=".62" stop-color="#8b92e8" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#c1a3fe" stop-opacity=".46"/>
+    </linearGradient>
+    <linearGradient id="wordmark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b9d0ff"/>
+      <stop offset="1" stop-color="#c4adff"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop offset="0" stop-color="#070911" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#070911" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1440" height="360" rx="28" fill="url(#background)"/>
+  <ellipse cx="1170" cy="186" rx="365" ry="184" fill="url(#ambient)"/>
+  <ellipse cx="230" cy="18" rx="390" ry="155" fill="url(#ambient)" opacity=".18"/>
+  <!-- Deliberately spacious wordmark, consistent with the website palette. -->
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <circle cx="106" cy="65" r="4" fill="#77d9a9"/>
+    <text x="120" y="70" font-size="15" font-weight="600" letter-spacing="2.3" fill="#aeb6c9">ПЕРСОНАЛЬНЫЙ ПОМОЩНИК ДЛЯ WINDOWS</text>
+    <text x="100" y="172" font-size="86" font-weight="750" letter-spacing="-3" fill="#f6f7fc">JARVIS <tspan fill="url(#wordmark)">Nexus</tspan></text>
+    <text x="104" y="229" font-size="29" font-weight="400" letter-spacing="-.3" fill="#cbd3e9">Твой голос. Твои правила. Твой Jar.</text>
+    <rect x="105" y="274" width="41" height="3" rx="1.5" fill="url(#wordmark)"/>
+    <text x="160" y="282" font-size="15" fill="#aeb6c9">Локальный ИИ  ·  Голос и текст  ·  Контекст</text>
+  </g>
+  <!-- Layered character silhouettes, soft depth and asymmetric wink. -->
+  <g transform="translate(1122 173)">
+    <ellipse cx="8" cy="109" rx="156" ry="25" fill="url(#shadow)"/>
+    <circle cx="1" cy="-4" r="166" fill="url(#ambient)" opacity=".72"/>
+    <circle cx="-13" cy="6" r="109" fill="#778bd8" opacity=".085"/>
+    <circle cx="13" cy="-5" r="119" fill="#8b82d5" opacity=".075"/>
+    <circle cx="0" cy="0" r="124" fill="none" stroke="url(#echo)" stroke-width="1.5"/>
+    <circle cx="-4" cy="3" r="112" fill="none" stroke="url(#echo)" stroke-width="1" opacity=".62"/>
+    <circle r="102" fill="url(#orb)"/>
+    <circle r="101" fill="url(#sheen)"/>
+    <path d="M-83 -51A100 100 0 0 1 53-86" fill="none" stroke="#eff5ff" stroke-opacity=".4" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="-27" y="-7" width="12" height="22" rx="6" fill="#293457"/>
+    <path d="M18 5 Q25 -3 32 5" fill="none" stroke="#293457" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-3 26Q2 29 8 26" fill="none" stroke="#38426a" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>
+  </g>
+</svg>
