@@ -5,7 +5,7 @@
   "base_public_commit": "3f384b91e3787af0d99829cfb51981dd6f499b04",
   "base_source_manifest_sha256": "0054a703784bb36ac038e64110dafa2994888ff033965f4e63bf793950b87170",
   "assembled_candidate_manifest_sha256": "db5ea6741b58f1b3504387d85155b567da508dc2ec8d2ddbabee65859443ecaa",
-  "candidate_status": "corrected public source and compiled/packaged setup verified; live first-launch test pending",
+  "candidate_status": "public release verified: exact Setup extraction/repeat, cached clean EXE Qt and typed clock/workflow smoke passed; no full Qwen inference/mic/browser/SAPI validation",
   "origin": {
     "Launcher.cs": {
       "assembly_source": "build/Launcher.cs",
@@ -108,7 +108,7 @@
     },
     "docs/index.html": {
       "before": "b98ae181a8c53d1779d711e1a35c26a2a4c12a1bbca70b3121e213a931e93022",
-      "after": "6770a529322424ee0e6d5d243bfafef390fc9fa31494e33a9e41cc3ed576a930"
+      "after": "4f0ebffbbf6f8ce2460900deb01d42324633016d09e5746446d85660e6c1c841"
     },
     "new/JARVIS_VERSION.txt": {
       "before": "36f2be343488412375a58f0507d8114ef129272819d2195cbccf0a745da381af",
@@ -169,6 +169,10 @@
     "docs/site.js": {
       "before": "0c76eadad981f5c7264625689a458702bde342daf904e1a028a3a245fe4bdbb7",
       "after": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6"
+    },
+    "docs/style.css": {
+      "before": "e11f0d691f6852165ae0c751b34271e33c3d612108378193ee7e9f477c5c13c7",
+      "after": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517"
     }
   },
   "files": {
@@ -186,9 +190,9 @@
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
-    "docs/index.html": "6770a529322424ee0e6d5d243bfafef390fc9fa31494e33a9e41cc3ed576a930",
+    "docs/index.html": "4f0ebffbbf6f8ce2460900deb01d42324633016d09e5746446d85660e6c1c841",
     "docs/site.js": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
-    "docs/style.css": "e11f0d691f6852165ae0c751b34271e33c3d612108378193ee7e9f477c5c13c7",
+    "docs/style.css": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517",
     "installer/Setup.cs": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448",
     "installer/Setup.manifest": "4113ec28672f54b7a3e199020caf4da8b5d6840110078b2cc57d6797d4a6ade1",
     "installer/VerifySetup.cs": "b6da3e4add04c07f41d8fce06805fccd034ebb258b29c381d7571b2b7b71d494",
