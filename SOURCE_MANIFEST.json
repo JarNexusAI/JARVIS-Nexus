@@ -108,7 +108,7 @@
     },
     "docs/index.html": {
       "before": "b98ae181a8c53d1779d711e1a35c26a2a4c12a1bbca70b3121e213a931e93022",
-      "after": "4f0ebffbbf6f8ce2460900deb01d42324633016d09e5746446d85660e6c1c841"
+      "after": "91c9401933764e84159e502a8288773de9b6c4c2058d0f31847fae0b02a6103c"
     },
     "new/JARVIS_VERSION.txt": {
       "before": "36f2be343488412375a58f0507d8114ef129272819d2195cbccf0a745da381af",
@@ -190,7 +190,7 @@
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/favicon.svg": "258edd76c0b78fd094be04bb4800c4150a6dd6cbec75f241c898b8b60f9d36fa",
     "docs/github-banner.svg": "fa88efdb6005a0ee91ba932ae37644b838a21eb9bae5f4215f575a2e7ef2f3d5",
-    "docs/index.html": "4f0ebffbbf6f8ce2460900deb01d42324633016d09e5746446d85660e6c1c841",
+    "docs/index.html": "91c9401933764e84159e502a8288773de9b6c4c2058d0f31847fae0b02a6103c",
     "docs/site.js": "4fef88f201f2023d48574e2795f7579c6134476c88097f256c6ce0b501767bc6",
     "docs/style.css": "5438b3b8c82b224cea4d78f55bac40e041f45acf2aea32ea8b4dde318e858517",
     "installer/Setup.cs": "cda7e6e202d384bdef620cfa86240d3eca692c9146017be3d874a78de39d6448",
