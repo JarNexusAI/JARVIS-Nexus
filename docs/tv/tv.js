@@ -18,6 +18,24 @@ function privateIP(host) {
   const [a,b] = parts.map(Number);
   return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
 }
+function addressValue() {
+  return $("host").value.trim().replace(/,/g, ".");
+}
+// A shared link can prefill a local address. It must never initiate a connection.
+let preset = false;
+function applyPreset() {
+  const value = new URLSearchParams(location.hash.slice(1)).get("tv");
+  if (!value || !privateIP(value)) return;
+  if (stage && stage !== "idle") return;
+  preset = true;
+  clearSearch();
+  $("host").value = value;
+  $("hint").textContent = "Проверьте адрес из ссылки и нажмите «Подключить по IP».";
+  $("searchNote").textContent = "Адрес из ссылки · " + value;
+  $("searchNote").hidden = false;
+  if (saved && saved.host !== value) $("save").checked = false;
+  history.replaceState(null, "", location.pathname + location.search);
+}
 function clearSearch() {
   const current = search;
   search = match = null;
@@ -30,10 +48,21 @@ function clearSearch() {
 }
 function findTV(rememberedOnly = false) {
   stop();
-  const targets = new Set(saved ? [saved.host] : []);
-  if (!rememberedOnly) targets.add(localName);
+  const typed = addressValue();
+  if (!rememberedOnly && typed && !privateIP(typed)) {
+    notice("Проверьте IP или очистите поле для поиска по имени.");
+    $("host").focus();
+    return;
+  }
+  const targets = new Set();
+  if (!rememberedOnly && typed) targets.add(typed);
+  else {
+    if (saved) targets.add(saved.host);
+    if (!rememberedOnly) targets.add(localName);
+  }
   if (!targets.size) return;
-  show("search","Ждём ответа webOS…");
+  show("search","Проверяем " + [...targets].join(" и ") + "…");
+  let opened = false, mismatch = false;
   const run = search = {pending:new Set(), timer:null};
   function finish(found) {
     if (search !== run) return;
@@ -44,9 +73,14 @@ function findTV(rememberedOnly = false) {
       $("result").textContent = found.host;
       $("found").hidden = false;
     } else {
-      $("searchNote").textContent = rememberedOnly
-        ? "Сохранённый ТВ не ответил. Включите его и повторите поиск."
-        : "Нет ответа webOS. Проверьте Wi-Fi и попробуйте ввести IP вручную. Safari также может блокировать сертификат ТВ.";
+      const hosts = [...targets].join(", ");
+      $("searchNote").textContent = mismatch
+        ? "По этому адресу ответил другой телевизор. Сохранённый ключ не отправлен."
+        : opened
+        ? "Соединение открылось, но webOS не подтвердил устройство. Попробуйте «Подключить по IP»."
+        : targets.size === 1 && targets.has(localName)
+        ? "Не удалось подключиться по имени LGwebOSTV.local. Введите IP телевизора ниже и нажмите «Подключить по IP»."
+        : "Не удалось открыть защищённое соединение с " + hosts + " (порт 3001). До запроса PIN дело не дошло. Проверьте Wi-Fi, адрес ТВ и доступ Safari к локальной сети. Возможна ошибка сертификата.";
       $("searchNote").hidden = false;
     }
   }
@@ -61,14 +95,14 @@ function findTV(rememberedOnly = false) {
       if (!run.pending.size) finish(null);
     };
     ws.onerror = ws.onclose = failed;
-    ws.onopen = () => { if (search === run && run.pending.has(ws)) ws.send(hello); };
+    ws.onopen = () => { if (search === run && run.pending.has(ws)) { opened = true; ws.send(hello); } };
     ws.onmessage = e => {
       if (search !== run || !run.pending.has(ws)) return;
       let msg;
       try { msg = JSON.parse(e.data); } catch { return failed(); }
       const id = msg?.payload?.deviceUUID;
       if (msg?.type !== "hello" || typeof id !== "string" || !id) return failed();
-      if (saved?.host === host && saved.uuid && saved.uuid !== id) return failed();
+      if (saved?.host === host && saved.uuid && saved.uuid !== id) { mismatch = true; return failed(); }
       finish({host,uuid:id});
     };
   }
@@ -136,14 +170,14 @@ const expired = "Время ожидания истекло. Нажмите «П
 function connect(mode = "PIN", target = null) {
   stop();
   uuid = null;
-  ip = target ? target.host : $("host").value.trim().replace(/,/g, ".");
+  ip = target ? target.host : addressValue();
   if (!validHost(ip)) {
     notice("Укажите локальный IPv4-адрес телевизора из четырёх чисел, без порта.");
     $("host").focus();
     return;
   }
   if (privateIP(ip)) $("host").value = ip;
-  if (!$("save").checked) forget();
+  if (!$("save").checked && saved?.host === ip) forget();
   lastKey = saved && saved.host === ip && typeof saved.key === "string" ? saved.key : null;
   show("connecting", "Открываем защищённое соединение…");
   let ws;
@@ -294,6 +328,9 @@ document.querySelectorAll("[data-key]").forEach(b => b.onclick = () => {
 });
 $("off").onclick = () => { if (confirm("Выключить телевизор?")) command("system/turnOff"); };
 $("apps").onclick = () => command("com.webos.applicationManager/listLaunchPoints",{},"apps");
-window.addEventListener("pageshow", () => { if (saved && stage === "idle") findTV(true); });
+$("host").addEventListener("input", () => { clearSearch(); notice(); });
+window.addEventListener("hashchange",applyPreset);
+window.addEventListener("pageshow", () => { if (!preset && saved && stage === "idle") findTV(true); });
 window.addEventListener("pagehide",() => stop());
 show("idle");
+applyPreset();
