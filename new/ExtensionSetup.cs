@@ -123,7 +123,7 @@ class ExtensionSetup {
  }
  // Bound to the exact bundled manifest and hash set below. If the shipped
  // manifest version changes, rebind this constant together with those hashes.
- const string PinnedExtensionVersion="1.0.22";
+ const string PinnedExtensionVersion="1.0.23";
  static string localFolder;
  static bool PlainDirectory(string path){
   try{
@@ -140,15 +140,15 @@ class ExtensionSetup {
    string exact=Path.GetFullPath(input);
    if(!String.Equals(input,exact,StringComparison.OrdinalIgnoreCase))return false;
    string stable=Path.Combine(local,"JARVISBrowserExtension"),fresh=Path.Combine(local,"JARVISBrowserExtension-"+PinnedExtensionVersion);
-   string reused15=Path.Combine(local,"JARVISBrowserExtension-1.0.15"),reused16=Path.Combine(local,"JARVISBrowserExtension-1.0.16"),reused17=Path.Combine(local,"JARVISBrowserExtension-1.0.17"),reused18=Path.Combine(local,"JARVISBrowserExtension-1.0.18"),reused19=Path.Combine(local,"JARVISBrowserExtension-1.0.19"),reused20=Path.Combine(local,"JARVISBrowserExtension-1.0.20"),reused21=Path.Combine(local,"JARVISBrowserExtension-1.0.21");
-   // Same exact extension ID; historical folder names only. Leaf proof is .22.
+   string reused15=Path.Combine(local,"JARVISBrowserExtension-1.0.15"),reused16=Path.Combine(local,"JARVISBrowserExtension-1.0.16"),reused17=Path.Combine(local,"JARVISBrowserExtension-1.0.17"),reused18=Path.Combine(local,"JARVISBrowserExtension-1.0.18"),reused19=Path.Combine(local,"JARVISBrowserExtension-1.0.19"),reused20=Path.Combine(local,"JARVISBrowserExtension-1.0.20"),reused21=Path.Combine(local,"JARVISBrowserExtension-1.0.21"),reused22=Path.Combine(local,"JARVISBrowserExtension-1.0.22");
+   // Same exact extension ID; historical folder names only. Leaf proof is .23.
    return String.Equals(exact,stable,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,fresh,StringComparison.OrdinalIgnoreCase)||
-          (PinnedExtensionVersion=="1.0.22"&&(String.Equals(exact,reused15,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused16,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused17,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused18,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused19,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused20,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused21,StringComparison.OrdinalIgnoreCase)));
+          (PinnedExtensionVersion=="1.0.23"&&(String.Equals(exact,reused15,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused16,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused17,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused18,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused19,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused20,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused21,StringComparison.OrdinalIgnoreCase)||String.Equals(exact,reused22,StringComparison.OrdinalIgnoreCase)));
   }catch{return false;}
  } static bool FolderStillValid(){
   try{
    string[] names={"manifest.json","native_association.js","player.js","popup.css","popup.html","popup.js","worker.js","worker_core.js"};
-   string[] hashes={"1cb2b4f3138f4970881b3d13f7e380c7d438d9d75cc90404135df2f9cf855071","f3056e83ef823807296758f32379327936dcbf30cded08b87e10a40d25688bbc","4f5d6f8f4b15b51930f7f863b41be7b9086855009dd4137a15be2056d38fbb69","5397894cc18db630641330d3be02a160d315a332ca8e31c379f332f18c3156ef","f9d01e6c486a4c8bace227c5b53d6aec45ff200254717590337d1f6b8d86ba31","ec7a2fce00f17db6ec4c76f6f4b60a988352ee8f8812e7e3487ce255e555e545","feb2e59896cb2b0c3ad8c7c2f2772bc818ce3c42fb5d1580837e09a727c81eb5","5f9d547594cc00e01422b88f49e6f81ca8ac235d49e6175949399bdc2ecce3d3"};
+   string[] hashes={"71377f437f9e9e27377cd44516c62d178f071a56277cf95ea39e06b72ea71172","ecee49972b242d1e349bd87156d89d0d1cad40f340aaaaf8ddfdd0ddfd72d6ac","4f5d6f8f4b15b51930f7f863b41be7b9086855009dd4137a15be2056d38fbb69","5397894cc18db630641330d3be02a160d315a332ca8e31c379f332f18c3156ef","f9d01e6c486a4c8bace227c5b53d6aec45ff200254717590337d1f6b8d86ba31","ec7a2fce00f17db6ec4c76f6f4b60a988352ee8f8812e7e3487ce255e555e545","16cc03c085692b5359c4a983b65e6ffb728cc3829394b6ebd5e47620132a2c71","88734a0e677d166578b2794670f2513fa16a4e4aaf8f351673d1eefe605229dd"};
    if(!CanonicalFolderAllowed(folder,localFolder)||!PlainDirectory(folder))return false;
    if(!Directory.GetFileSystemEntries(folder).Select(Path.GetFileName).OrderBy(x=>x,StringComparer.Ordinal).SequenceEqual(names.OrderBy(x=>x,StringComparer.Ordinal)))return false;
    using(var h=SHA256.Create())for(int i=0;i<names.Length;i++){

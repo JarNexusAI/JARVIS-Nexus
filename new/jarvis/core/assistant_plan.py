@@ -14,6 +14,7 @@ from .assistant_capabilities import BY_OP, LABELS, APP_LABELS, MAX_STEPS, PRIVAT
 from . import instant_commands
 from .assistant_browser_plan import perform_tab
 from .assistant_media_plan import MEDIA_OPS, MediaSession, valid_graph_media, media_label
+from .plan_player import PlanPlayer
 
 APPS = {"telegram":("Telegram","Telegram.exe"), "discord":("Discord","Discord.exe"), "steam":("Steam","steam.exe")}
 NAMES = {"дискорд":"discord","discord":"discord","телеграм":"telegram","телеграмм":"telegram","telegram":"telegram"}
@@ -389,6 +390,25 @@ _MEDIA_RULES=(
  ("media_fullscreen","current",r"разверни (?:видео|ролик) (?:на весь экран|на полный экран|в полный экран)|сделай видео на весь экран|включи полный экран видео|полноэкранный режим видео|переведи видео в полноэкранный режим"),
 )
 _MEDIA_PATTERNS=tuple((op,arg,re.compile(pattern)) for op,arg,pattern in _MEDIA_RULES)
+def _episode_edges(text):
+    """Literal adjacent anaphora only. A series change does not imply play."""
+    value=_clean_part(normalize(text))
+    chunks=re.split(r",? (?:и(?: потом| затем)?|затем|потом) ",value)
+    if not 2<=len(chunks)<=3:return ()
+    head=_compound_media_match(chunks[0])
+    if not head or head.arg!="spn" or head.op not in ("spn_next","media_play"):return ()
+    chain=[head]
+    for clause in chunks[1:]:
+        prev=chain[-1].op
+        if prev=="spn_next" and clause in ("включи ее","продолжи","включи видео","запусти ее","включи серию","продолжи серию"):
+            op="media_play"
+        elif prev in ("spn_next","media_play") and clause in ("на весь экран","разверни на весь экран","разверни ее на весь экран","включи полноэкранный режим"):
+            op="media_fullscreen"
+        else:return ()
+        chain.append(Step(op,"spn",(len(chain)-1,)))
+    return tuple(chain) if validated_graph(tuple(chain)) else ()
+
+
 def _compound_media_match(part):
     clean=_clean_part(normalize(part))
     if constrained(clean):return None
@@ -417,6 +437,22 @@ def _valid_step(step):
     return True
 
 
+def _linked_windows(steps):
+    # A plan-owned opening is the sole source of a dependent window identity.
+    # Never reconstruct dependencies from model text or from previous tasks.
+    last={}
+    positions=set()
+    for i,step in enumerate(steps):
+        if step.arg not in ("telegram","discord") or step.op not in ("open","app_state","minimize","close"):continue
+        prior=last.get(step.arg)
+        if prior is not None:
+            if prior not in step.requires:return None
+            positions.update((prior,i))
+        if step.op=="close":last.pop(step.arg,None)
+        elif prior is not None or step.op=="open":last[step.arg]=i
+    return frozenset(positions)
+
+
 def validated_graph(steps):
     if type(steps) not in (tuple,list) or not 1<=len(steps)<=MAX_STEPS:return False
     if len(steps)!=1 and any(type(s) is Step and (s.condition is not None or s.semantic_alias) for s in steps):return False
@@ -429,8 +465,13 @@ def validated_graph(steps):
     tabs=[s for s in steps if s.op=="browser_tab"]
     if tabs and (len(tabs)>1 or any(s.op in MEDIA_OPS or s.op in ("youtube","search") for s in steps)):
         return False
-    return valid_graph_media(steps)
+    return _linked_windows(steps) is not None and valid_graph_media(steps)
 
+
+_APP_STATE_REFERENCE=re.compile(
+    r"(?:проверь|скажи|узнай),? (?:запущен[ао]? ли|работает ли|открыл(?:ось|ся|ась) ли) (?:он|она|оно|это приложение|эта программа)"
+    r"|проверь (?:его состояние|ее состояние|состояние этого приложения)")
+_APP_WINDOW_REFERENCE=re.compile(r"(?:сверни|разверни|закрой|свернуть|закрыть)(?: (?:его|ее))?")
 
 def literal_steps(text,last_app=""):
     if type(text) is not str or len(text)>800 or any(c in text for c in "\r\n\t"):
@@ -448,11 +489,21 @@ def literal_steps(text,last_app=""):
         typed=Step(step.op,step.arg,(),guard)
         return (typed,) if validated_graph((typed,)) else ()
     if constrained(text):return ()
+    if "сери" in text.casefold() or "эпизод" in text.casefold():
+        episode=_episode_edges(text)
+        if episode:return episode
     parts=_segments(text)
     if not parts or len(parts)>MAX_STEPS:return ()
     steps=[];last_by_app={};last_youtube=None;last_media=None
+    opened=set()
     for part,sequential in parts:
-        step=((_instant_step(part,compound=True) or _compound_media_match(part)) if len(parts)>1 else None) or match(part,last_app,last_youtube is not None)
+        clean=_clean_part(part)
+        if _APP_STATE_REFERENCE.fullmatch(clean):
+            if len(opened)!=1 or last_app not in opened:return ()
+            step=Step("app_state",last_app)
+        else:
+            if len(opened)>1 and _APP_WINDOW_REFERENCE.fullmatch(clean):return ()
+            step=((_instant_step(part,compound=True) or _compound_media_match(part)) if len(parts)>1 else None) or match(part,last_app,last_youtube is not None)
         if step is None:return ()
         deps=set()
         if sequential and steps:deps.add(len(steps)-1)
@@ -460,6 +511,11 @@ def literal_steps(text,last_app=""):
             if step.arg in last_by_app:deps.add(last_by_app[step.arg])
             last_by_app[step.arg]=len(steps)
             last_app=step.arg if step.op!="close" else ""
+            if step.op=="open":opened.add(step.arg)
+            elif step.op=="close":opened.discard(step.arg)
+        elif step.op=="app_state" and step.arg in opened:
+            deps.add(last_by_app[step.arg])
+            last_by_app[step.arg]=len(steps)
         if step.op in ("youtube","search"):
             if last_youtube is not None:deps.add(last_youtube)
             last_youtube=len(steps)
@@ -537,7 +593,43 @@ def _perform_semantic_open(step,stopped):
     return False
 
 
-def perform(step, stopped):
+class _WindowChain:
+    """Only in RAM during one confirmed run. No window name, path, or title."""
+    def __init__(self,admission):
+        from .. import verified_context
+        self.admission=admission
+        self.native=verified_context.NativeBackend()
+        self.targets={}
+        # A shortcut launch supplies no PID/birth receipt. Its visible
+        # process can answer a state question, never a mutation.
+        self.observed_only=set()
+
+    def active(self,stopped):
+        from .. import task_cancel
+        return task_cancel.current(self.admission) and not stopped()
+
+    def exact(self,app,hwnd,stopped,*,foreground=False,iconic=None,allow_new=False):
+        if not self.active(stopped) or type(hwnd) is not int or hwnd<=0:return False
+        old=self.targets.get(app)
+        if old is None and not allow_new:return False
+        if old is not None and (old[0].hwnd!=hwnd or time.monotonic()>=old[1]):return False
+        seen=semantic_open_probe(app)
+        if seen is None or seen.hwnd!=hwnd or old is not None and seen!=old[0]:return False
+        if iconic is not None and self.native.iconic(hwnd) is not iconic:return False
+        if foreground and self.native.foreground()!=seen:return False
+        if self.native.snapshot(hwnd)!=seen or not self.active(stopped):return False
+        if old is None:self.targets[app]=(seen,time.monotonic()+120)
+        return time.monotonic()<self.targets[app][1]
+
+    def state(self,app,rows,stopped):
+        pinned=self.targets.get(app)
+        if pinned is None:return False
+        target=pinned[0]
+        if not any(pid==target.pid and name.casefold()==target.exe for pid,name in rows):return False
+        return self.exact(app,target.hwnd,stopped)
+
+
+def perform(step, stopped, *, windows=None):
     """No shell or generic command dispatcher. Verify observable postconditions."""
     # Media requires the approved plan-owned session; never dispatch unbound.
     if not _valid_step(step) or step.condition is not None or stopped():return False
@@ -548,7 +640,10 @@ def perform(step, stopped):
     if step.op=="date":return datetime.now().strftime("%d.%m.%Y")
     if step.op=="app_state":
         from .. import apps
-        try:state=process_state(apps._chat_process_snapshot(),Condition(step.arg,True))
+        try:
+            rows=apps._chat_process_snapshot()
+            state=process_state(rows,Condition(step.arg,True))
+            if windows is not None and (state is not State.RUNNING or not windows.state(step.arg,rows,stopped)):return False
         except Exception:state=State.UNKNOWN
         if stopped() or state is State.UNKNOWN:return False
         return APP_LABELS[step.arg]+(": запущен" if state is State.RUNNING else ": не запущен")
@@ -602,6 +697,9 @@ def perform(step, stopped):
     exe=exe.casefold()
     handles=apps.windows(exe)
     if step.op=="open" and not handles:
+        if windows is not None:
+            if step.arg in windows.targets or not windows.active(stopped):return False
+            windows.observed_only.add(step.arg)
         if stopped():return False
         # Never let a planned app target fall back to a fuzzy catalog hit.
         if apps.launch_exact_cached((label.lower(),)) is not True:return False
@@ -610,6 +708,10 @@ def perform(step, stopped):
         h=handles[0]
         pid=apps._chat_pid(h)
         if not pid or apps.windows(exe)!=handles or apps._chat_pid(h)!=pid or stopped():return False
+        if windows is not None:
+            if step.arg in windows.observed_only:return False
+            if not windows.exact(step.arg,h,stopped,foreground=step.op!="open",allow_new=step.op=="open"):return False
+            if windows.targets[step.arg][0].pid!=pid or not windows.active(stopped):return False
         if step.op=="close":
             if not apps.U.PostMessageW(h,0x0010,0,0):return False
         else:
@@ -618,9 +720,18 @@ def perform(step, stopped):
         if stopped():return False
         now=apps.windows(exe)
         if stopped():return False
-        if step.op=="close" and not now:return True
-        if step.op=="open" and any(not apps.U.IsIconic(h) for h in now):return True
-        if step.op=="minimize" and h in now and apps._chat_pid(h)==pid and apps.U.IsIconic(h):return True
+        if step.op=="close" and not now:
+            if windows is None:return True
+            if apps.U.IsWindow(h) or not windows.active(stopped):return False
+            windows.targets.pop(step.arg,None)
+            return True
+        if step.op=="open" and any(not apps.U.IsIconic(h) for h in now):
+            if windows is None:return True
+            if len(now)!=1:return False
+            if windows.exact(step.arg,now[0],stopped,foreground=True,iconic=False,allow_new=True):return True
+            if step.arg in windows.targets and windows.native.snapshot(now[0])!=windows.targets[step.arg][0]:return False
+        if step.op=="minimize" and h in now and apps._chat_pid(h)==pid and apps.U.IsIconic(h):
+            return windows is None or windows.exact(step.arg,h,stopped,iconic=True)
         time.sleep(.1)
     return False
 
@@ -645,12 +756,12 @@ class PlanExecutor:
             with self.lock:
                 current=self.active.pop(ticket,None)
             if not current:return False
-            step,cancel,media_session=current
+            step,cancel,media_session,windows=current
             if not _valid_step(step) or step.op!=op or step.arg!=argument:return False
             stopped=lambda:cancel.is_set() or stop_event.is_set()
             if step.op in MEDIA_OPS:
                 if media_session is None or stopped():return False
-                if type(media_session) is MediaSession:
+                if type(media_session) in (MediaSession,PlanPlayer):
                     return media_session.execute(step,stopped,cancel_events=(cancel,stop_event))
                 # Explicit injected test media factories retain their prior interface.
                 return media_session.execute(step,stopped)
@@ -662,6 +773,7 @@ class PlanExecutor:
                     return self.perform(replace(step,condition=None),stopped)
                 from .. import apps
                 return guarded(step.condition,apps._chat_process_snapshot,lambda:self.perform(replace(step,condition=None),stopped),stopped)
+            if windows is not None:return self.perform(step,stopped,windows=windows)
             return self.perform(step,stopped)
         return handler
 
@@ -680,12 +792,19 @@ class PlanExecutor:
         elif type(control) is not TaskControl or not control.accepts(steps,cancel):
             return ("План отклонён: другой сеанс управления.",)
         from . import task_memory
+        # Production perform must prove the exact same instance before each
+        # dependent action. Injected test backends retain their old contract.
+        linked=_linked_windows(steps) if self.perform is perform else ()
+        windows=_WindowChain(control.admission) if linked else None
         ledger=task_memory.session.begin(len(steps),cancel,steps,control=control)
         lines=[]
         media_session=None
         if not cancel.is_set() and any(step.op in MEDIA_OPS for step in steps):
-            media_session=self.media_factory(steps)
-            media_session.bind(cancel.is_set)  # read-only, after plan confirmation
+            if self.media_factory is MediaSession and ai_scopes is not None:
+                media_session=PlanPlayer(steps,cancel)
+            else:
+                media_session=self.media_factory(steps)
+                media_session.bind(cancel.is_set)  # injected adapters do not produce follow-up authority
         for index,_ in enumerate(steps):
             if cancel.is_set():break
             claim=control.claim(index)
@@ -706,10 +825,18 @@ class PlanExecutor:
                 ledger.skip(index,step)
                 lines.append("— "+step.label+" пропущено: необходимый предыдущий шаг не подтверждён.")
                 continue
+            # Exact shortcut launch does not provide a process receipt.
+            # Report a skipped dependent mutation before minting a permission.
+            if (windows is not None and index in linked and step.op in ("minimize","close","open")
+                    and step.arg in windows.observed_only):
+                if not control.complete(claim,"skipped"):break
+                ledger.skip(index,step)
+                lines.append("— "+step.label+" пропущено. Не удалось связать окно с выполненным запуском.")
+                continue
             key="assistant."+step.op
             ticket=secrets.token_hex(16)
             args={"ticket":ticket,"argument":step.arg}
-            with self.lock:self.active[ticket]=(step,cancel,media_session)
+            with self.lock:self.active[ticket]=(step,cancel,media_session,windows if index in linked else None)
             try:
                 if cancel.is_set():break
                 approval=self.permissions.request_approval(key,args,(key,))
@@ -745,7 +872,9 @@ class PlanExecutor:
             finally:
                 with self.lock:self.active.pop(ticket,None)
         view=control.finish_run()
-        ledger.finish(view)
+        published=ledger.finish(view)
+        if published and type(media_session) is PlanPlayer and not cancel.is_set():
+            media_session.retain(view)
         if view.reason=="pause_timeout":
             lines.append("Время ожидания продолжения истекло. Оставшиеся шаги отменены.")
         return tuple(lines)

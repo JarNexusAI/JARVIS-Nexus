@@ -1066,7 +1066,7 @@ def _project_status_dispatch(cmd,source,ticket,raw):
 
 def _youtube_new_tab_dispatch(cmd,source,ticket,raw):
     """Only raw explicit direct requests may create a new YouTube tab."""
-    from jarvis import youtube_search_intent as intent,task_cancel
+    from jarvis import youtube_search_intent as intent,task_cancel,youtube
     if not (intent.new_tab_reserved(raw) or intent.new_tab_reserved(cmd)):return False
     if _native_recovery_collision(cmd) or type(raw) is str and _native_recovery_collision(raw):return False
     generation=task_cancel.generation();epoch=command_admission_epoch;identity_owner=identity.current
@@ -1092,11 +1092,13 @@ def _youtube_new_tab_dispatch(cmd,source,ticket,raw):
 
 
 def dispatch_admitted(cmd, started, source, ticket, watch_request=None, *, raw=None):
-    from jarvis import task_cancel,youtube,youtube_result_intent
+    from jarvis import task_cancel,youtube,youtube_result_intent,youtube_search_intent as yt_intent
+    playback=yt_intent.playback_request(raw)
     if source in ("chat","voice") and task_cancel.admitted() and (ticket is None or not ticket.is_set()):
         # Some direct fast routes never call conversation.begin; adjacency
         # must still be revoked by every genuine intervening user request.
-        if (watch_request is not None or youtube_result_intent.deictic_index(raw) is None
+        if (watch_request is not None or (youtube_result_intent.deictic_index(raw) is None
+                and not (playback is not None and playback.query is None))
                 or _native_recovery_collision(cmd) or _native_recovery_collision(raw)):
             youtube.revoke_deictic_search(task_cancel.generation(),ticket)
     if _mixed_host_dispatch(cmd,started,source,ticket,raw=raw):return
@@ -1122,6 +1124,12 @@ def dispatch_admitted(cmd, started, source, ticket, watch_request=None, *, raw=N
         answer("Уточните номер одного видео: например, второе видео. Пока ничего не открываю.")
         return
     pair=yt_intent.host_pair(raw)
+    if playback is not None:
+        # Never steal numbered lists, a fresh current-tab selection or a pending search.
+        if not playback.there and playback.query is None and not youtube.adjacent_result_available():
+            pair=None
+        elif (not task_cancel.owned(task_cancel.generation()) or source not in ("chat","voice")
+              or ticket is not None and ticket.is_set()):return
     if pair and not (_native_recovery_collision(cmd) or _native_recovery_collision(raw)):
         if source not in ("chat","voice") or not task_cancel.admitted():return
         if commands.pending is not None:
@@ -2186,6 +2194,7 @@ def execute(cmd, started, source="voice", *, _busy_held=False, _schedule_batch=N
     def valid_yt_pair():
         from jarvis import youtube_search_intent
         pair,ticket,epoch=_yt_pair
+        if isinstance(pair,youtube_search_intent.PlaybackPlan) and not task_cancel.owned(epoch):return False
         return (media_current() and source in ("chat","voice") and commands.pending is None and task_cancel.admitted()
                 and task_cancel.current(epoch) and (ticket is None or not ticket.is_set())
                 and not ui.off and not getattr(ui,"_shutting_down",False)
@@ -2331,8 +2340,14 @@ def execute(cmd, started, source="voice", *, _busy_held=False, _schedule_batch=N
                     result=apps.Problem("Команда отменена.")
                 else:
                     activity.set("youtube")
-                    query,index=_yt_pair[0]
-                    if query is None:
+                    selected_plan=_yt_pair[0]
+                    if isinstance(selected_plan,youtube_search_intent.PlaybackPlan):
+                        query,index=selected_plan.query,selected_plan.index
+                    else:query,index=selected_plan
+                    if isinstance(selected_plan,youtube_search_intent.PlaybackPlan):
+                        result=(youtube.select_deictic_ordinal(index,valid_yt_pair,play=True) if query is None
+                                else youtube.search_then_ordinal(query,index,valid_yt_pair,play=True))
+                    elif query is None:
                         result=youtube.select_deictic_ordinal(index,valid_yt_pair)
                     elif index is None:
                         result=youtube_search_intent.perform(cmd,commands.browser,youtube,apps.Problem,deictic_owner=valid_yt_pair)

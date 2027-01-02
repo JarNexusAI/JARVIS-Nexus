@@ -25,7 +25,7 @@
   if (!picker || !select || !history) return;
   const entries = Array.from(history.children).filter(entry => entry.hasAttribute("data-release-version"));
   const versions = entries.map(entry => entry.dataset.releaseVersion);
-  const latest = "0.1.14.8";
+  const latest = "0.1.14.11";
   const status = picker.querySelector("[role=status]");
   if (versions.length !== 3 || new Set(versions).size !== 3 || versions[0] !== latest ||
       Array.from(select.options, option => option.value).join("|") !== versions.join("|")) return;

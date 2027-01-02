@@ -77,7 +77,7 @@ def route(text,mode,*,reserved,continuing=False):
     if clock_intent.intent(text) is not None:return "clock"
     if math_intent.intent(text) is not None:return "math"
     if schedule_command.is_request(text):return "core"
-    if youtube_search_intent.new_tab_reserved(text):return "core"
+    if youtube_search_intent.new_tab_reserved(text) or youtube_search_intent.playback_request(text):return "core"
     if youtube_search_intent.is_request(text):
         return "core" if youtube_search_intent.ordinal_request(text) or youtube_search_intent.ambiguous_ordinal_request(text) or youtube_search_intent.query(text) is not None else "plan"
     from . import youtube_followup,youtube_result_intent

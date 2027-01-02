@@ -791,7 +791,7 @@ def _context_select_impl(ctx,kind,selector,start_playback,event):
             peer=bridge.observation_epoch() if scoped else None
             if not _same_search(ctx):raise RuntimeError("unpaired")
             if scoped:check()
-            if (scoped and kind=="ordinal" and not start_playback and bridge.supports("youtubeSelectOrdinal")
+            if (scoped and kind=="ordinal" and bridge.supports("youtubeSelectOrdinal")
                     and task_cancel.owned(token[1])):
                 status,selected=adapter._select_youtube(ctx[0],ctx[1],"youtubeSelectOrdinal",
                     contextKey=ctx[2],selectorKind="ordinal",selector=selector,before_send=check,cancelled=event)
@@ -802,10 +802,10 @@ def _context_select_impl(ctx,kind,selector,start_playback,event):
                             or any(type(selected.get(k)) is not int or selected[k]!=ctx[0][k] for k in ("windowId","tabId"))
                             or not re.fullmatch(r"https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}",selected.get("url",""))):
                         raise RuntimeError("unconfirmed")
-                    if not _retain_watch(selected,token,peer,check,selector):raise RuntimeError("unconfirmed")
-                    check()
+                    result=_finish_ordinal(selected,token,peer,check,selector,play=start_playback,
+                        opened="Видео из результатов поиска открыто.",failure="Выбор видео не подтверждён. Повторной команды не отправлял.")
                     drop()
-                    return "Видео из результатов поиска открыто."
+                    return result
             else:
                 status,selected=adapter.select_youtube_context(ctx[0],ctx[1],ctx[2],kind,selector)
                 if scoped:check()
@@ -1462,13 +1462,8 @@ def _select_fresh_current_ordinal(index,browser_module,*,start_playback):
                 return apps.Problem({"not_found":missing,"manual_required":"YouTube требует ручного действия в браузере.",
                                      "ambiguous":"Не удалось однозначно определить видео в видимом списке.",
                                      "unavailable":"Список результатов YouTube пока не подтвержден. Проверьте текущую вкладку."}.get(status,failure))
-            # Worker has independently confirmed canonical watch navigation.
-            # Preserve the existing playback proof flow, without redundant probes.
-            if not start_playback:
-                if not _retain_watch(selected,ticket,peer,check,index):return apps.Problem(failure)
-                check()
-                return f"Видео №{index} из текущих результатов поиска YouTube открыто."
-            return _finish_context_open(selected,True,event)
+            return _finish_ordinal(selected,ticket,peer,check,index,play=start_playback,failure=failure,
+                opened=f"Видео №{index} из текущих результатов поиска YouTube открыто.")
     except (RuntimeError,OSError,ValueError,TypeError,KeyError):return apps.Problem(failure)
     finally:_finish_selection(event)
 
@@ -1669,6 +1664,38 @@ def handle(text: str, browser_module, *, raw_text=None, resolve_implicit=None) -
                 return play_query(query, browser_module)
     return None
 
+def adjacent_result_available():
+    """Only a direct, unconsumed adjacent search. Lists keep their own ordinals."""
+    with _SELECTION_LOCK:
+        return (_DEICTIC_SEARCH is not None and _DIRECT_LIST_CONTEXT is None
+                and _PENDING_SEARCH_CONTEXT is None)
+
+def _finish_ordinal(tab,ticket,peer,check,index,*,play,opened,failure):
+    """The only new play edge. Use the exact receipt just produced by this selection."""
+    from . import task_cancel
+    from .task_context import session
+    verified,live=_retain_watch(tab,ticket,peer,check,index)
+    if not verified:return apps.Problem(failure)
+    check()
+    if not play:return opened
+    if live is None:
+        return apps.Problem(opened+" Плеер не подтверждён. Команду воспроизведения не отправлял.")
+    def revoked():
+        try:check()
+        except (KeyError,ValueError,TypeError,OSError,RuntimeError):return True
+        return not task_cancel.owned(ticket[1]) or not session.valid(ticket)
+    with session.lock:
+        if (revoked() or session.player is not live or session.peer!=peer or session.ordinal!=index
+                or live.target.site!="youtube" or not live.target.document_id
+                or (live.target.window_id,live.target.tab_id,live.target.url)!=(tab["windowId"],tab["tabId"],tab["url"])):
+            return apps.Problem(opened+" Привязка к плееру утрачена. Команду воспроизведения не отправлял.")
+    # MediaSession.execute probes again, avoids a redundant play on autoplay,
+    # and checks both paused=False and ended=False on the same document.
+    reply=session._media("play",expected=ticket,expected_player=live,stopped=revoked)
+    if revoked() or not reply.ok:
+        return apps.Problem(opened+" Воспроизведение не подтверждено. Повторную команду не отправлял.")
+    return opened+" Воспроизведение подтверждено."
+
 def _retain_watch(tab,ticket,peer,check,index):
     """Keep worker attest/revalidate adjacent. A page need not have a ready player."""
     from . import browser_extension_adapter as adapter,task_cancel
@@ -1680,13 +1707,13 @@ def _retain_watch(tab,ticket,peer,check,index):
     check()
     proof=adapter.attest_youtube_watch(tab)
     check()
-    if not proof or adapter.revalidate_youtube_watch(tab,proof) is not True:return False
+    if not proof or adapter.revalidate_youtube_watch(tab,proof) is not True:return False,None
     check()
-    if live is not None and not session.publish_selection(live,ticket,peer,check,index):return False
-    return True
+    if live is not None and not session.publish_selection(live,ticket,peer,check,index):return False,None
+    return True,live
 
 
-def search_then_ordinal(query,index,owner):
+def search_then_ordinal(query,index,owner,*,play=False):
     """Only from direct host admission. No shared list or deferred replay."""
     global _CONTEXT_EPOCH,_DIRECT_SEARCH_CONTEXT,_DIRECT_LIST_CONTEXT,_PENDING_SEARCH_CONTEXT,RESULTS,RESULTS_TAB
     from . import browser_extension_adapter as adapter,browser_bridge as bridge
@@ -1746,9 +1773,8 @@ def search_then_ordinal(query,index,owner):
                 return apps.Problem(failure)
             if not exact(tab,tab["url"]) or not re.fullmatch(r"https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}",tab["url"]):
                 return apps.Problem(failure)
-            if not _retain_watch(tab,current_ticket,peer,check,index):return apps.Problem(failure)
-            check()
-            return f"Шаг 1. Поиск YouTube открыт. Шаг 2. Открыто видео №{index} из обычных результатов поиска."
+            return _finish_ordinal(tab,current_ticket,peer,check,index,play=play,failure=failure,
+                opened=f"Шаг 1. Поиск YouTube открыт. Шаг 2. Открыто видео №{index} из обычных результатов поиска.")
     except (RuntimeError,OSError,ValueError,TypeError,KeyError):
         return apps.Problem(failure)
     finally:
@@ -1763,7 +1789,7 @@ def revoke_deictic_search(generation,ticket):
             _DEICTIC_SEARCH=None
 
 
-def select_deictic_ordinal(index,owner):
+def select_deictic_ordinal(index,owner,*,play=False):
     """Only a fresh adjacent explicit search in the exact selected document.
     Never consult pending search, displayed lists, or older search histories.
     """
@@ -1810,9 +1836,8 @@ def select_deictic_ordinal(index,owner):
                     or any(type(selected.get(k)) is not int or selected[k]!=tab[k] for k in ("windowId","tabId"))
                     or not re.fullmatch(r"https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}",selected.get("url",""))):
                 return apps.Problem(failure)
-            if not _retain_watch(selected,current_ticket,peer,check,index):return apps.Problem(failure)
-            check()
-            return f"Открыто видео №{index} из текущих результатов поиска YouTube."
+            return _finish_ordinal(selected,current_ticket,peer,check,index,play=play,failure=failure,
+                opened=f"Открыто видео №{index} из текущих результатов поиска YouTube.")
     except (RuntimeError,OSError,ValueError,TypeError,KeyError):
         return apps.Problem(failure)
     finally:

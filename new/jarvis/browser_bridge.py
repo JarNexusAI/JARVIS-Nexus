@@ -294,7 +294,7 @@ def validate_command(op, args):
 
 
 PAIR_PROTOCOL="jarvis-browser-v2"
-_NATIVE_EXTENSION_VERSION="1.0.22"
+_NATIVE_EXTENSION_VERSION="1.0.23"
 _NATIVE_ORIGIN="chrome-extension://jhmoloknafpfdnkfiolbaoclhglogmnk"
 _NATIVE_TICKET_SECONDS=20
 _NATIVE_EPOCH_RE=re.compile(r"[0-9a-f]{64}\Z")

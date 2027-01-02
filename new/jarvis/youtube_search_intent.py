@@ -145,7 +145,46 @@ def host_search_action(raw):
     s=_text(raw)
     return query(raw) if s and (_BY.fullmatch(s) or _FULL.fullmatch(s) or _FIND_ONE.fullmatch(s)) else None
 
+from dataclasses import dataclass
+
+@dataclass(frozen=True,slots=True)
+class PlaybackPlan:
+    """Only an explicit request to play THIS result can create the final edge."""
+    query:str|None
+    index:int
+    there:bool
+
+_PLAY_ORD=re.compile(
+    r"(?:(?P<head>.+?)(?:\s*,?\s+и(?:\s+(?:затем|потом))?|\s*,\s*(?:а\s+)?(?:затем|потом)|\s+а\s+(?:затем|потом))\s+)?"
+    r"(?:включи|запусти|воспроизведи)\s+(?:мне\s+)?(?P<there>там\s+)?"
+    r"(?P<index>[а-яё]{4,13}|(?:[1-9]|10)-[ей])(?:\s+(?P<noun>видео|ролик))?",re.I)
+
+def playback_request(raw):
+    from .youtube_result_intent import deictic_index
+    s=_text(raw)
+    if not s or not re.search(r"\b(?:включи|запусти|воспроизведи)\b",s,re.I):return None
+    m=_PLAY_ORD.fullmatch(s)
+    if not m:return None
+    there=bool(m["there"])
+    noun,word=m["noun"],m["index"].casefold()
+    if not noun and not there:return None
+    if noun:
+        suffix=("ое","ье","-е") if noun.casefold()=="видео" else ("ой","ый","ий","-й")
+        if not word.endswith(suffix):return None
+    index=deictic_index("открой там "+word)
+    if index is None:return None
+    head=m["head"]
+    if head is None:return PlaybackPlan(None,index,there)
+    if new_tab_reserved(raw):return None
+    value=host_search_action(head)
+    if (not value or not re.fullmatch(r"[\w -]{1,140}",value)
+            or re.search(r"\b(?:и|а|открой|включи|запусти|найди|покажи|воспроизведи|потом|затем|если|не)\b",value,re.I)):
+        return None
+    return PlaybackPlan(value,index,there)
+
 def host_pair(raw):
+    media=playback_request(raw)
+    if media is not None:return media
     pair=ordinal_request(raw)
     if pair:return pair
     from .youtube_result_intent import deictic_index

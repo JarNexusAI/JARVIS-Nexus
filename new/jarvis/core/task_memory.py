@@ -245,7 +245,7 @@ class ResultContext:
                     if cancel.is_set() or not self.active(token):
                         rows[row.index]=None
 
-    def progress(self):
+    def progress(self,*,breakdown=False):
         """Action metadata only. Neither plan arguments nor runnable steps escape."""
         with self._lock:
             receipt=self.snapshot()
@@ -253,7 +253,16 @@ class ResultContext:
                 rows=receipt.rows
                 status=("cancelled" if receipt.interrupted else
                         "confirmed" if all(r.confirmed or r.status=="skipped" for r in rows) else "unknown")
-                return dict(steps=tuple(r.op for r in rows),remaining=(),confirmed=sum(r.confirmed for r in rows),status=status)
+                result=dict(steps=tuple(r.op for r in rows),remaining=(),confirmed=sum(r.confirmed for r in rows),status=status)
+                if breakdown:
+                    # Derive mutually exclusive counts in the same lock as the
+                    # step list. Preserve existing progress() callers verbatim.
+                    skipped=sum(r.status=="skipped" for r in rows)
+                    cancelled=sum(r.status=="cancelled" for r in rows)
+                    uncertain=sum(r.status in ("timeout","uncertain") for r in rows)
+                    missing=len(rows)-result["confirmed"]-skipped-cancelled-uncertain
+                    result["counts"]=(skipped,cancelled,uncertain,missing)
+                return result
             if not self._live:return None
             ops,rows,cancel,until=self._live
             if self._clock()>=until:

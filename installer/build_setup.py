@@ -3,9 +3,9 @@ from pathlib import Path
 import argparse, hashlib, json, os, re, stat, struct, subprocess, zipfile
 
 STAGE=Path(__file__).resolve().parent
-VERSION="0.1.14.8"
-LAUNCHER="JARVIS_0.1.14.8.exe"
-SETUP="JARVIS-Nexus-Setup-0.1.14.8.exe"
+VERSION="0.1.14.11"
+LAUNCHER="JARVIS_0.1.14.11.exe"
+SETUP="JARVIS-Nexus-Setup-0.1.14.11.exe"
 CSC=Path(r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe")
 MAX_ARCHIVE=2113929216
 MAX_UNPACKED=3221225472
@@ -89,7 +89,7 @@ def main():
     rows,total=inspect(archive,args.archive_sha,args.launcher_sha)
     print(json.dumps({"portable_members":len(rows),"unpacked_bytes":total,"archive_sha":args.archive_sha,"launcher_sha":args.launcher_sha}),flush=True)
     if args.validate_only:return
-    out=STAGE/"build-0.1.14.8"
+    out=STAGE/"build-0.1.14.11"
     if out.exists():raise ValueError("installer build output already exists; preserve it")
     out.mkdir()
     tsv=out/"public.tsv"

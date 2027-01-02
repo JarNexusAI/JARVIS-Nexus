@@ -185,7 +185,7 @@ class StartWindow : Form {
     readonly object logGate=new object();
     public StartWindow(string mode,string source,RestartHandoff handoff=null){
         requestedMode=mode; modeSource=source; restartHandoff=handoff;
-        Text="JARVIS   •   0.1.14.8";
+        Text="JARVIS   •   0.1.14.11";
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedSingle; MaximizeBox=false;
@@ -621,9 +621,9 @@ class StartWindow : Form {
         // The actual Qwen/TinyASR runtime retains its full hash checks.
         if(PublicModelBootstrap.NeedsSetup(Path.GetDirectoryName(Application.ExecutablePath)))
             throw new InvalidOperationException("Downloaded model cache changed. Run JARVIS again to verify setup.");
-        AppendLog(DateTime.Now+" JARVIS 0.1.14.8 requested="+requestedMode+" source="+modeSource+"\r\n");
+        AppendLog(DateTime.Now+" JARVIS 0.1.14.11 requested="+requestedMode+" source="+modeSource+"\r\n");
         var asm=Assembly.GetExecutingAssembly();
-        dir=Path.Combine(root,"versions","0.1.14.8-"+asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0,10));
+        dir=Path.Combine(root,"versions","0.1.14.11-"+asm.ManifestModule.ModuleVersionId.ToString("N").Substring(0,10));
         Report(4,"Подготовка приложения","Проверка файлов JARVIS");
         dir=Payload.Ensure(asm,dir,Report);
         Report(48,"Проверка Python 3.12","Библиотеки интерфейса и звука");

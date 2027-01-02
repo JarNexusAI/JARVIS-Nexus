@@ -3,7 +3,7 @@
  */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.JarvisNativeAssociation=api;})(globalThis,()=>{
 'use strict';
-const ID='jhmoloknafpfdnkfiolbaoclhglogmnk',HOST='com.jarvis.browser_association',VERSION='1.0.16',PACKAGE_VERSION='1.0.22',PROTOCOL='jarvis-native-association-v1';
+const ID='jhmoloknafpfdnkfiolbaoclhglogmnk',HOST='com.jarvis.browser_association',VERSION='1.0.16',PACKAGE_VERSION='1.0.23',PROTOCOL='jarvis-native-association-v1';
 const KEY='jarvis.browser.association.v1',PROFILE=/^[A-Za-z0-9_-]{32}$/,HEX=/^[a-f0-9]{64}$/,CLIENT=/^[A-Za-z0-9_-]{32,96}$/;
 const FAIL=code=>{let e=new Error(code);e.jarvisNativeCode=code;throw e;};
 function exact(obj,keys){return !!obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(obj,k));}

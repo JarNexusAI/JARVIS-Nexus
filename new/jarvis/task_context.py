@@ -163,6 +163,7 @@ class Session:
         self.player = self.peer = None
         self.player_until = 0
         self.ordinal = None
+        self._plan_pin = None
         self.paused = False
         self._plan_active = False
 
@@ -221,6 +222,8 @@ class Session:
         with self.lock:
             if not task_cancel.admitted():return False
             self._expire()
+            self._plan_pin=((self.player.target,self.peer,self.player_until,getattr(self.player,"_generation",None))
+                            if self.player is not None else None)
             self._changed()
             self.generation+=1
             self.stopped_results=()
@@ -242,6 +245,7 @@ class Session:
             reference=self.intent(text)
             if self.sequence.state=="selected" and self.player is None:self.sequence.clear()
             self.sequence.begin(value,reference,task_cancel.generation())
+            self._plan_pin=None
             self._plan_active=False
             self.stopped_results = ()
             if not reference:self.ordinal=None
@@ -378,7 +382,7 @@ class Session:
             # Missing document proof never upgrades a navigation into playback.
             return
 
-    def _media(self,op,*,expected=None,stopped=lambda:False,track=None):
+    def _media(self,op,*,expected=None,stopped=lambda:False,track=None,expected_player=None):
         from . import browser_bridge as bridge
         stale=Outcome(False,"Вкладка или плеер не подтверждены. Выберите нужное видео явно.")
         reads=("recall","inspect","next","previous")
@@ -387,6 +391,7 @@ class Session:
             self._expire()
             live,peer,token=self.player,self.peer,self.ticket()
             if (expected is not None and token!=expected or stopped() or live is None or peer is None
+                    or expected_player is not None and live is not expected_player
                     or op=="play" and expected is None and not self.paused):return stale
             target,position,revision=live.target,self.ordinal,self._revision
             self.player=self.peer=None  # consume before any I/O
@@ -611,10 +616,10 @@ class Session:
                 with self.lock:
                     if self.valid(token):self.sequence.clear()
 
-    def snapshot(self):
+    def snapshot(self,*,breakdown=False):
         from .core import task_memory
         from . import conversation, volume_restore
-        plan = task_memory.session.progress()
+        plan = task_memory.session.progress(breakdown=True) if breakdown else task_memory.session.progress()
         window = conversation.context_snapshot()
         volume = volume_restore.session.available()
         with self.lock:
@@ -629,7 +634,7 @@ class Session:
             return Outcome(False,"Проверка видео доступна только как отдельный запрос пользователя. Ничего не менял.")
         if op=="previous":
             return self._previous_evidence()
-        state = self.snapshot()
+        state = self.snapshot(breakdown=op=="task_status")
         plan = state["plan"]
         if op == "task_status":
             labels = [LABELS[item] for item in state["results"]]
@@ -642,7 +647,17 @@ class Session:
                         "Остальные шаги не считаются выполненными. Выполненные действия не отменены. "
                         "Для подробностей скажите «результат последнего плана».")
                 msg=(msg+" " if labels or state["prior"] else "")+detail
-            elif plan:msg += f" По плану подтверждено {plan['confirmed']}, осталось {len(plan['remaining'])}."
+            elif plan and "counts" in plan:
+                skipped,cancelled,uncertain,missing=plan["counts"]
+                detail=[f"Итог плана — подтверждено {plan['confirmed']} из {len(plan['steps'])}"]
+                for n,label in ((skipped,"пропущено"),(cancelled,"отменено до запуска"),
+                                (uncertain,"результат неизвестен"),(missing,"не подтверждено")):
+                    if n:detail.append(f"{label} {n}")
+                msg=", ".join(detail)+"."
+                if uncertain:msg+=" Не повторяю действие с неизвестным результатом."
+                if labels and state["goal"]!="plan":msg+=" Другие подтверждения — "+", ".join(labels)+"."
+            elif plan:
+                msg=f"По плану подтверждено {plan['confirmed']}, без итогового ответа {len(plan['remaining'])}."
             return Outcome(True,msg)
         if op == "pause":return self._media("pause")
         if op == "continue" and not (plan and plan["remaining"]):
