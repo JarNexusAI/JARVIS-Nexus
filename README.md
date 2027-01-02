@@ -7,7 +7,7 @@
 ## Скачать JARVIS Nexus 0.1.14.11
 
 - **[Установщик Setup.exe для Windows x64](https://github.com/JarNexusAI/JARVIS-Nexus/releases/download/v0.1.14.11/JARVIS-Nexus-Setup-0.1.14.11.exe)** — рекомендуемый вариант, установка и ярлык.
-- [Портативный ZIP](https://github.com/JarNexusAI/JARVIS-Nexus/releases/download/v0.1.14.11/JARVIS-Nexus-0.1.14.11-Portable.zip) — для запуска без установки после полной распаковки.
+- [Портативный ZIP](https://github.com/JarNexusAI/JARVIS-Nexus/releases/download/v0.1.14.11/JARVIS-public-0.1.14.11.zip) — для запуска без установки после полной распаковки.
 - [Страница релиза и файлы проверки](https://github.com/JarNexusAI/JARVIS-Nexus/releases/tag/v0.1.14.11).
 
 Первый запуск требует подключения к интернету для загрузки моделей и Qt (около 2,2 ГБ). В последующих запусках уже проверенные компоненты скачивать заново не требуется.
