@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src wss:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jarvice TV">
+<title>Jarvice TV · Пульт для webOS</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="tv.css">
+<script defer src="tv.js"></script>
+</head>
+<body>
+<main>
+  <header><a href="../jarvice-tv.html" aria-label="К странице Jarvice TV"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></a>
+   <div>JARVICE <span>TV</span></div><button id="help" aria-label="Помощь">?</button>
+  </header>
+  <div class="face" aria-hidden="true"><img src="petal.png" width="144" height="144" alt=""><i></i><i></i></div>
+  <section id="setup">
+    <div class="steps" aria-label="Этапы подключения"><span>01 &nbsp;Адрес</span><b></b><span>02 &nbsp;PIN</span><b></b><span>03 &nbsp;Пульт</span></div>
+    <h1 id="title">Подключение к ТВ</h1>
+    <p id="hint">Включите телевизор webOS и подключите iPhone к той же сети Wi-Fi.</p>
+    <form id="address" autocomplete="off">
+      <label for="host">IP-адрес телевизора</label>
+      <div class="field"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="3"/><path d="M8 21h8"/></svg>
+      <input id="host" type="text" inputmode="decimal" placeholder="Например, 192.168.0.25" maxlength="15" autocapitalize="none" spellcheck="false" required></div>
+      <label class="keep"><input id="save" type="checkbox"> Запомнить телевизор на этом устройстве</label>
+      <button type="submit" class="primary">Подключить <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button type="button" class="text" id="where">Где найти IP-адрес?</button>
+    </form>
+    <form id="code" hidden autocomplete="off">
+      <label for="pin">PIN с экрана телевизора</label>
+      <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" autocomplete="off" required>
+      <button class="primary">Подтвердить код</button>
+    </form>
+    <div id="progress" role="status" hidden></div>
+    <button id="alternate" class="secondary" hidden>Подтвердить на телевизоре</button>
+    <button id="cancel" class="text" hidden>Отменить</button>
+    <button id="forget" class="text" hidden>Забыть телевизор</button>
+  </section>
+  <section id="remote" hidden>
+    <h1>webOS TV</h1>
+    <p id="volume" role="status">Подключено</p>
+    <div class="keys">
+      <div class="rail"><button data-cmd="audio/volumeUp" aria-label="Громче">+</button><button data-key="MUTE" aria-label="Включить или выключить звук"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button><button data-cmd="audio/volumeDown" aria-label="Тише">−</button></div>
+      <div class="wheel">
+        <button data-key="UP" aria-label="Вверх"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+        <button data-key="LEFT" aria-label="Влево"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button data-key="ENTER">OK</button>
+        <button data-key="RIGHT" aria-label="Вправо"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button data-key="DOWN" aria-label="Вниз"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+      </div>
+      <div class="rail"><button data-cmd="tv/channelUp" aria-label="Следующий канал">+</button><span>CH</span><button data-cmd="tv/channelDown" aria-label="Предыдущий канал">−</button></div>
+    </div>
+    <div class="row"><button data-key="BACK">Назад</button><button data-key="HOME">Домой</button><button data-key="MENU">Меню</button></div>
+    <div class="row"><button id="apps">Приложения</button><button id="off">Выключить ТВ</button></div>
+    <button class="text" id="disconnect">Отключиться</button>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+  <footer>Проверка совместимости · webOS</footer>
+  <noscript>Для подключения включите JavaScript в Safari.</noscript>
+</main>
+<dialog id="info">
+  <h2>Подключение по Wi-Fi</h2>
+  <p>В настройках телевизора откройте «Сеть», выберите активное подключение и найдите IPv4-адрес. Введите его без номера порта.</p>
+  <p>Если Safari запросит доступ к локальной сети, разрешите его. PIN вводите только с экрана своего телевизора. На некоторых моделях требуется подтверждение на самом ТВ.</p>
+  <p>Пульт использует прямое соединение WSS через порт 3001. Если браузер не доверяет сертификату ТВ, соединение не откроется. Страница не может изменить это ограничение.</p>
+  <p>PIN не сохраняется. При выборе «Запомнить» адрес и ключ сопряжения сохраняются в этом браузере. Их можно удалить кнопкой «Забыть телевизор».</p>
+  <p>Для быстрого запуска нажмите в Safari «Поделиться» → «На экран Домой».</p>
+  <button class="primary" data-close>Понятно</button>
+</dialog>
+<dialog id="picker"><h2>Приложения</h2><div id="items"></div><button class="text" data-close>Закрыть</button></dialog>
+</body>
+</html>
