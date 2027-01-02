@@ -81,3 +81,8 @@ dialog p{font-size:14px;margin-bottom:15px}
 #address .secondary{margin-top:14px}
 body:not(.active) .face{width:clamp(86px,14svh,124px);margin:8px auto 16px}
 @media(max-height:700px){body:not(.active) .face{width:72px;margin-block:6px}.or{margin:10px 0}#discovery{margin-top:14px}}
+
+#checkTV{margin:15px 0 0;padding:16px;background:#171927;border:1px solid #ffffff20;border-radius:18px;text-align:left}
+#checkTV h2{font-size:17px;margin:0 0 10px}
+#checkTV p{font-size:14px}
+#visitTV{margin:14px 0;font-size:15px}

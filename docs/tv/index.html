@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="app.webmanifest">
-<link rel="stylesheet" href="tv.css?v=2">
-<script defer src="tv.js?v=3"></script>
+<link rel="stylesheet" href="tv.css?v=4">
+<script defer src="tv.js?v=4"></script>
 </head>
 <body>
 <main>
@@ -71,6 +71,12 @@
     <button class="text" id="disconnect">Отключиться</button>
   </section>
   <p id="notice" role="alert" hidden></p>
+  <section id="checkTV" hidden>
+    <h2>Проверить адрес ТВ</h2>
+    <p>Если вы уже видели Hello world и после этого пульт не подключился, повторно открывать адрес не нужно. Иначе сверьте IP с настройками ТВ. После возврата кнопкой «Назад» в Safari пульт ещё раз проверит связь.</p>
+    <a id="visitTV" class="primary" referrerpolicy="no-referrer">Открыть страницу ТВ</a>
+    <p>Не вводите на странице ТВ пароли или PIN. Если Safari предупреждает о сертификате, вернитесь назад. Разрешение для страницы не гарантирует доступ к пульту.</p>
+  </section>
   <footer>Проверка совместимости · webOS</footer>
   <noscript>Для подключения включите JavaScript в Safari.</noscript>
 </main>

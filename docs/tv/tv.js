@@ -27,6 +27,7 @@ function applyPreset() {
   const value = new URLSearchParams(location.hash.slice(1)).get("tv");
   if (!value || !privateIP(value)) return;
   if (stage && stage !== "idle") return;
+  notice();
   preset = true;
   clearSearch();
   $("host").value = value;
@@ -82,6 +83,7 @@ function findTV(rememberedOnly = false) {
         ? "Не удалось подключиться по имени LGwebOSTV.local. Введите IP телевизора ниже и нажмите «Подключить по IP»."
         : "Не удалось открыть защищённое соединение с " + hosts + " (порт 3001). До запроса PIN дело не дошло. Проверьте Wi-Fi, адрес ТВ и доступ Safari к локальной сети. Возможна ошибка сертификата.";
       $("searchNote").hidden = false;
+      if (!opened && typed && targets.has(typed)) offerCheck(typed);
     }
   }
   run.timer = setTimeout(() => finish(null), 8500);
@@ -108,7 +110,43 @@ function findTV(rememberedOnly = false) {
   }
   if (!run.pending.size) finish(null);
 }
+const returnSlot = "jarvice.tv.retry";
+let pendingReturn;
+function offerCheck(host) {
+  if (!privateIP(host)) return;
+  const link = $("visitTV");
+  link.href = "https://" + host + ":3001/";
+  link.textContent = "Открыть " + host + ":3001";
+  link.onclick = event => {
+    if (stage !== "idle" || host !== addressValue()) {
+      event.preventDefault();
+      return;
+    }
+    pendingReturn = {host, time:Date.now(), remember:$("save").checked};
+    try { sessionStorage.setItem(returnSlot,JSON.stringify(pendingReturn)); } catch {}
+  };
+  $("checkTV").hidden = false;
+  $("checkTV").scrollIntoView({block:"nearest"});
+}
+function retryAfterVisit(event) {
+  let attempt = pendingReturn;
+  pendingReturn = null;
+  try {
+    const data = sessionStorage.getItem(returnSlot);
+    sessionStorage.removeItem(returnSlot);
+    if (!attempt && data) attempt = JSON.parse(data);
+  } catch {}
+  if (!attempt || preset && !event.persisted || stage !== "idle" ||
+      typeof attempt.host !== "string" || !privateIP(attempt.host) ||
+      Date.now() - attempt.time > 180000 || Date.now() < attempt.time) return false;
+  if (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return false;
+  $("host").value = attempt.host;
+  $("save").checked = !!attempt.remember;
+  connect("PIN",null,true);
+  return true;
+}
 function notice(text = "") {
+  $("checkTV").hidden = true;
   $("notice").textContent = text;
   $("notice").hidden = !text;
 }
@@ -167,7 +205,7 @@ function command(uri, payload = {}, id = "cmd" + ++serial) {
 }
 const blocked = "Соединение с ТВ не открылось (WSS, порт 3001). Проверьте IP, Wi-Fi и доступ к локальной сети. Браузер также мог отклонить сертификат ТВ. До запроса PIN дело не дошло.";
 const expired = "Время ожидания истекло. Нажмите «Подключить» для нового запроса.";
-function connect(mode = "PIN", target = null) {
+function connect(mode = "PIN", target = null, returned = false) {
   stop();
   uuid = null;
   ip = target ? target.host : addressValue();
@@ -179,11 +217,19 @@ function connect(mode = "PIN", target = null) {
   if (privateIP(ip)) $("host").value = ip;
   if (!$("save").checked && saved?.host === ip) forget();
   lastKey = saved && saved.host === ip && typeof saved.key === "string" ? saved.key : null;
-  show("connecting", "Открываем защищённое соединение…");
+  show("connecting", returned ? "Повторно проверяем соединение с пультом…" : "Открываем защищённое соединение…");
+  function failedToOpen() {
+    if (returned) {
+      stop("Повторная попытка не удалась. Если вы видели Hello world, адрес ТВ доступен, но Safari не открыл канал управления WSS. Повторно открывать страницу ТВ не нужно.");
+    } else {
+      stop(blocked);
+      offerCheck(ip);
+    }
+  }
   let ws;
   try { main = ws = new WebSocket("wss://" + ip + ":3001/"); }
-  catch { stop(blocked); return; }
-  limit(15000, blocked);
+  catch { failedToOpen(); return; }
+  timeout = setTimeout(failedToOpen,15000);
   function register() {
     if (main !== ws || stage !== "hello") return;
     clearTimeout(helloTimer);
@@ -207,7 +253,7 @@ function connect(mode = "PIN", target = null) {
   };
   ws.onerror = ws.onclose = () => {
     if (main !== ws) return;
-    if (stage === "connecting") stop(blocked);
+    if (stage === "connecting") failedToOpen();
     else if (stage === "ready") stop("Связь с ТВ прервалась. Подключитесь заново.");
     else stop("Соединение открылось, но прервалось до завершения сопряжения. Повторите подключение.");
   };
@@ -330,7 +376,9 @@ $("off").onclick = () => { if (confirm("Выключить телевизор?")
 $("apps").onclick = () => command("com.webos.applicationManager/listLaunchPoints",{},"apps");
 $("host").addEventListener("input", () => { clearSearch(); notice(); });
 window.addEventListener("hashchange",applyPreset);
-window.addEventListener("pageshow", () => { if (!preset && saved && stage === "idle") findTV(true); });
+window.addEventListener("pageshow", event => {
+  if (!retryAfterVisit(event) && !preset && saved && stage === "idle") findTV(true);
+});
 window.addEventListener("pagehide",() => stop());
 show("idle");
 applyPreset();
