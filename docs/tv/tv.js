@@ -47,6 +47,27 @@ function clearSearch() {
   $("found").hidden = $("searchNote").hidden = true;
   $("result").textContent = "";
 }
+// A WebSocket error event carries no reason. Let close deliver the TV's policy decision.
+function watchClose(ws, report) {
+  let handled = false, fallback;
+  function finish(event) {
+    if (handled) return;
+    handled = true;
+    clearTimeout(fallback);
+    report(event);
+  }
+  ws.onerror = () => {
+    if (!handled) fallback = setTimeout(() => finish({code:1006}), 500);
+  };
+  ws.onclose = finish;
+}
+function policyMessage(event) {
+  if (event?.code !== 1008) return "";
+  if (/invalid[ _-]+origin/i.test(event.reason || "")) {
+    return "Телевизор не разрешает управление с этого сайта (1008 · invalid origin). Открытие страницы ТВ не снимает это ограничение. Для этой модели нужен совместимый пульт вне браузера.";
+  }
+  return "Телевизор закрыл соединение по правилам доступа (1008). Точную причину он не сообщил.";
+}
 function findTV(rememberedOnly = false) {
   stop();
   const typed = addressValue();
@@ -63,7 +84,7 @@ function findTV(rememberedOnly = false) {
   }
   if (!targets.size) return;
   show("search","Проверяем " + [...targets].join(" и ") + "…");
-  let opened = false, mismatch = false;
+  let opened = false, mismatch = false, policy = "";
   const run = search = {pending:new Set(), timer:null};
   function finish(found) {
     if (search !== run) return;
@@ -75,15 +96,15 @@ function findTV(rememberedOnly = false) {
       $("found").hidden = false;
     } else {
       const hosts = [...targets].join(", ");
-      $("searchNote").textContent = mismatch
+      $("searchNote").textContent = policy || (mismatch
         ? "По этому адресу ответил другой телевизор. Сохранённый ключ не отправлен."
         : opened
         ? "Соединение открылось, но webOS не подтвердил устройство. Попробуйте «Подключить по IP»."
         : targets.size === 1 && targets.has(localName)
         ? "Не удалось подключиться по имени LGwebOSTV.local. Введите IP телевизора ниже и нажмите «Подключить по IP»."
-        : "Не удалось открыть защищённое соединение с " + hosts + " (порт 3001). До запроса PIN дело не дошло. Проверьте Wi-Fi, адрес ТВ и доступ Safari к локальной сети. Возможна ошибка сертификата.";
+        : "Не удалось открыть защищённое соединение с " + hosts + " (порт 3001). До запроса PIN дело не дошло. Проверьте Wi-Fi, адрес ТВ и доступ Safari к локальной сети. Возможна ошибка сертификата.");
       $("searchNote").hidden = false;
-      if (!opened && typed && targets.has(typed)) offerCheck(typed);
+      if (!opened && !policy && typed && targets.has(typed)) offerCheck(typed);
     }
   }
   run.timer = setTimeout(() => finish(null), 8500);
@@ -91,12 +112,13 @@ function findTV(rememberedOnly = false) {
     let ws;
     try { ws = new WebSocket("wss://" + host + ":3001/"); } catch { continue; }
     run.pending.add(ws);
-    const failed = () => {
+    const failed = event => {
       if (search !== run || !run.pending.delete(ws)) return;
+      policy = policyMessage(event) || policy;
       ws.close();
       if (!run.pending.size) finish(null);
     };
-    ws.onerror = ws.onclose = failed;
+    watchClose(ws, failed);
     ws.onopen = () => { if (search === run && run.pending.has(ws)) { opened = true; ws.send(hello); } };
     ws.onmessage = e => {
       if (search !== run || !run.pending.has(ws)) return;
@@ -251,12 +273,21 @@ function connect(mode = "PIN", target = null, returned = false) {
     ws.send(hello);
     helloTimer = setTimeout(register, 2000);
   };
-  ws.onerror = ws.onclose = () => {
+  watchClose(ws, event => {
     if (main !== ws) return;
-    if (stage === "connecting") failedToOpen();
-    else if (stage === "ready") stop("Связь с ТВ прервалась. Подключитесь заново.");
-    else stop("Соединение открылось, но прервалось до завершения сопряжения. Повторите подключение.");
-  };
+    const reason = policyMessage(event);
+    if (reason) return stop(reason);
+    if (stage === "connecting") return failedToOpen();
+    const step = {
+      hello:"Соединение открылось, но ТВ закрыл его до ответа webOS.",
+      register:"Связь прервалась после запроса сопряжения.",
+      prompt:"Связь прервалась во время ожидания разрешения на ТВ.",
+      pin:"Соединение закрылось во время ввода кода.",
+      verify:"Связь прервалась при проверке PIN.",
+      ready:"Связь с ТВ прервалась. Подключитесь заново."
+    }[stage] || "Соединение с телевизором прервалось.";
+    stop(step + (event?.code ? " Код WSS " + event.code + "." : ""));
+  });
   ws.onmessage = event => {
     if (main !== ws) return;
     let msg;
