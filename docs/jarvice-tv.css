@@ -1,0 +1,33 @@
+.tv-main {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+  padding-block: clamp(48px, 6vw, 88px);
+}
+.tv-main h1 { margin-block: 18px 12px; }
+.tv-lead { font-size: clamp(21px, 2.2vw, 30px); font-weight: 600; letter-spacing: -.035em; margin-bottom: 14px; }
+.tv-main .hero-description { max-width: 550px; }
+.tv-setup { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 26px; }
+.tv-setup h2 { font-size: 21px; letter-spacing: -.025em; }
+.tv-setup ol { margin: 14px 0 0; padding-left: 22px; color: var(--muted); font-size: 15px; }
+.tv-setup li { padding-left: 6px; margin-top: 10px; }
+.tv-setup li::marker { color: var(--accent); font-weight: 650; }
+.tv-preview { margin: 0; position: relative; text-align: center; }
+.tv-preview::before {
+  content: ""; position: absolute; inset: -5% 0; z-index: -1;
+  background: radial-gradient(ellipse, #6466d855, transparent 70%);
+}
+.tv-preview a {
+  display: block; width: min(100%, 318px); margin-inline: auto;
+  background: linear-gradient(135deg, #697094, #171c30 35%, #3e4265);
+  padding: 2px; border-radius: 40px;
+  box-shadow: 0 24px 64px #0006; cursor: zoom-in;
+}
+.tv-preview img { display: block; width: 100%; height: auto; border: 6px solid #080911; border-radius: 38px; }
+.tv-preview figcaption { margin-top: 19px; color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) {
+  .tv-main { grid-template-columns: 1fr; padding-block: 40px; }
+  .tv-setup { margin-top: 28px; padding-top: 21px; }
+
+}
