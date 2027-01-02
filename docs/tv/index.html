@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="app.webmanifest">
-<link rel="stylesheet" href="tv.css">
-<script defer src="tv.js"></script>
+<link rel="stylesheet" href="tv.css?v=2">
+<script defer src="tv.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -22,15 +22,24 @@
   </header>
   <div class="face" aria-hidden="true"><img src="petal.png" width="144" height="144" alt=""><i></i><i></i></div>
   <section id="setup">
-    <div class="steps" aria-label="Этапы подключения"><span>01 &nbsp;Адрес</span><b></b><span>02 &nbsp;PIN</span><b></b><span>03 &nbsp;Пульт</span></div>
+    <div class="steps" aria-label="Этапы подключения"><span>01 &nbsp;Поиск</span><b></b><span>02 &nbsp;PIN</span><b></b><span>03 &nbsp;Пульт</span></div>
     <h1 id="title">Подключение к ТВ</h1>
     <p id="hint">Включите телевизор webOS и подключите iPhone к той же сети Wi-Fi.</p>
+    <div id="discovery">
+      <button class="primary" id="find"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>Найти телевизор</button>
+      <div id="found" hidden>
+        <div><strong>webOS TV</strong><span id="result"></span></div>
+        <button id="join">Подключить</button>
+      </div>
+      <p id="searchNote" role="status" hidden></p>
+      <label class="keep"><input id="save" type="checkbox"> Запомнить ТВ и искать при открытии</label>
+      <div class="or">или вручную</div>
+    </div>
     <form id="address" autocomplete="off">
       <label for="host">IP-адрес телевизора</label>
       <div class="field"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="3"/><path d="M8 21h8"/></svg>
       <input id="host" type="text" inputmode="decimal" placeholder="Например, 192.168.0.25" maxlength="15" autocapitalize="none" spellcheck="false" required></div>
-      <label class="keep"><input id="save" type="checkbox"> Запомнить телевизор на этом устройстве</label>
-      <button type="submit" class="primary">Подключить <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button type="submit" class="secondary">Подключить по IP <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       <button type="button" class="text" id="where">Где найти IP-адрес?</button>
     </form>
     <form id="code" hidden autocomplete="off">
@@ -67,10 +76,11 @@
 </main>
 <dialog id="info">
   <h2>Подключение по Wi-Fi</h2>
+  <p>Кнопка «Найти телевизор» проверяет сохранённый адрес и локальное имя LGwebOSTV.local. Не все телевизоры объявляют это имя. Если поиск не сработал, попробуйте ввести IP вручную.</p>
   <p>В настройках телевизора откройте «Сеть», выберите активное подключение и найдите IPv4-адрес. Введите его без номера порта.</p>
   <p>Если Safari запросит доступ к локальной сети, разрешите его. PIN вводите только с экрана своего телевизора. На некоторых моделях требуется подтверждение на самом ТВ.</p>
   <p>Пульт использует прямое соединение WSS через порт 3001. Если браузер не доверяет сертификату ТВ, соединение не откроется. Страница не может изменить это ограничение.</p>
-  <p>PIN не сохраняется. При выборе «Запомнить» адрес и ключ сопряжения сохраняются в этом браузере. Их можно удалить кнопкой «Забыть телевизор».</p>
+  <p>PIN не сохраняется. При выборе «Запомнить» адрес и ключ сопряжения сохраняются в этом браузере. При открытии пульт проверяет доступность сохранённого телевизора. Их можно удалить кнопкой «Забыть телевизор».</p>
   <p>Для быстрого запуска нажмите в Safari «Поделиться» → «На экран Домой».</p>
   <button class="primary" data-close>Понятно</button>
 </dialog>

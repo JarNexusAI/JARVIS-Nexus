@@ -2,10 +2,13 @@
 const $ = id => document.getElementById(id);
 const store = "jarvice.tv.webos.v1";
 let main, pointer, timeout, helloTimer, ip, stage, lastKey, serial = 0;
-let saved;
+const localName = "lgwebostv.local";
+const hello = JSON.stringify({type:"hello",id:"hello",payload:{appId:"local.tv.jarvice.web",appName:"Jarvice TV",deviceModel:"Web"}});
+let saved, search, match, uuid;
+const validHost = host => host === localName || privateIP(host);
 try { saved = JSON.parse(localStorage.getItem(store)); } catch {}
-if (saved && typeof saved.host === "string" && privateIP(saved.host)) {
-  $("host").value = saved.host;
+if (saved && typeof saved.host === "string" && validHost(saved.host)) {
+  if (privateIP(saved.host)) $("host").value = saved.host;
   $("save").checked = true;
 } else saved = null;
 
@@ -14,6 +17,62 @@ function privateIP(host) {
   if (parts.length !== 4 || !parts.every(x => /^(0|[1-9][0-9]{0,2})$/.test(x) && Number(x) <= 255)) return false;
   const [a,b] = parts.map(Number);
   return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+}
+function clearSearch() {
+  const current = search;
+  search = match = null;
+  if (current) {
+    clearTimeout(current.timer);
+    for (const ws of current.pending) ws.close();
+  }
+  $("found").hidden = $("searchNote").hidden = true;
+  $("result").textContent = "";
+}
+function findTV(rememberedOnly = false) {
+  stop();
+  const targets = new Set(saved ? [saved.host] : []);
+  if (!rememberedOnly) targets.add(localName);
+  if (!targets.size) return;
+  show("search","Ждём ответа webOS…");
+  const run = search = {pending:new Set(), timer:null};
+  function finish(found) {
+    if (search !== run) return;
+    clearSearch();
+    show("idle");
+    if (found) {
+      match = found;
+      $("result").textContent = found.host;
+      $("found").hidden = false;
+    } else {
+      $("searchNote").textContent = rememberedOnly
+        ? "Сохранённый ТВ не ответил. Включите его и повторите поиск."
+        : "Нет ответа webOS. Проверьте Wi-Fi и попробуйте ввести IP вручную. Safari также может блокировать сертификат ТВ.";
+      $("searchNote").hidden = false;
+    }
+  }
+  run.timer = setTimeout(() => finish(null), 8500);
+  for (const host of targets) {
+    let ws;
+    try { ws = new WebSocket("wss://" + host + ":3001/"); } catch { continue; }
+    run.pending.add(ws);
+    const failed = () => {
+      if (search !== run || !run.pending.delete(ws)) return;
+      ws.close();
+      if (!run.pending.size) finish(null);
+    };
+    ws.onerror = ws.onclose = failed;
+    ws.onopen = () => { if (search === run && run.pending.has(ws)) ws.send(hello); };
+    ws.onmessage = e => {
+      if (search !== run || !run.pending.has(ws)) return;
+      let msg;
+      try { msg = JSON.parse(e.data); } catch { return failed(); }
+      const id = msg?.payload?.deviceUUID;
+      if (msg?.type !== "hello" || typeof id !== "string" || !id) return failed();
+      if (saved?.host === host && saved.uuid && saved.uuid !== id) return failed();
+      finish({host,uuid:id});
+    };
+  }
+  if (!run.pending.size) finish(null);
 }
 function notice(text = "") {
   $("notice").textContent = text;
@@ -26,25 +85,27 @@ function show(next, text = "") {
   document.body.classList.toggle("pair", ["pin","verify","prompt"].includes(stage));
   $("setup").hidden = ready;
   $("remote").hidden = !ready;
-  $("address").hidden = !idle;
+  $("discovery").hidden = $("address").hidden = !idle;
   $("forget").hidden = !idle || !saved;
   $("cancel").hidden = idle;
   $("code").hidden = stage !== "pin";
   $("alternate").hidden = stage !== "pin";
   $("progress").hidden = !text;
   $("progress").textContent = text;
-  $("title").textContent = idle ? "Подключение к ТВ" : stage === "pin" ? "Введите PIN" : "Сопряжение";
+  $("title").textContent = idle ? "Подключение к ТВ" : stage === "search" ? "Ищем телевизор" : stage === "pin" ? "Введите PIN" : "Сопряжение";
   $("hint").textContent = idle ? "Включите телевизор webOS и подключите iPhone к той же сети Wi-Fi." :
-    stage === "pin" ? "Введите цифры с экрана ТВ, включая нули в начале." : "webOS TV · " + ip;
+    stage === "search" ? "Оставьте телевизор включённым и дождитесь ответа." : stage === "pin" ? "Введите цифры с экрана ТВ, включая нули в начале." : "webOS TV · " + ip;
   notice();
 }
 function forget() {
+  clearSearch();
   try { localStorage.removeItem(store); } catch {}
   saved = null;
   $("forget").hidden = true;
   $("save").checked = false;
 }
 function stop(reason = "") {
+  clearSearch();
   clearTimeout(timeout);
   clearTimeout(helloTimer);
   $("picker").close();
@@ -72,15 +133,16 @@ function command(uri, payload = {}, id = "cmd" + ++serial) {
 }
 const blocked = "Соединение с ТВ не открылось (WSS, порт 3001). Проверьте IP, Wi-Fi и доступ к локальной сети. Браузер также мог отклонить сертификат ТВ. До запроса PIN дело не дошло.";
 const expired = "Время ожидания истекло. Нажмите «Подключить» для нового запроса.";
-function connect(mode = "PIN") {
+function connect(mode = "PIN", target = null) {
   stop();
-  ip = $("host").value.trim().replace(/,/g, ".");
-  if (!privateIP(ip)) {
+  uuid = null;
+  ip = target ? target.host : $("host").value.trim().replace(/,/g, ".");
+  if (!validHost(ip)) {
     notice("Укажите локальный IPv4-адрес телевизора из четырёх чисел, без порта.");
     $("host").focus();
     return;
   }
-  $("host").value = ip;
+  if (privateIP(ip)) $("host").value = ip;
   if (!$("save").checked) forget();
   lastKey = saved && saved.host === ip && typeof saved.key === "string" ? saved.key : null;
   show("connecting", "Открываем защищённое соединение…");
@@ -91,6 +153,9 @@ function connect(mode = "PIN") {
   function register() {
     if (main !== ws || stage !== "hello") return;
     clearTimeout(helloTimer);
+    if ((target?.uuid && target.uuid !== uuid) || (lastKey && saved.uuid && saved.uuid !== uuid)) {
+      return stop("Не удалось подтвердить, что это тот же ТВ. Ключ не отправлен. Проверьте адрес или выберите «Забыть телевизор».");
+    }
     show("register", lastKey ? "Проверяем сохранённое сопряжение…" : "Запрашиваем доступ у телевизора…");
     const payload = {pairingType:mode, manifest:{manifestVersion:1, permissions:[
       "LAUNCH","CONTROL_AUDIO","CONTROL_POWER","CONTROL_TV_SCREEN","CONTROL_MOUSE_AND_KEYBOARD",
@@ -103,7 +168,7 @@ function connect(mode = "PIN") {
     if (main !== ws) return;
     show("hello","Соединение открыто. Ожидаем ответ webOS…");
     limit(65000, expired);
-    send({type:"hello",id:"hello",payload:{appId:"local.tv.jarvice.web",appName:"Jarvice TV",deviceModel:"Web"}});
+    ws.send(hello);
     helloTimer = setTimeout(register, 2000);
   };
   ws.onerror = ws.onclose = () => {
@@ -118,7 +183,10 @@ function connect(mode = "PIN") {
     try { msg = JSON.parse(event.data); } catch { return; }
     if (!msg || typeof msg !== "object") return;
     const {id,type} = msg, p = msg.payload || {};
-    if (stage === "hello" && (type === "hello" || id === "hello")) return register();
+    if (stage === "hello" && (type === "hello" || id === "hello")) {
+      if (type === "hello" && typeof p.deviceUUID === "string") uuid = p.deviceUUID;
+      return register();
+    }
     if (type === "error" || p.returnValue === false) {
       if (stage === "ready") {
         if (id === "ptr") navigationLost();
@@ -140,8 +208,8 @@ function connect(mode = "PIN") {
       const key = p["client-key"] || lastKey;
       if ($("save").checked && typeof key === "string" && key) {
         try {
-          localStorage.setItem(store,JSON.stringify({host:ip,key}));
-          saved = {host:ip,key};
+          localStorage.setItem(store,JSON.stringify({host:ip,key,uuid}));
+          saved = {host:ip,key,uuid};
         } catch { notice("Браузер не сохранил ключ. При следующем запуске потребуется сопряжение."); }
       }
       lastKey = null;
@@ -178,8 +246,9 @@ function navigationLost() {
 function openPointer(path) {
   try {
     const url = new URL(path);
-    if (url.hostname !== ip || url.username || url.password || url.hash ||
+    if ((url.hostname !== ip && !(ip === localName && privateIP(url.hostname))) || url.username || url.password || url.hash ||
         !["ws:","wss:"].includes(url.protocol) || !["3000","3001"].includes(url.port)) return navigationLost();
+    url.hostname = ip;
     url.protocol = "wss:";
     url.port = "3001";
     const ws = new WebSocket(url.href);
@@ -202,6 +271,8 @@ function listApps(items) {
   if (list.childElementCount) $("picker").showModal();
   else notice("Телевизор не вернул список приложений.");
 }
+$("find").onclick = () => findTV();
+$("join").onclick = () => { if (match) connect("PIN",match); };
 $("address").onsubmit = e => { e.preventDefault(); connect(); };
 $("code").onsubmit = e => {
   e.preventDefault();
@@ -211,7 +282,7 @@ $("code").onsubmit = e => {
   show("verify","Проверяем PIN…");
   send({type:"request",id:"pin",uri:"ssap://pairing/setPin",payload:{pin}});
 };
-$("alternate").onclick = () => connect("PROMPT");
+$("alternate").onclick = () => connect("PROMPT",{host:ip,uuid});
 $("cancel").onclick = $("disconnect").onclick = () => stop();
 $("forget").onclick = () => { forget(); $("host").value = ""; notice(); };
 $("help").onclick = $("where").onclick = () => $("info").showModal();
@@ -223,5 +294,6 @@ document.querySelectorAll("[data-key]").forEach(b => b.onclick = () => {
 });
 $("off").onclick = () => { if (confirm("Выключить телевизор?")) command("system/turnOff"); };
 $("apps").onclick = () => command("com.webos.applicationManager/listLaunchPoints",{},"apps");
+window.addEventListener("pageshow", () => { if (saved && stage === "idle") findTV(true); });
 window.addEventListener("pagehide",() => stop());
 show("idle");
